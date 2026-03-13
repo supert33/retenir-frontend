@@ -41,7 +41,7 @@ async function getHeaders(): Promise<Record<string, string>> {
   return headers;
 }
 
-async function getAuthHeaders(): Promise<Record<string, string>> {
+export async function getAuthHeaders(): Promise<Record<string, string>> {
   const token = await getAuthToken();
   if (token) {
     return { Authorization: `Bearer ${token}` };

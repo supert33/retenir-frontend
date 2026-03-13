@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { useAppStore } from "@/lib/store";
-import { updateStudySessionApi, createStudySessionApi, exportIcsUrl, createExam, listExams, evaluateRecall, runPremortem } from "@/lib/api";
+import { updateStudySessionApi, createStudySessionApi, exportIcsUrl, createExam, listExams, evaluateRecall, runPremortem, getAuthHeaders } from "@/lib/api";
 import {
   Calendar,
   PanelLeft,
@@ -291,22 +291,24 @@ export default function StudyPlanner() {
           </button>
           <button
             onClick={async () => {
-              const token = await import("@/lib/api").then(m => m.getAuthToken());
-              const url = exportIcsUrl();
-              const res = await fetch(url, {
-                headers: token ? { Authorization: `Bearer ${token}` } : { "X-User-Id": "local-user" }
-              });
-              if (!res.ok) {
-                alert("Failed to export ICS: " + res.statusText);
-                return;
+              try {
+                const url = exportIcsUrl();
+                const headers = await getAuthHeaders();
+                const res = await fetch(url, { headers });
+                if (!res.ok) {
+                  alert("Failed to export ICS: " + res.statusText);
+                  return;
+                }
+                const blob = await res.blob();
+                const link = document.createElement('a');
+                link.href = window.URL.createObjectURL(blob);
+                link.download = 'retenir-schedule.ics';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+              } catch (err) {
+                alert('Failed to export ICS');
               }
-              const blob = await res.blob();
-              const link = document.createElement('a');
-              link.href = window.URL.createObjectURL(blob);
-              link.download = 'retenir-schedule.ics';
-              document.body.appendChild(link);
-              link.click();
-              document.body.removeChild(link);
             }}
             style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-tertiary)',
                      color: 'var(--text-secondary)', fontSize: 12, textDecoration: 'none', display: 'inline-block' }}>
