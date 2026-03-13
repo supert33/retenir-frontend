@@ -1,26 +1,354 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@custom-variant dark (&:is(.dark *));
+
+/* ── Theme: Obsidian Dark (default) ─────────────────── */
+:root,
+[data-theme="obsidian"] {
+  /* Notion-dark inspired palette */
+  --bg-primary:   #191919;
+  --bg-secondary: #1f1f1f;
+  --bg-tertiary:  #252525;
+  --bg-elevated:  #2c2c2c;
+  --bg-canvas:    #191919;
+  --bg-hover:     rgba(255,255,255,0.04);
+  --bg-active:    rgba(255,255,255,0.07);
+  --border:       rgba(255,255,255,0.08);
+  --border-subtle: rgba(255,255,255,0.04);
+  --border-accent: rgba(255,255,255,0.13);
+  --text-primary:   rgba(255,255,255,0.87);
+  --text-secondary: rgba(255,255,255,0.45);
+  --text-muted:     rgba(255,255,255,0.25);
+  --accent: #7C5CFC;
+  --accent-hover: #8F73FF;
+  --accent-subtle: rgba(124, 92, 252, 0.1);
+  --accent-glow:   rgba(124, 92, 252, 0.25);
+  --secondary: #7C5CFC;
+  --secondary-subtle: rgba(124, 92, 252, 0.1);
+  --success: #4ADE80;
+  --success-subtle: rgba(74, 222, 128, 0.1);
+  --warning: #F59E0B;
+  --warning-subtle: rgba(245, 158, 11, 0.1);
+  --error: #F87171;
+  --error-subtle: rgba(248, 113, 113, 0.1);
+  --sidebar-width: 240px;
+  --agent-panel-width: 300px;
+  --radius: 4px;
+  --font-ui: 'Inter', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ── Theme: Midnight ─────────────────────────────────── */
+[data-theme="midnight"] {
+  --bg-primary: #0B0D14;
+  --bg-secondary: #10131C;
+  --bg-tertiary: #171B28;
+  --bg-elevated: #1E2336;
+  --bg-canvas: #080A10;
+  --border: #252A3A;
+  --border-subtle: #1A1E2C;
+  --border-accent: #2F3548;
+  --text-primary: #EEEEEE;
+  --text-secondary: #666680;
+  --text-muted: #44445A;
+  --accent: #7C5CFC;
+  --accent-hover: #8F73FF;
+  --accent-subtle: rgba(124, 92, 252, 0.08);
+  --accent-glow: rgba(124, 92, 252, 0.25);
+  --secondary: #7C5CFC;
+  --secondary-subtle: rgba(124, 92, 252, 0.08);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ── Theme: Ember ────────────────────────────────────── */
+[data-theme="ember"] {
+  --bg-primary: #110F0C;
+  --bg-secondary: #171412;
+  --bg-tertiary: #201D19;
+  --bg-elevated: #282420;
+  --bg-canvas: #0A0908;
+  --border: #2E2A24;
+  --border-subtle: #1F1C18;
+  --border-accent: #3A352E;
+  --text-primary: #EEEEEE;
+  --text-secondary: #776E60;
+  --text-muted: #4A4438;
+  --accent: #E07C3A;
+  --accent-hover: #E8914F;
+  --accent-subtle: rgba(224, 124, 58, 0.08);
+  --accent-glow: rgba(224, 124, 58, 0.25);
+  --secondary: #E07C3A;
+  --secondary-subtle: rgba(224, 124, 58, 0.08);
+}
+
+/* ── Theme: Nord ─────────────────────────────────────── */
+[data-theme="nord"] {
+  --bg-primary: #2E3440;
+  --bg-secondary: #343B49;
+  --bg-tertiary: #3E4656;
+  --bg-elevated: #4C566A;
+  --bg-canvas: #272C36;
+  --border: #4C566A;
+  --border-subtle: #3B4252;
+  --border-accent: #5A6580;
+  --text-primary: #EEEEEE;
+  --text-secondary: #8090A4;
+  --text-muted: #5A6A7E;
+  --accent: #88C0D0;
+  --accent-hover: #9DD0DD;
+  --accent-subtle: rgba(136, 192, 208, 0.08);
+  --accent-glow: rgba(136, 192, 208, 0.25);
+  --secondary: #88C0D0;
+  --secondary-subtle: rgba(136, 192, 208, 0.08);
+}
+
+/* ── Theme: Light ────────────────────────────────────── */
+[data-theme="light"] {
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #FAFAFA;
+  --bg-tertiary: #F3F3F3;
+  --bg-elevated: #EBEBEB;
+  --bg-canvas: #FAFAFA;
+  --border: #E0E0E0;
+  --border-subtle: #EBEBEB;
+  --border-accent: #D0D0D0;
+  --text-primary: #1A1A1A;
+  --text-secondary: #666666;
+  --text-muted: #999999;
+  --accent: #7C5CFC;
+  --accent-hover: #6B4AE8;
+  --accent-subtle: rgba(124, 92, 252, 0.06);
+  --accent-glow: rgba(124, 92, 252, 0.15);
+  --secondary: #7C5CFC;
+  --secondary-subtle: rgba(124, 92, 252, 0.06);
+}
+
+/* ── Base Reset ──────────────────────────────────────── */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+
+/* ── Scrollbars ──────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+::selection {
+  background: var(--accent-subtle);
+  color: var(--accent-hover);
+}
+
+/* ── Transitions ─────────────────────────────────────── */
+.transition-panel {
+  transition: width 200ms ease, opacity 150ms ease;
+}
+
+.fade-in {
+  animation: fadeIn 150ms ease forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--border) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+/* ── Note Editor Typography ──────────────────────────── */
+.note-content {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+.note-content h1 { font-size: 28px; font-weight: 700; font-family: var(--font-ui); margin: 1.5em 0 0.5em; }
+.note-content h2 { font-size: 22px; font-weight: 600; font-family: var(--font-ui); margin: 1.25em 0 0.4em; }
+.note-content h3 { font-size: 18px; font-weight: 600; font-family: var(--font-ui); margin: 1em 0 0.3em; }
+
+.note-content code {
+  background: var(--bg-tertiary);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 0.9em;
+}
+
+.note-content blockquote {
+  border-left: 2px solid var(--accent);
+  background: var(--accent-subtle);
+  padding: 8px 16px;
+  margin: 8px 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.note-content pre {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  overflow-x: auto;
+  margin: 12px 0;
+}
+
+.markdown-preview,
+.markdown-preview .wmde-markdown,
+.markdown-preview .wmde-markdown-var {
+  background: transparent !important;
+  color: var(--text-primary) !important;
+  font-family: var(--font-ui) !important;
+}
+
+.markdown-preview .wmde-markdown {
+  --color-fg-default: var(--text-primary);
+  --color-canvas-default: transparent;
+  --color-canvas-subtle: var(--bg-secondary);
+  --color-border-default: var(--border);
+  --color-accent-fg: var(--accent);
+  --color-neutral-muted: var(--text-muted);
+  --color-prettylights-syntax-comment: var(--text-muted);
+}
+
+.markdown-preview .wmde-markdown h1,
+.markdown-preview .wmde-markdown h2,
+.markdown-preview .wmde-markdown h3,
+.markdown-preview .wmde-markdown h4,
+.markdown-preview .wmde-markdown h5,
+.markdown-preview .wmde-markdown h6 {
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-weight: 700;
+}
+
+.markdown-preview .wmde-markdown p,
+.markdown-preview .wmde-markdown li,
+.markdown-preview .wmde-markdown td,
+.markdown-preview .wmde-markdown th,
+.markdown-preview .wmde-markdown blockquote {
+  color: var(--text-primary);
+}
+
+.markdown-preview .wmde-markdown ul,
+.markdown-preview .wmde-markdown ol {
+  padding-left: 1.5rem;
+}
+
+.markdown-preview .wmde-markdown hr {
+  border-color: var(--border);
+}
+
+.markdown-preview .wmde-markdown table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.markdown-preview .wmde-markdown table th,
+.markdown-preview .wmde-markdown table td {
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.8rem;
+}
+
+.markdown-preview .wmde-markdown table th {
+  background: var(--bg-secondary);
+}
+
+.markdown-preview .wmde-markdown code {
+  background: var(--bg-tertiary);
+  color: var(--accent);
+  border-radius: 3px;
+  padding: 0.15rem 0.35rem;
+}
+
+.markdown-preview .wmde-markdown pre {
+  background: var(--bg-canvas) !important;
+  border: 1px solid var(--border);
+}
+
+.markdown-preview .wmde-markdown blockquote {
+  background: var(--accent-subtle);
+  border-left: 3px solid var(--accent);
+}
+
+.markdown-preview .wmde-markdown a {
+  color: var(--accent);
+}
+
+/* Agent highlight vs manual highlight */
+.highlight-agent { background: rgba(124, 92, 252, 0.1); }
+.highlight-manual { background: rgba(124, 92, 252, 0.06); }
+
+/* ── Backlink Pill ───────────────────────────────────── */
+.backlink-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 100ms ease;
+}
+
+.backlink-pill:hover {
+  background: var(--accent-subtle);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ── Active Nav State (Notion-style: bg fill, no left border) ─── */
+.nav-item-active {
+  background: var(--bg-active) !important;
+  color: var(--text-primary) !important;
+}
+
+/* ── Input focus ring ────────────────────────────────── */
+input:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent) !important;
+}
+
