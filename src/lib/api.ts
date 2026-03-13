@@ -396,7 +396,7 @@ export function exportVaultUrl(): string {
 // Web clip
 export async function clipWebpage(url: string) {
   return request<{ title: string; content: string; source_url: string }>(
-    '/api/v1/multimedia/web/clip', { method: 'POST', body: JSON.stringify({ url }) }
+    '/api/v1/web/clip', { method: 'POST', body: JSON.stringify({ url }) }
   );
 }
 
