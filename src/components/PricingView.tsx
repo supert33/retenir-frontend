@@ -63,6 +63,7 @@ export default function PricingView() {
   const [subscribing, setSubscribing] = useState<string | null>(null);
   const [purchasing, setPurchasing] = useState<number | null>(null);
   const [savingsMsg, setSavingsMsg] = useState("");
+  const [comingSoon, setComingSoon] = useState(false);
 
   useEffect(() => {
     Promise.all([getPlans(), getTopups()])
@@ -81,19 +82,14 @@ export default function PricingView() {
   const handleSubscribe = async (tier: string) => {
     setSubscribing(tier);
     try {
-      // Try Stripe checkout first, fall back to direct subscribe
       const { checkout_url } = await createStripeCheckout("subscription", tier);
       window.location.assign(checkout_url);
-      return;
     } catch {
-      // Stripe not configured — use direct subscription (dev mode)
-      try {
-        await subscribeTier(tier);
-        const status = await getBillingStatus();
-        setBilling(status as unknown as BillingStatus);
-      } catch { /* ignore */ }
+      // Stripe not configured — subscriptions not yet available
+      setComingSoon(true);
+    } finally {
+      setSubscribing(null);
     }
-    setSubscribing(null);
   };
 
   const handleTopup = async (idx: number) => {
@@ -101,15 +97,12 @@ export default function PricingView() {
     try {
       const { checkout_url } = await createStripeCheckout("topup", undefined, idx);
       window.location.assign(checkout_url);
-      return;
     } catch {
-      try {
-        await purchaseTopup(idx);
-        const status = await getBillingStatus();
-        setBilling(status as unknown as BillingStatus);
-      } catch { /* ignore */ }
+      // Stripe not configured — top-ups not yet available
+      setComingSoon(true);
+    } finally {
+      setPurchasing(null);
     }
-    setPurchasing(null);
   };
 
   const handleManageSubscription = async () => {
@@ -154,6 +147,17 @@ export default function PricingView() {
             </div>
           ) : (
             <>
+              {/* Coming Soon Banner */}
+              {comingSoon && (
+                <div
+                  className="mb-6 px-4 py-3 text-[12px] flex items-center justify-between"
+                  style={{ background: "var(--accent-subtle)", border: "1px solid var(--accent)", borderRadius: "var(--radius)", color: "var(--accent)" }}
+                >
+                  <span>⚡ Subscriptions &amp; top-ups are <strong>coming soon</strong>. Payment is not available yet.</span>
+                  <button onClick={() => setComingSoon(false)} style={{ color: "var(--accent)", background: "transparent", border: "none", cursor: "pointer", fontSize: "14px" }}>✕</button>
+                </div>
+              )}
+
               {/* Header */}
               <div className="text-center mb-10">
                 <h2 className="text-xl font-semibold mb-1" style={{ color: "var(--text-primary)", letterSpacing: "-0.01em" }}>
@@ -161,6 +165,9 @@ export default function PricingView() {
                 </h2>
                 <p className="text-[13px]" style={{ color: "var(--text-secondary)" }}>
                   Unlock the full power of AI-assisted studying
+                </p>
+                <p className="text-[11px] mt-1" style={{ color: "var(--warning)" }}>
+                  Subscriptions coming soon — payments are not active yet.
                 </p>
               </div>
 
