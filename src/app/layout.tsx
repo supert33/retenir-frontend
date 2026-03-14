@@ -30,6 +30,9 @@ export default function RootLayout({
       </head>
       <body>
         {children}
+        <footer style={{ textAlign: 'center', fontSize: 12, color: 'var(--text-tertiary)', marginTop: 32, marginBottom: 16 }}>
+          © 2026 Shubhang Nath Thakur. All rights reserved.
+        </footer>
         <Analytics />
       </body>
     </html>
