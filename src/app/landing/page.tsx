@@ -72,7 +72,7 @@ export default function LandingPage() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(secret ? { 'X-Waitlist-Secret': secret } : {}),
+          ...(secret ? { 'x-waitlist-key': secret } : {}),
         },
         body: JSON.stringify({ email, name: name || undefined }),
       });
