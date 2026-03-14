@@ -57,7 +57,8 @@ export default function LandingPage() {
 
   const handleWaitlistSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!email || !email.includes('@')) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email || !emailRegex.test(email)) {
       setWaitlistStatus('error');
       return;
     }
@@ -66,10 +67,12 @@ export default function LandingPage() {
     
     try {
       const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+      const secret = process.env.NEXT_PUBLIC_WAITLIST_SECRET || '';
       const res = await fetch(`${API_BASE}/api/v1/waitlist`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          ...(secret ? { 'X-Waitlist-Secret': secret } : {}),
         },
         body: JSON.stringify({ email, name: name || undefined }),
       });
