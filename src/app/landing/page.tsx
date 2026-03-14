@@ -1,419 +1,853 @@
-"use client";
+'use client';
 
-import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
-import {
-  Mic, FileText, Brain, Zap, BookOpen, CalendarDays,
-  ArrowRight, Check, ArrowUpRight,
-} from "lucide-react";
-
-// ─── Design tokens ─────────────────────────────────────────────────────────────
-const BG      = "#080808";
-const SURFACE = "#0F0F0F";
-const CARD    = "#111111";
-const BORDER  = "#222222";
-const ACCENT  = "#7C5CFC";
-const GLOW    = "rgba(124,92,252,0.15)";
-const T1      = "#FFFFFF";
-const T2      = "rgba(255,255,255,0.5)";
-const T3      = "rgba(255,255,255,0.22)";
-
-const MARQUEE_ITEMS = [
-  "Live Transcription", "Smart Notes", "Auto Quiz",
-  "Knowledge Graph", "Study Planner", "AI Chat",
-  "PDF Analysis", "Spaced Repetition", "Custom Workspaces",
-];
-
-const STEPS = [
-  {
-    num: "01", sub: "RECORD OR IMPORT", title: "Capture",
-    desc: "Drop into any lecture and hit record. Retenir transcribes in real-time — or import PDFs, slides, and papers.",
-  },
-  {
-    num: "02", sub: "AI DOES THE WORK", title: "Process",
-    desc: "Your content is chunked, embedded, and turned into smart notes, flashcards, and a searchable knowledge graph.",
-  },
-  {
-    num: "03", sub: "STUDY WITH CONFIDENCE", title: "Master",
-    desc: "Auto-generated quizzes surface weak spots. The knowledge graph shows how ideas connect across your whole course.",
-  },
-];
-
-const FEATURES = [
-  { icon: Mic,         title: "Live Lecture Capture",  desc: "Real-time transcription with speaker context. Every word timestamped and searchable." },
-  { icon: FileText,    title: "Smart Notes",            desc: "Context-aware summaries with key concepts highlighted. Not an outline — a study guide." },
-  { icon: Brain,       title: "Knowledge Graph",        desc: "Visualise how ideas connect across weeks. See the thread from Week 1 to your exam topic." },
-  { icon: Zap,         title: "Auto Quiz",              desc: "Flashcards and practice questions from your own notes. Spaced repetition built in." },
-  { icon: CalendarDays,title: "Study Planner",          desc: "Exam-aware scheduling. Weighted by how much you've struggled with each topic." },
-  { icon: BookOpen,    title: "AI Chat",                desc: "Ask anything about your workspace. Gets answers from your notes, not the internet." },
-];
-
-type PlanDisplay = { name: string; price: string; period: string; credits: string; features: string[]; cta: string; popular: boolean };
-
-// Static fallback — used while API is loading or when backend is offline
-const PLANS_FALLBACK: PlanDisplay[] = [
-  {
-    name: "Free",      price: "0",  period: "",    credits: "15 credits / month",
-    features: ["Smart notes", "5 lecture captures", "Basic quiz", "1 workspace"],
-    cta: "Get started", popular: false,
-  },
-  {
-    name: "Core",      price: "18", period: "/mo", credits: "100 credits / month",
-    features: ["Everything in Free", "Unlimited workspaces", "Knowledge graph", "Priority processing"],
-    cta: "Start Core", popular: false,
-  },
-  {
-    name: "Student",   price: "28", period: "/mo", credits: "200 credits / month",
-    features: ["Everything in Core", "PDF batch import", "Study planner", "Export to Anki / Notion"],
-    cta: "Start Student", popular: true,
-  },
-  {
-    name: "Unlimited", price: "45", period: "/mo", credits: "Unlimited",
-    features: ["Everything in Student", "Unlimited credits", "Early-access features", "Priority support"],
-    cta: "Go Unlimited", popular: false,
-  },
-];
+import React, { useEffect, useState, FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { Mic, FileText, Brain, Zap, CalendarDays, BookOpen } from 'lucide-react';
 
 export default function LandingPage() {
   const router = useRouter();
-  const [plans, setPlans] = useState<PlanDisplay[]>(PLANS_FALLBACK);
-  const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
+  // ━━━ CRITICAL SCROLL FIX ━━━
   useEffect(() => {
-    fetch(`${apiBase}/api/v1/billing/plans`)
-      .then((r) => r.ok ? r.json() : null)
-      .then((data) => {
-        if (!data?.plans) return;
-        const mapped: PlanDisplay[] = (data.plans as Record<string, unknown>[]).map((p) => ({
-          name: p.name as string,
-          price: String(p.price_monthly ?? 0),
-          period: (p.price_monthly as number) > 0 ? "/mo" : "",
-          credits: p.credits_monthly == null ? "Unlimited" : `${p.credits_monthly} credits / month`,
-          features: (p.features as string[]) || [],
-          cta: p.id === "free" ? "Get started" : p.id === "unlimited" ? "Go Unlimited" : `Start ${p.name as string}`,
-          popular: p.id === data.recommended,
-        }));
-        setPlans(mapped);
-      })
-  }, [apiBase]);
+    const prev = document.body.style.overflow;
+    const prevH = document.body.style.height;
+    const prevHtml = document.documentElement.style.overflow;
+    const prevHtmlH = document.documentElement.style.height;
+    const prevM = document.body.style.margin;
+    const prevP = document.body.style.padding;
+    const prevHtmlM = document.documentElement.style.margin;
+    const prevHtmlP = document.documentElement.style.padding;
+    
+    document.body.style.overflow = 'auto';
+    document.body.style.height = 'auto';
+    document.body.style.margin = '0';
+    document.body.style.padding = '0';
+    document.documentElement.style.overflow = 'auto';
+    document.documentElement.style.height = 'auto';
+    document.documentElement.style.margin = '0';
+    document.documentElement.style.padding = '0';
+
+    return () => {
+      document.body.style.overflow = prev;
+      document.body.style.height = prevH;
+      document.body.style.margin = prevM;
+      document.body.style.padding = prevP;
+      document.documentElement.style.overflow = prevHtml;
+      document.documentElement.style.height = prevHtmlH;
+      document.documentElement.style.margin = prevHtmlM;
+      document.documentElement.style.padding = prevHtmlP;
+    };
+  }, []);
+
+  // ━━━ RESPONSIVE BREAKPOINTS ━━━
+  const [width, setWidth] = useState(1200);
+  useEffect(() => {
+    setWidth(window.innerWidth);
+    const fn = () => setWidth(window.innerWidth);
+    window.addEventListener('resize', fn);
+    return () => window.removeEventListener('resize', fn);
+  }, []);
+  const isMobile = width < 600;
+  const isTablet = width < 900;
+
+  // ━━━ WAITLIST STATE ━━━
+  const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
+  const [waitlistStatus, setWaitlistStatus] = useState<'idle' | 'loading' | 'success' | 'existing' | 'error'>('idle');
+
+  const handleWaitlistSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!email || !email.includes('@')) {
+      setWaitlistStatus('error');
+      return;
+    }
+    
+    setWaitlistStatus('loading');
+    
+    try {
+      const res = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, name: name || undefined }),
+      });
+
+      if (res.status === 409 || (res.ok && res.statusText === 'duplicate')) {
+        setWaitlistStatus('existing');
+        return;
+      }
+
+      if (!res.ok) {
+        throw new Error('Failed to join');
+      }
+
+      setWaitlistStatus('success');
+      setEmail('');
+      setName('');
+    } catch (err) {
+      setWaitlistStatus('error');
+    }
+  };
+
+  const currentYear = new Date().getFullYear();
 
   return (
-    <div style={{ background: BG, color: T1, fontFamily: "system-ui,-apple-system,sans-serif", overflowX: "hidden" }}>
+    <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
 
-      {/* ── Grain overlay ──────────────────────────────────────────────────── */}
-      <div aria-hidden style={{
-        position: "fixed", inset: 0, zIndex: 0, pointerEvents: "none",
-        backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E")`,
-        opacity: 0.03,
-      }} />
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        .neo-root {
+          background-color: #000;
+          color: #fff;
+          overflow-x: hidden;
+          font-family: 'Space Grotesk', sans-serif;
+          scroll-behavior: smooth;
+        }
 
-      {/* ── Nav ────────────────────────────────────────────────────────────── */}
-      <header style={{
-        position: "sticky", top: 0, zIndex: 50,
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        padding: "0 clamp(20px,5vw,48px)", height: "56px",
-        background: "rgba(8,8,8,0.82)", backdropFilter: "blur(14px)",
-        borderBottom: `1px solid ${BORDER}`,
-      }}>
-        <span style={{ fontSize: "12px", fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: ACCENT }}>
-          Retenir
-        </span>
-        <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-          <button
-            onClick={() => router.push("/login")}
-            style={{ fontSize: "13px", color: T2, padding: "6px 14px", background: "transparent", border: "none", cursor: "pointer", borderRadius: "8px" }}
-          >
-            Log in
-          </button>
-          <button
-            onClick={() => router.push("/signup")}
-            style={{ fontSize: "13px", fontWeight: 600, padding: "7px 16px", borderRadius: "8px", background: ACCENT, color: "#fff", border: "none", cursor: "pointer" }}
-          >
-            Get started
-          </button>
-        </div>
-      </header>
+        .neo-max-width {
+          max-width: 1200px;
+          margin: 0 auto;
+        }
 
-      {/* ── Hero ───────────────────────────────────────────────────────────── */}
-      <section style={{
-        position: "relative", minHeight: "92vh",
-        display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-        padding: "100px clamp(20px,5vw,48px) 80px", textAlign: "center",
-      }}>
-        {/* ambient glow */}
-        <div aria-hidden style={{
-          position: "absolute", width: "700px", height: "700px", borderRadius: "50%",
-          background: `radial-gradient(circle, ${GLOW} 0%, transparent 65%)`,
-          top: "50%", left: "50%", transform: "translate(-50%,-56%)", pointerEvents: "none",
-        }} />
+        .neo-mono {
+          font-family: 'Space Mono', monospace;
+        }
 
-        {/* badge */}
-        <div style={{
-          display: "inline-flex", alignItems: "center", gap: "6px",
-          padding: "5px 14px", borderRadius: "100px",
-          fontSize: "10px", fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase",
-          color: ACCENT, background: "rgba(124,92,252,0.1)", border: "1px solid rgba(124,92,252,0.22)",
-          marginBottom: "44px",
+        @keyframes marquee { 
+          from { transform: translateX(0) } 
+          to { transform: translateX(-50%) } 
+        }
+        @keyframes spin { to { transform: rotate(360deg) } }
+        @keyframes popIn { 
+          from { transform: scale(0.8); opacity: 0 } 
+          to { transform: scale(1); opacity: 1 } 
+        }
+        @keyframes float {
+          0%, 100% { transform: translateY(0px) }
+          50% { transform: translateY(-12px) }
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+          * { animation: none !important; transition: none !important; }
+        }
+
+        /* Nav Buttons */
+        .nav-btn-outline {
+          border: 2px solid rgba(255,255,255,0.15);
+          background: transparent;
+          color: rgba(255,255,255,0.5);
+          padding: 7px 18px;
+          border-radius: 0;
+          font-family: 'Space Grotesk', sans-serif;
+          font-size: 13px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: border-color 0.15s;
+        }
+        .nav-btn-outline:hover {
+          border-color: rgba(255,255,255,0.4);
+        }
+
+        .nav-btn-solid {
+          border: 2px solid #7C5CFC;
+          background: #7C5CFC;
+          color: #fff;
+          padding: 7px 18px;
+          border-radius: 0;
+          font-family: 'Space Grotesk', sans-serif;
+          font-size: 13px;
+          font-weight: 700;
+          box-shadow: 3px 3px 0px rgba(124,92,252,0.4);
+          cursor: pointer;
+          transition: transform 0.1s, box-shadow 0.1s;
+        }
+        .nav-btn-solid:hover {
+          transform: translate(-1px, -1px);
+          box-shadow: 4px 4px 0px rgba(124,92,252,0.5);
+        }
+
+        /* Hero CTA Buttons */
+        .hero-btn-primary {
+          background: #7C5CFC;
+          border: 2px solid #7C5CFC;
+          color: #fff;
+          padding: 14px 32px;
+          font-family: 'Space Grotesk', sans-serif;
+          font-size: 14px;
+          font-weight: 700;
+          border-radius: 0;
+          box-shadow: 4px 4px 0px rgba(124,92,252,0.35);
+          cursor: pointer;
+          transition: transform 0.1s, box-shadow 0.1s;
+          display: inline-block;
+          text-align: center;
+        }
+        .hero-btn-primary:hover {
+          transform: translate(-2px, -2px);
+          box-shadow: 6px 6px 0px rgba(124,92,252,0.35);
+        }
+        .hero-btn-primary:active {
+          transform: translate(1px, 1px);
+          box-shadow: 2px 2px 0px rgba(124,92,252,0.35);
+        }
+
+        .hero-btn-secondary {
+          background: transparent;
+          border: 2px solid rgba(255,255,255,0.15);
+          color: rgba(255,255,255,0.52);
+          padding: 14px 32px;
+          font-family: 'Space Grotesk', sans-serif;
+          font-size: 14px;
+          font-weight: 500;
+          border-radius: 0;
+          cursor: pointer;
+          transition: border-color 0.15s;
+          display: inline-block;
+          text-align: center;
+        }
+        .hero-btn-secondary:hover {
+          border-color: rgba(255,255,255,0.35);
+        }
+        
+        .waitlist-input {
+          width: 100%;
+          padding: 13px 16px;
+          background: rgba(255,255,255,0.04);
+          border: 2px solid rgba(255,255,255,0.1);
+          border-radius: 0;
+          color: #fff;
+          font-family: 'Space Grotesk', sans-serif;
+          font-size: 14px;
+          margin-bottom: 10px;
+          box-sizing: border-box;
+          transition: border-color 0.15s;
+          outline: none;
+        }
+        .waitlist-input:focus {
+          border-color: #7C5CFC;
+        }
+        .waitlist-input.error {
+          border-color: #EF4444;
+        }
+      `}</style>
+
+      <div className="neo-root">
+        
+        {/* ━━━ SECTION 1: NAV ━━━ */}
+        <nav style={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 100,
+          background: '#000',
+          borderBottom: '2px solid rgba(255,255,255,0.1)',
+          height: '56px',
+          padding: '0 clamp(20px, 5vw, 60px)',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center'
         }}>
-          <Zap size={11} strokeWidth={2} /> AI Study OS
-        </div>
+          <div style={{
+            fontFamily: "'Space Grotesk', sans-serif",
+            fontSize: '18px',
+            fontWeight: 800,
+            color: '#7C5CFC',
+            letterSpacing: '-0.02em',
+            cursor: 'default'
+          }}>
+            retenir
+          </div>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button onClick={() => router.push('/login')} className="nav-btn-outline">
+              Sign in
+            </button>
+            <button onClick={() => { document.getElementById('waitlist')?.scrollIntoView({ behavior: 'smooth' }) }} className="nav-btn-solid">
+              Join Waitlist
+            </button>
+          </div>
+        </nav>
 
-        {/* headline */}
-        <h1 style={{
-          fontSize: "clamp(46px,8vw,96px)", fontWeight: 800,
-          lineHeight: 0.92, letterSpacing: "-0.045em",
-          marginBottom: "32px", maxWidth: "960px",
+        {/* ━━━ SECTION 2: HERO ━━━ */}
+        <section style={{
+          position: 'relative',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingTop: '180px',
+          paddingBottom: '120px',
+          textAlign: 'center',
+          paddingLeft: '24px',
+          paddingRight: '24px',
+          background: '#000',
+          overflow: 'hidden'
         }}>
-          Study harder.<br />
-          <span style={{ color: ACCENT }}>Remember</span>{" "}
-          <span style={{ color: T2 }}>everything.</span>
-        </h1>
+          {/* Background Grid */}
+          <div aria-hidden="true" style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundImage: 'linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px)',
+            backgroundSize: '60px 60px',
+            pointerEvents: 'none'
+          }}></div>
 
-        {/* sub */}
-        <p style={{ fontSize: "clamp(15px,1.8vw,18px)", color: T2, maxWidth: "460px", lineHeight: 1.65, marginBottom: "52px" }}>
-          Record lectures, generate notes, quiz yourself, and build a knowledge graph — all in one workspace.
-        </p>
+          {/* Floating Badge */}
+          <div style={{
+            position: 'absolute',
+            top: 'clamp(70px, 10vh, 100px)',
+            left: 'clamp(20px, 5vw, 60px)',
+            background: '#FFE500',
+            color: '#000',
+            fontFamily: "'Space Mono', monospace",
+            fontSize: '10px',
+            fontWeight: 700,
+            padding: '4px 12px',
+            border: '2px solid #000',
+            boxShadow: '2px 2px 0px #000',
+            transform: 'rotate(-1.5deg)',
+            zIndex: 10
+          }}>
+            AI STUDY OS — BETA
+          </div>
 
-        {/* CTA row */}
-        <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", justifyContent: "center" }}>
-          <button
-            onClick={() => router.push("/signup")}
-            style={{ display: "flex", alignItems: "center", gap: "8px", padding: "14px 30px", fontSize: "14px", fontWeight: 700, borderRadius: "10px", background: ACCENT, color: "#fff", border: "none", cursor: "pointer", letterSpacing: "-0.01em" }}
-          >
-            Start for free <ArrowRight size={16} strokeWidth={2.5} />
-          </button>
-          <button
-            onClick={() => router.push("/login")}
-            style={{ padding: "14px 30px", fontSize: "14px", fontWeight: 500, borderRadius: "10px", background: "transparent", color: T2, border: `1px solid ${BORDER}`, cursor: "pointer" }}
-          >
-            Sign in
-          </button>
-        </div>
-
-        <p style={{ marginTop: "36px", fontSize: "11px", color: T3, letterSpacing: "0.06em" }}>
-          Free plan · No credit card required
-        </p>
-      </section>
-
-      {/* ── Marquee belt ───────────────────────────────────────────────────── */}
-      <div style={{ borderTop: `1px solid ${BORDER}`, borderBottom: `1px solid ${BORDER}`, padding: "16px 0", overflow: "hidden" }}>
-        <div style={{ display: "flex", width: "max-content", animation: "marquee 28s linear infinite" }}>
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => (
-            <span key={i} style={{
-              display: "inline-flex", alignItems: "center", gap: "24px",
-              padding: "0 24px", fontSize: "11px", fontWeight: 600,
-              letterSpacing: "0.12em", textTransform: "uppercase", color: T3, whiteSpace: "nowrap",
+          <div style={{ maxWidth: '680px', position: 'relative', zIndex: 1, margin: '0 auto', width: '100%', marginLeft: 0 }}>
+            <div style={{
+              fontFamily: "'Space Mono', monospace",
+              fontSize: '10px',
+              fontWeight: 700,
+              color: 'rgba(255,255,255,0.35)',
+              letterSpacing: '0.18em',
+              textTransform: 'uppercase',
+              marginBottom: '20px'
             }}>
-              {item}
-              <span style={{ display: "inline-block", width: "3px", height: "3px", borderRadius: "50%", background: ACCENT, opacity: 0.5 }} />
-            </span>
-          ))}
-        </div>
-        <style>{`@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}`}</style>
-      </div>
-
-      {/* ── How It Works ───────────────────────────────────────────────────── */}
-      <section style={{ padding: "120px clamp(20px,5vw,64px)", maxWidth: "1280px", margin: "0 auto" }}>
-        <div style={{ marginBottom: "72px" }}>
-          <p style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: ACCENT, marginBottom: "16px" }}>
-            How it works
-          </p>
-          <h2 style={{ fontSize: "clamp(28px,4vw,54px)", fontWeight: 800, letterSpacing: "-0.035em", lineHeight: 1.05, maxWidth: "620px" }}>
-            From lecture to mastery<br />
-            <span style={{ color: T2, fontWeight: 400 }}>in three steps.</span>
-          </h2>
-        </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: "1px", background: BORDER, borderRadius: "14px", overflow: "hidden" }}>
-          {STEPS.map((step, i) => (
-            <div key={i} style={{ padding: "52px 44px", background: BG, position: "relative", overflow: "hidden" }}>
-              {/* watermark number */}
-              <div aria-hidden style={{
-                position: "absolute", top: "-16px", right: "16px",
-                fontSize: "128px", fontWeight: 900, lineHeight: 1, letterSpacing: "-0.06em",
-                color: "rgba(255,255,255,0.022)", userSelect: "none", pointerEvents: "none",
-              }}>
-                {step.num}
-              </div>
-              <p style={{ fontSize: "9px", fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: ACCENT, marginBottom: "24px" }}>
-                {step.num} / {step.sub}
-              </p>
-              <h3 style={{ fontSize: "30px", fontWeight: 800, letterSpacing: "-0.025em", marginBottom: "16px" }}>
-                {step.title}
-              </h3>
-              <p style={{ fontSize: "14px", color: T2, lineHeight: 1.7, maxWidth: "280px" }}>
-                {step.desc}
-              </p>
+              FOR STUDENTS WHO ARE SERIOUS
             </div>
-          ))}
-        </div>
-      </section>
 
-      {/* ── Feature Grid ───────────────────────────────────────────────────── */}
-      <section style={{ background: SURFACE, borderTop: `1px solid ${BORDER}`, borderBottom: `1px solid ${BORDER}`, padding: "100px clamp(20px,5vw,64px)" }}>
-        <div style={{ maxWidth: "1280px", margin: "0 auto" }}>
-          <div style={{ marginBottom: "64px" }}>
-            <p style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: ACCENT, marginBottom: "14px" }}>
-              Features
-            </p>
-            <h2 style={{ fontSize: "clamp(26px,4vw,50px)", fontWeight: 800, letterSpacing: "-0.035em", lineHeight: 1.05 }}>
-              Everything a student needs.<br />
-              <span style={{ color: T2, fontWeight: 400 }}>Nothing they don&apos;t.</span>
-            </h2>
-          </div>
-
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))" }}>
-            {FEATURES.map(({ icon: Icon, title, desc }, i) => (
-              <FeatureCard key={i} Icon={Icon} title={title} desc={desc} col={i % 3} row={Math.floor(i / 3)} total={FEATURES.length} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Pricing ────────────────────────────────────────────────────────── */}
-      <section style={{ padding: "120px clamp(20px,5vw,64px)", maxWidth: "1280px", margin: "0 auto" }}>
-        <div style={{ textAlign: "center", marginBottom: "72px" }}>
-          <p style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: ACCENT, marginBottom: "16px" }}>
-            Pricing
-          </p>
-          <h2 style={{ fontSize: "clamp(28px,4vw,54px)", fontWeight: 800, letterSpacing: "-0.035em", lineHeight: 1.05 }}>
-            Invest in your grades.
-          </h2>
-          <p style={{ marginTop: "16px", fontSize: "15px", color: T2 }}>7-day free trial on all paid plans.</p>
-        </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: "12px" }}>
-          {plans.map((plan, i) => (
-            <div key={i} style={{
-              position: "relative", padding: "32px 26px", borderRadius: "12px",
-              border: plan.popular ? `1px solid ${ACCENT}` : `1px solid ${BORDER}`,
-              background: plan.popular ? "rgba(124,92,252,0.07)" : CARD,
-              display: "flex", flexDirection: "column",
+            <h1 style={{
+              fontFamily: "'Space Grotesk', sans-serif",
+              fontSize: 'clamp(52px, 8.5vw, 96px)',
+              fontWeight: 800,
+              letterSpacing: '-0.045em',
+              lineHeight: 0.92,
+              marginBottom: '32px'
             }}>
-              {plan.popular && (
-                <div style={{
-                  position: "absolute", top: "-11px", left: "50%", transform: "translateX(-50%)",
-                  fontSize: "9px", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase",
-                  color: "#fff", background: ACCENT, padding: "4px 12px", borderRadius: "100px", whiteSpace: "nowrap",
-                }}>
-                  Most popular
-                </div>
-              )}
+              <div style={{ marginBottom: '8px' }}>Study smarter.</div>
+              <div>Remember <span style={{ color: '#7C5CFC' }}>everything.</span></div>
+            </h1>
 
-              <p style={{ fontSize: "12px", fontWeight: 600, letterSpacing: "0.06em", color: T2, marginBottom: "12px" }}>
-                {plan.name}
-              </p>
-              <div style={{ display: "flex", alignItems: "baseline", gap: "3px", marginBottom: "6px" }}>
-                <span style={{ fontSize: "44px", fontWeight: 900, letterSpacing: "-0.045em" }}>${plan.price}</span>
-                <span style={{ fontSize: "14px", color: T2 }}>{plan.period}</span>
-              </div>
-              <p style={{ fontSize: "11px", color: T3, marginBottom: "24px" }}>{plan.credits}</p>
+            <p style={{
+              fontFamily: "'Space Grotesk', sans-serif",
+              fontSize: '17px',
+              color: 'rgba(255,255,255,0.52)',
+              maxWidth: '460px',
+              lineHeight: 1.65,
+              marginBottom: '48px'
+            }}>
+              RAG-powered notes, live lecture capture, adaptive quizzes, and a knowledge graph that connects everything you learn.
+            </p>
 
-              <div style={{ flex: 1, marginBottom: "24px" }}>
-                {plan.features.map((f, j) => (
-                  <div key={j} style={{ display: "flex", alignItems: "flex-start", gap: "10px", marginBottom: "11px" }}>
-                    <Check size={13} strokeWidth={2.5} color={ACCENT} style={{ flexShrink: 0, marginTop: "1px" }} />
-                    <span style={{ fontSize: "13px", color: T2, lineHeight: 1.4 }}>{f}</span>
-                  </div>
-                ))}
-              </div>
-
-              <button
-                onClick={() => router.push("/signup")}
-                style={{
-                  width: "100%", padding: "11px 0", fontSize: "13px", fontWeight: 600,
-                  borderRadius: "8px", cursor: "pointer", letterSpacing: "-0.01em",
-                  background: plan.popular ? ACCENT : "transparent",
-                  color: plan.popular ? "#fff" : T2,
-                  border: plan.popular ? "none" : `1px solid ${BORDER}`,
-                }}
+            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+              <button 
+                onClick={() => document.getElementById('waitlist')?.scrollIntoView({ behavior: 'smooth' })} 
+                className="hero-btn-primary" 
+                style={{ width: isMobile ? '100%' : 'auto' }}
               >
-                {plan.cta}
+                Join the waitlist →
+              </button>
+              <button 
+                onClick={() => router.push('/login')} 
+                className="hero-btn-secondary" 
+                style={{ width: isMobile ? '100%' : 'auto' }}
+              >
+                Already have an account? Sign in
               </button>
             </div>
-          ))}
-        </div>
 
-        <p style={{ textAlign: "center", marginTop: "28px", fontSize: "12px", color: T3 }}>
-          All plans include smart notes · lecture capture · quiz generation · No hidden fees
-        </p>
-      </section>
+            <div style={{ marginTop: '60px', display: 'flex', gap: '40px', flexWrap: 'wrap' }}>
+              {[
+                { num: "10K+", label: "Notes Processed" },
+                { num: "3 sec", label: "To Structure A Lecture" },
+                { num: "$0", label: "To Get Started" }
+              ].map((stat, i) => (
+                <div key={i}>
+                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '34px', fontWeight: 700, color: '#FFE500', lineHeight: 1 }}>{stat.num}</div>
+                  <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '11px', fontWeight: 600, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: '4px' }}>{stat.label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
-      {/* ── Pull quote / final CTA ──────────────────────────────────────────── */}
-      <section style={{
-        textAlign: "center", padding: "110px clamp(20px,5vw,48px)",
-        borderTop: `1px solid ${BORDER}`, background: SURFACE, position: "relative", overflow: "hidden",
-      }}>
-        <div aria-hidden style={{
-          position: "absolute", width: "600px", height: "400px", borderRadius: "50%",
-          background: `radial-gradient(circle, ${GLOW} 0%, transparent 65%)`,
-          top: "-60px", left: "50%", transform: "translateX(-50%)", pointerEvents: "none",
-        }} />
-        <p style={{ fontSize: "clamp(22px,4vw,46px)", fontWeight: 800, letterSpacing: "-0.035em", lineHeight: 1.15, maxWidth: "680px", margin: "0 auto 40px" }}>
-          &ldquo;Built for students who are{" "}
-          <span style={{ color: ACCENT }}>serious</span>{" "}
-          <span style={{ color: T2 }}>about learning.&rdquo;</span>
-        </p>
-        <button
-          onClick={() => router.push("/signup")}
-          style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "14px 32px", fontSize: "14px", fontWeight: 700, borderRadius: "10px", background: ACCENT, color: "#fff", border: "none", cursor: "pointer" }}
-        >
-          Start for free <ArrowUpRight size={16} strokeWidth={2.5} />
-        </button>
-      </section>
+        {/* ━━━ SECTION 3: MARQUEE ━━━ */}
+        <section style={{
+          borderTop: '2px solid rgba(255,255,255,0.06)',
+          borderBottom: '2px solid rgba(255,255,255,0.06)',
+          padding: '14px 0',
+          overflow: 'hidden',
+          background: '#050505'
+        }}>
+          <div style={{ display: 'flex', width: 'max-content', animation: 'marquee 32s linear infinite' }}>
+            {[1, 2].map((idx) => (
+              <React.Fragment key={idx}>
+                {["Live Transcription", "Smart Notes", "Auto Quiz", "Knowledge Graph", "Study Planner", "RAG Chat", "PDF Analysis", "Spaced Repetition", "Gap Analysis", "Anki Export", "Cornell Notes", "Lecture Capture"].map((item, i) => (
+                  <div key={`${idx}-${i}`} style={{
+                    fontFamily: "'Space Mono', monospace",
+                    fontSize: '10px',
+                    fontWeight: 700,
+                    letterSpacing: '0.15em',
+                    textTransform: 'uppercase',
+                    color: 'rgba(255,255,255,0.22)',
+                    whiteSpace: 'nowrap',
+                    padding: '0 28px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '20px'
+                  }}>
+                    {item}
+                    <div style={{ width: '4px', height: '4px', borderRadius: '50%', background: '#7C5CFC', opacity: 0.6 }}></div>
+                  </div>
+                ))}
+              </React.Fragment>
+            ))}
+          </div>
+        </section>
 
-      {/* ── Footer ─────────────────────────────────────────────────────────── */}
-      <footer style={{
-        display: "flex", justifyContent: "space-between", alignItems: "center",
-        flexWrap: "wrap", gap: "16px",
-        padding: "32px clamp(20px,5vw,48px)",
-        borderTop: `1px solid ${BORDER}`,
-      }}>
-        <span style={{ fontSize: "11px", fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: ACCENT }}>
-          Retenir
-        </span>
-        <div style={{ display: "flex", gap: "24px" }}>
-          {["Privacy", "Terms", "Contact"].map(l => (
-            <a key={l} href="#" style={{ fontSize: "12px", color: T3, textDecoration: "none" }}>{l}</a>
-          ))}
-        </div>
-        <p style={{ fontSize: "12px", color: T3 }}>© 2025 Retenir</p>
-      </footer>
+        {/* ━━━ SECTION 4: HOW IT WORKS ━━━ */}
+        <section style={{ padding: '120px clamp(20px, 5vw, 60px)', background: '#000' }}>
+          <div className="neo-max-width">
+            <div style={{ marginBottom: '64px' }}>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', fontWeight: 700, color: '#7C5CFC', letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: '16px' }}>
+                HOW IT WORKS
+              </div>
+              <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(32px, 5vw, 56px)', fontWeight: 800, letterSpacing: '-0.035em', marginBottom: '8px', lineHeight: 1.1 }}>
+                From lecture to mastery<br/>
+                <span style={{ color: 'rgba(255,255,255,0.35)', fontWeight: 400 }}> in three steps.</span>
+              </h2>
+            </div>
 
-    </div>
-  );
-}
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: isTablet ? '1fr' : 'repeat(3, 1fr)',
+              gap: '2px',
+              background: 'rgba(255,255,255,0.06)',
+              border: '2px solid rgba(255,255,255,0.06)'
+            }}>
+              {[
+                { num: "1", label: "01 / CAPTURE", title: "Record or import", desc: "Drop into any lecture and hit record. Transcribes in real-time — or import PDFs, slides, and papers.", tag: "WebSocket · Real-time" },
+                { num: "2", label: "02 / PROCESS", title: "AI structures everything", desc: "Content is chunked, embedded, and turned into Cornell notes, flashcards, and a live knowledge graph.", tag: "RAG · pgvector" },
+                { num: "3", label: "03 / MASTER", title: "Study with a plan", desc: "SM-2 spaced repetition surfaces weak spots. Knowledge graph shows how ideas connect across your whole course.", tag: "SM-2 · Adaptive" }
+              ].map((step, i) => (
+                <div key={i} style={{ background: '#000', padding: '48px 36px', position: 'relative', overflow: 'hidden' }}>
+                  <div aria-hidden="true" style={{ position: 'absolute', top: '-10px', right: '12px', fontFamily: "'Space Mono', monospace", fontSize: '120px', fontWeight: 900, color: 'rgba(255,255,255,0.022)', userSelect: 'none', pointerEvents: 'none', lineHeight: 1 }}>
+                    {step.num}
+                  </div>
+                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', fontWeight: 700, color: '#7C5CFC', letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: '24px' }}>
+                    {step.label}
+                  </div>
+                  <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '28px', fontWeight: 800, letterSpacing: '-0.02em', marginBottom: '14px' }}>
+                    {step.title}
+                  </h3>
+                  <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '14px', color: 'rgba(255,255,255,0.48)', lineHeight: 1.7, maxWidth: '280px' }}>
+                    {step.desc}
+                  </p>
+                  <div style={{ marginTop: '28px', fontFamily: "'Space Mono', monospace", fontSize: '10px', color: 'rgba(255,255,255,0.28)', border: '1px solid rgba(255,255,255,0.1)', padding: '3px 12px', display: 'inline-block' }}>
+                    {step.tag}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
-// ─── Feature card with hover ───────────────────────────────────────────────────
-function FeatureCard({ Icon, title, desc, col, row, total }: {
-  Icon: React.ElementType; title: string; desc: string; col: number; row: number; total: number;
-}) {
-  const cols = 3;
-  const rows = Math.ceil(total / cols);
-  const isLastRow = row === rows - 1;
-  const isLastCol = col === cols - 1;
-  return (
-    <div
-      style={{
-        padding: "36px 32px",
-        background: CARD,
-        borderRight: !isLastCol ? `1px solid ${BORDER}` : "none",
-        borderBottom: !isLastRow ? `1px solid ${BORDER}` : "none",
-        transition: "background 0.18s",
-        cursor: "default",
-      }}
-      onMouseEnter={e => (e.currentTarget.style.background = "#161616")}
-      onMouseLeave={e => (e.currentTarget.style.background = CARD)}
-    >
-      <div style={{
-        width: "42px", height: "42px", borderRadius: "10px",
-        background: "rgba(124,92,252,0.1)", display: "flex", alignItems: "center", justifyContent: "center",
-        marginBottom: "20px",
-      }}>
-        <Icon size={20} strokeWidth={1.5} color={ACCENT} />
+        {/* ━━━ SECTION 5: FEATURES ━━━ */}
+        <section style={{
+          background: '#050505',
+          borderTop: '2px solid rgba(255,255,255,0.05)',
+          borderBottom: '2px solid rgba(255,255,255,0.05)',
+          padding: '100px clamp(20px, 5vw, 60px)'
+        }}>
+          <div className="neo-max-width">
+            <div style={{ marginBottom: '56px' }}>
+              <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', fontWeight: 700, color: '#7C5CFC', letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: '16px' }}>
+                FEATURES
+              </div>
+              <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(32px, 5vw, 56px)', fontWeight: 800, letterSpacing: '-0.035em', marginBottom: '8px', lineHeight: 1.1 }}>
+                Everything you need.<br/>
+                <span style={{ color: 'rgba(255,255,255,0.35)', fontWeight: 400 }}> Nothing you don't.</span>
+              </h2>
+            </div>
+
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: isMobile ? '1fr' : isTablet ? 'repeat(2, 1fr)' : 'repeat(3, 1fr)',
+              gap: '1px',
+              background: 'rgba(255,255,255,0.05)'
+            }}>
+              {[
+                { icon: <Mic size={20} color="#7C5CFC" />, title: "Live Lecture Capture", desc: "Real-time transcription. Every word timestamped and searchable." },
+                { icon: <FileText size={20} color="#7C5CFC" />, title: "Smart Notes", desc: "Cornell-format summaries with key concepts. Not an outline — a study guide." },
+                { icon: <Brain size={20} color="#7C5CFC" />, title: "Knowledge Graph", desc: "Visualise connections across weeks. See the thread from lecture to exam." },
+                { icon: <Zap size={20} color="#7C5CFC" />, title: "Adaptive Quizzes", desc: "SM-2 spaced repetition. Fill-blank, matching, Bloom's taxonomy built in." },
+                { icon: <CalendarDays size={20} color="#7C5CFC" />, title: "Study Planner", desc: "Exam-aware scheduling weighted by weakest topics. Export to .ics." },
+                { icon: <BookOpen size={20} color="#7C5CFC" />, title: "RAG Chat", desc: "Ask anything. Answers from your notes with source citations shown." }
+              ].map((feat, i) => (
+                <div key={i} className="group" style={{ background: '#050505', padding: '36px 30px', transition: 'background 0.15s' }}
+                     onMouseEnter={(e) => e.currentTarget.style.background = '#0A0A0A'}
+                     onMouseLeave={(e) => e.currentTarget.style.background = '#050505'}>
+                  <div style={{ width: '42px', height: '42px', border: '2px solid rgba(124,92,252,0.25)', background: 'rgba(124,92,252,0.07)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '18px', borderRadius: 0 }}>
+                    {feat.icon}
+                  </div>
+                  <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '15px', fontWeight: 700, marginBottom: '9px', letterSpacing: '-0.01em' }}>
+                    {feat.title}
+                  </h3>
+                  <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '13px', color: 'rgba(255,255,255,0.45)', lineHeight: 1.68 }}>
+                    {feat.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ━━━ SECTION 6: PRICING ━━━ */}
+        <section style={{ padding: '120px clamp(20px, 5vw, 60px)', background: '#000' }}>
+          <div className="neo-max-width">
+            <div style={{ marginBottom: '48px' }}>
+               <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', fontWeight: 700, color: '#7C5CFC', letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: '16px' }}>
+                PRICING
+              </div>
+              <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(32px, 5vw, 56px)', fontWeight: 800, letterSpacing: '-0.035em', marginBottom: '4px', lineHeight: 1.1 }}>
+                Invest in your grades.
+              </h2>
+              <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '14px', color: 'rgba(255,255,255,0.42)', marginTop: '12px' }}>
+                Join the waitlist — get 1 month Student plan + 80 bonus credits free at launch.
+              </p>
+            </div>
+
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: isMobile ? '1fr' : isTablet ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
+              gap: '12px',
+              width: '100%'
+            }}>
+              
+              {/* PLAN 1: Free */}
+              <div style={{ background: '#0A0A0A', border: '2px solid rgba(255,255,255,0.12)', padding: '28px 22px', borderRadius: 0, position: 'relative', display: 'flex', flexDirection: 'column' }}>
+                <div style={{ position: 'absolute', top: '14px', right: '14px', background: '#000', color: '#22C55E', border: '2px solid #22C55E', fontFamily: "'Space Mono', monospace", fontSize: '9px', fontWeight: 700, padding: '3px 10px', letterSpacing: '0.1em' }}>
+                  LIVE NOW
+                </div>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)', marginBottom: '14px' }}>Free</div>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '46px', fontWeight: 700, lineHeight: 1 }}>$0</div>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', color: 'rgba(255,255,255,0.28)', marginBottom: '22px', marginTop: '4px' }}>15 credits / month</div>
+                <div style={{ flex: 1, marginBottom: '22px' }}>
+                  {[ "Smart notes", "1 live transcription/mo", "Basic quiz builder", "1 workspace" ].map((feat, i) => (
+                    <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '9px' }}>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: '2px' }}><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '13px', color: 'rgba(255,255,255,0.5)' }}>{feat}</span>
+                    </div>
+                  ))}
+                </div>
+                <button 
+                  onClick={() => router.push('/signup')}
+                  style={{ width: '100%', padding: '11px', background: '#fff', color: '#000', border: '2px solid #fff', fontFamily: "'Space Grotesk', sans-serif", fontSize: '13px', fontWeight: 700, borderRadius: 0, boxShadow: '3px 3px 0px rgba(255,255,255,0.15)', cursor: 'pointer', marginTop: 'auto', transition: 'transform 0.1s, box-shadow 0.1s' }}
+                  onMouseEnter={(e) => { e.currentTarget.style.transform = 'translate(-1px,-1px)'; e.currentTarget.style.boxShadow = '4px 4px 0px rgba(255,255,255,0.15)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.transform = 'translate(0,0)'; e.currentTarget.style.boxShadow = '3px 3px 0px rgba(255,255,255,0.15)'; }}
+                  onMouseDown={(e) => { e.currentTarget.style.transform = 'translate(1px,1px)'; e.currentTarget.style.boxShadow = '1px 1px 0px rgba(255,255,255,0.15)'; }}
+                  onMouseUp={(e) => { e.currentTarget.style.transform = 'translate(-1px,-1px)'; e.currentTarget.style.boxShadow = '4px 4px 0px rgba(255,255,255,0.15)'; }}
+                >
+                  Get started →
+                </button>
+              </div>
+
+              {/* PLAN 2: Core */}
+              <div style={{ background: '#0A0A0A', border: '2px solid rgba(255,255,255,0.07)', padding: '28px 22px', borderRadius: 0, position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)', marginBottom: '14px' }}>Core</div>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '46px', fontWeight: 700, lineHeight: 1 }}>$18<span style={{ fontSize: '18px', color: 'rgba(255,255,255,0.4)' }}>/mo</span></div>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', color: 'rgba(255,255,255,0.28)', marginBottom: '22px', marginTop: '4px' }}>150 credits / month</div>
+                <div style={{ flex: 1, marginBottom: '22px' }}>
+                  {[ "Everything in Free", "Unlimited workspaces", "Knowledge graph", "Priority processing" ].map((feat, i) => (
+                    <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '9px' }}>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: '2px' }}><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '13px', color: 'rgba(255,255,255,0.5)' }}>{feat}</span>
+                    </div>
+                  ))}
+                </div>
+                {/* Blur Overlay */}
+                <div style={{ position: 'absolute', inset: 0, zIndex: 2, backdropFilter: 'blur(3px)', background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ border: '2px solid rgba(255,255,255,0.15)', color: 'rgba(255,255,255,0.35)', fontFamily: "'Space Mono', monospace", fontSize: '10px', fontWeight: 700, padding: '5px 16px', letterSpacing: '0.1em', background: '#000' }}>COMING SOON</div>
+                </div>
+              </div>
+
+              {/* PLAN 3: Student */}
+              <div style={{ background: 'rgba(124,92,252,0.06)', border: '2px solid #7C5CFC', boxShadow: '4px 4px 0px rgba(124,92,252,0.25)', padding: '28px 22px', borderRadius: 0, position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                <div style={{ position: 'absolute', top: '-1px', left: '50%', transform: 'translateX(-50%)', background: '#7C5CFC', color: '#fff', fontFamily: "'Space Mono', monospace", fontSize: '9px', fontWeight: 700, padding: '4px 16px', letterSpacing: '0.1em', whiteSpace: 'nowrap' }}>
+                  MOST POPULAR
+                </div>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)', marginBottom: '14px', marginTop: '10px' }}>Student</div>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '46px', fontWeight: 700, lineHeight: 1 }}>$28<span style={{ fontSize: '18px', color: 'rgba(255,255,255,0.4)' }}>/mo</span></div>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', color: 'rgba(255,255,255,0.28)', marginBottom: '22px', marginTop: '4px' }}>500 credits / month</div>
+                <div style={{ flex: 1, marginBottom: '22px' }}>
+                  {[ "Everything in Core", "PDF batch import", "Study planner", "Anki / Notion export" ].map((feat, i) => (
+                    <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '9px' }}>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: '2px' }}><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '13px', color: 'rgba(255,255,255,0.5)' }}>{feat}</span>
+                    </div>
+                  ))}
+                </div>
+                {/* Blur Overlay */}
+                <div style={{ position: 'absolute', inset: 0, zIndex: 2, backdropFilter: 'blur(3px)', background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '8px' }}>
+                   <div style={{ border: '2px solid #7C5CFC', color: '#7C5CFC', background: '#000', fontFamily: "'Space Mono', monospace", fontSize: '10px', fontWeight: 700, padding: '5px 16px' }}>COMING SOON</div>
+                   <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', color: 'rgba(255,255,255,0.45)', marginTop: '6px' }}>waitlist gets this FREE</div>
+                </div>
+              </div>
+
+               {/* PLAN 4: Unlimited */}
+               <div style={{ background: '#0A0A0A', border: '2px solid rgba(255,255,255,0.07)', padding: '28px 22px', borderRadius: 0, position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)', marginBottom: '14px' }}>Unlimited</div>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '46px', fontWeight: 700, lineHeight: 1 }}>$45<span style={{ fontSize: '18px', color: 'rgba(255,255,255,0.4)' }}>/mo</span></div>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', color: 'rgba(255,255,255,0.28)', marginBottom: '22px', marginTop: '4px' }}>No cap</div>
+                <div style={{ flex: 1, marginBottom: '22px' }}>
+                  {[ "Everything in Student", "Unlimited credits", "Early-access features", "Priority support" ].map((feat, i) => (
+                    <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '9px' }}>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: '2px' }}><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '13px', color: 'rgba(255,255,255,0.5)' }}>{feat}</span>
+                    </div>
+                  ))}
+                </div>
+                {/* Blur Overlay */}
+                <div style={{ position: 'absolute', inset: 0, zIndex: 2, backdropFilter: 'blur(3px)', background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '8px' }}>
+                  <div style={{ border: '2px solid rgba(255,255,255,0.15)', color: 'rgba(255,255,255,0.35)', fontFamily: "'Space Mono', monospace", fontSize: '10px', fontWeight: 700, padding: '5px 16px', letterSpacing: '0.1em', background: '#000' }}>COMING SOON</div>
+                </div>
+              </div>
+
+            </div>
+
+            <div style={{ marginTop: '20px', textAlign: 'center', fontFamily: "'Space Mono', monospace", fontSize: '11px', color: 'rgba(255,255,255,0.2)' }}>
+              All plans include smart notes · lecture capture · quiz generation · No hidden fees
+            </div>
+          </div>
+        </section>
+
+        {/* ━━━ SECTION 7: WAITLIST ━━━ */}
+        <section id="waitlist" style={{
+          background: '#000',
+          borderTop: '2px solid rgba(255,255,255,0.07)',
+          padding: '120px clamp(20px, 5vw, 60px)',
+          position: 'relative',
+          overflow: 'hidden'
+        }}>
+          {/* Background Grid */}
+          <div aria-hidden="true" style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundImage: 'linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px)',
+            backgroundSize: '60px 60px',
+            pointerEvents: 'none'
+          }}></div>
+
+          <div style={{ maxWidth: '520px', margin: '0 auto', textAlign: 'center', position: 'relative', zIndex: 1 }}>
+            <div style={{
+              display: 'inline-block',
+              marginBottom: '24px',
+              background: '#FFE500',
+              color: '#000',
+              fontFamily: "'Space Mono', monospace",
+              fontSize: '10px',
+              fontWeight: 700,
+              padding: '4px 14px',
+              border: '2px solid #000',
+              boxShadow: '2px 2px 0px #000',
+              transform: 'rotate(-1deg)'
+            }}>
+              LIMITED OFFER
+            </div>
+
+            <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(30px, 5vw, 50px)', fontWeight: 800, letterSpacing: '-0.035em', marginBottom: '14px', lineHeight: 1.1 }}>
+              Be first. Get 1 month free.
+            </h2>
+            
+            <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '15px', color: 'rgba(255,255,255,0.45)', lineHeight: 1.6, marginBottom: '48px' }}>
+              Join now — get 1 month of Student plan (500 credits) + 80 bonus credits when Pro launches. No credit card ever.
+            </p>
+
+            <div style={{ maxWidth: '420px', margin: '0 auto', width: '100%' }}>
+              {(waitlistStatus === 'success' || waitlistStatus === 'existing') ? (
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{
+                    width: '64px',
+                    height: '64px',
+                    margin: '0 auto 20px',
+                    border: `2px solid ${waitlistStatus === 'success' ? '#22C55E' : '#7C5CFC'}`,
+                    boxShadow: `3px 3px 0px ${waitlistStatus === 'success' ? '#22C55E' : '#7C5CFC'}`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    animation: 'popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)'
+                  }}>
+                    <span style={{ fontSize: '28px', color: waitlistStatus === 'success' ? '#22C55E' : '#7C5CFC' }}>
+                      {waitlistStatus === 'success' ? '✓' : '✦'}
+                    </span>
+                  </div>
+                  <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '22px', fontWeight: 800, marginBottom: '10px' }}>
+                    {waitlistStatus === 'success' ? "You're on the list! 🎉" : "Already on the list ✨"}
+                  </h3>
+                  <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '14px', color: 'rgba(255,255,255,0.48)' }}>
+                    {waitlistStatus === 'success' ? "You'll get 1 month Student + 80 credits when Pro launches." : "We'll notify you at launch. You're good."}
+                  </p>
+                </div>
+              ) : (
+                <form onSubmit={handleWaitlistSubmit} style={{ width: '100%' }}>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your name (optional)"
+                    className="waitlist-input"
+                  />
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (waitlistStatus === 'error') setWaitlistStatus('idle');
+                    }}
+                    placeholder="your@email.com"
+                    className={`waitlist-input ${waitlistStatus === 'error' ? 'error' : ''}`}
+                  />
+                  {waitlistStatus === 'error' && (
+                    <div style={{ color: '#EF4444', fontSize: '12px', textAlign: 'left', marginBottom: '10px', marginTop: '-4px' }}>
+                      Please provide a valid email.
+                    </div>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={waitlistStatus === 'loading'}
+                    style={{
+                      width: '100%',
+                      padding: '14px',
+                      background: '#7C5CFC',
+                      color: '#fff',
+                      border: '2px solid #7C5CFC',
+                      borderRadius: 0,
+                      fontFamily: "'Space Grotesk', sans-serif",
+                      fontSize: '14px',
+                      fontWeight: 700,
+                      boxShadow: '4px 4px 0px rgba(124,92,252,0.35)',
+                      cursor: waitlistStatus === 'loading' ? 'not-allowed' : 'pointer',
+                      boxSizing: 'border-box',
+                      opacity: waitlistStatus === 'loading' ? 0.6 : 1,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px',
+                      transition: 'transform 0.1s, box-shadow 0.1s'
+                    }}
+                     onMouseEnter={(e) => { if (waitlistStatus !== 'loading') { e.currentTarget.style.transform = 'translate(-2px,-2px)'; e.currentTarget.style.boxShadow = '6px 6px 0px rgba(124,92,252,0.35)'; } }}
+                     onMouseLeave={(e) => { if (waitlistStatus !== 'loading') { e.currentTarget.style.transform = 'translate(0,0)'; e.currentTarget.style.boxShadow = '4px 4px 0px rgba(124,92,252,0.35)'; } }}
+                     onMouseDown={(e) => { if (waitlistStatus !== 'loading') { e.currentTarget.style.transform = 'translate(1px,1px)'; e.currentTarget.style.boxShadow = '2px 2px 0px rgba(124,92,252,0.35)'; } }}
+                     onMouseUp={(e) => { if (waitlistStatus !== 'loading') { e.currentTarget.style.transform = 'translate(-2px,-2px)'; e.currentTarget.style.boxShadow = '6px 6px 0px rgba(124,92,252,0.35)'; } }}
+                  >
+                    {waitlistStatus === 'loading' ? (
+                      <>
+                        <div style={{ width: '16px', height: '16px', border: '2px solid rgba(255,255,255,0.3)', borderTopColor: 'white', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }}></div>
+                        Joining...
+                      </>
+                    ) : (
+                      'Join Waitlist →'
+                    )}
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* ━━━ SECTION 8: FINAL CTA ━━━ */}
+        <section style={{
+          background: '#050505',
+          borderTop: '2px solid rgba(255,255,255,0.05)',
+          padding: '100px clamp(20px, 5vw, 60px)',
+          textAlign: 'center',
+          position: 'relative',
+          overflow: 'hidden'
+        }}>
+          {/* Background Glow */}
+          <div aria-hidden="true" style={{
+            position: 'absolute',
+            inset: 0,
+            background: 'radial-gradient(ellipse 50% 60% at 50% 50%, rgba(124,92,252,0.07) 0%, transparent 70%)',
+            pointerEvents: 'none'
+          }}></div>
+
+          <div style={{ position: 'relative', zIndex: 1 }}>
+            <div style={{
+              maxWidth: '680px',
+              margin: '0 auto 40px auto',
+              fontFamily: "'Space Grotesk', sans-serif",
+              fontSize: 'clamp(24px, 4vw, 46px)',
+              fontWeight: 800,
+              letterSpacing: '-0.03em',
+              lineHeight: 1.15
+            }}>
+              Built for students who are <span style={{ color: '#7C5CFC', fontStyle: 'italic' }}>serious</span> about learning.
+            </div>
+
+            <button 
+                onClick={() => router.push('/signup')} 
+                className="hero-btn-primary" 
+              >
+                Start for free →
+              </button>
+          </div>
+        </section>
+
+        {/* ━━━ SECTION 9: FOOTER ━━━ */}
+        <footer style={{
+          background: '#000',
+          borderTop: '2px solid rgba(255,255,255,0.07)',
+          padding: '28px clamp(20px, 5vw, 60px)'
+        }}>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '16px'
+          }}>
+            <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '14px', fontWeight: 800, color: '#7C5CFC' }}>
+              retenir
+            </div>
+            <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', color: 'rgba(255,255,255,0.25)' }}>
+              Built by a student, for students 🇨🇦
+            </div>
+            <div style={{ display: 'flex', gap: '20px' }}>
+              {["Privacy", "Terms", "Contact"].map((link, i) => (
+                <a key={i} href="#" style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '12px', color: 'rgba(255,255,255,0.22)', textDecoration: 'none', transition: 'color 0.15s' }}
+                   onMouseEnter={(e) => e.currentTarget.style.color = 'rgba(255,255,255,0.5)'}
+                   onMouseLeave={(e) => e.currentTarget.style.color = 'rgba(255,255,255,0.22)'}>
+                  {link}
+                </a>
+              ))}
+            </div>
+          </div>
+          <div style={{
+            borderTop: '1px solid rgba(255,255,255,0.05)',
+            paddingTop: '16px',
+            marginTop: '16px',
+            textAlign: 'center',
+            fontFamily: "'Space Mono', monospace",
+            fontSize: '11px',
+            color: 'rgba(255,255,255,0.18)',
+            paddingBottom: '80px'
+          }}>
+            © {currentYear} Shubhang Nath Thakur. All rights reserved.
+          </div>
+        </footer>
+
       </div>
-      <h3 style={{ fontSize: "15px", fontWeight: 700, letterSpacing: "-0.01em", marginBottom: "10px" }}>{title}</h3>
-      <p style={{ fontSize: "13px", color: T2, lineHeight: 1.65 }}>{desc}</p>
-    </div>
+    </>
   );
 }

@@ -588,6 +588,10 @@ export default function Sidebar() {
             </button>
           )}
         </div>
+        
+        <div className="pt-2 mt-1 text-center" style={{ fontSize: "9px", color: "var(--text-muted)", opacity: 0.6, lineHeight: 1.4 }}>
+          © 2026 Shubhang Nath Thakur<br/>All rights reserved.
+        </div>
       </div>
 
       {/* ── Note context menu ────────────── */}
