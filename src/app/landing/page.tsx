@@ -526,7 +526,7 @@ export default function LandingPage() {
                 Invest in your grades.
               </h2>
               <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '14px', color: 'rgba(255,255,255,0.42)', marginTop: '12px' }}>
-                Join the waitlist — get 1 month Student plan + 80 bonus credits free at launch.
+                Join the waitlist — get 1 month Student plan + 800 bonus credits free at launch.
               </p>
             </div>
 
@@ -544,7 +544,7 @@ export default function LandingPage() {
                 </div>
                 <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)', marginBottom: '14px' }}>Free</div>
                 <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '46px', fontWeight: 700, lineHeight: 1 }}>$0</div>
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', color: 'rgba(255,255,255,0.28)', marginBottom: '22px', marginTop: '4px' }}>15 credits / month</div>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', color: 'rgba(255,255,255,0.28)', marginBottom: '22px', marginTop: '4px' }}>150 credits / month</div>
                 <div style={{ flex: 1, marginBottom: '22px' }}>
                   {[ "Smart notes", "1 live transcription/mo", "Basic quiz builder", "1 workspace" ].map((feat, i) => (
                     <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '9px' }}>
@@ -569,7 +569,7 @@ export default function LandingPage() {
               <div style={{ background: '#0A0A0A', border: '2px solid rgba(255,255,255,0.07)', padding: '28px 22px', borderRadius: 0, position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
                 <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)', marginBottom: '14px' }}>Core</div>
                 <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '46px', fontWeight: 700, lineHeight: 1 }}>$18<span style={{ fontSize: '18px', color: 'rgba(255,255,255,0.4)' }}>/mo</span></div>
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', color: 'rgba(255,255,255,0.28)', marginBottom: '22px', marginTop: '4px' }}>150 credits / month</div>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', color: 'rgba(255,255,255,0.28)', marginBottom: '22px', marginTop: '4px' }}>1500 credits / month</div>
                 <div style={{ flex: 1, marginBottom: '22px' }}>
                   {[ "Everything in Free", "Unlimited workspaces", "Knowledge graph", "Priority processing" ].map((feat, i) => (
                     <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '9px' }}>
@@ -591,7 +591,7 @@ export default function LandingPage() {
                 </div>
                 <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)', marginBottom: '14px', marginTop: '10px' }}>Student</div>
                 <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '46px', fontWeight: 700, lineHeight: 1 }}>$28<span style={{ fontSize: '18px', color: 'rgba(255,255,255,0.4)' }}>/mo</span></div>
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', color: 'rgba(255,255,255,0.28)', marginBottom: '22px', marginTop: '4px' }}>500 credits / month</div>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', color: 'rgba(255,255,255,0.28)', marginBottom: '22px', marginTop: '4px' }}>5000 credits / month</div>
                 <div style={{ flex: 1, marginBottom: '22px' }}>
                   {[ "Everything in Core", "PDF batch import", "Study planner", "Anki / Notion export" ].map((feat, i) => (
                     <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '9px' }}>
@@ -673,7 +673,7 @@ export default function LandingPage() {
             </h2>
             
             <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '15px', color: 'rgba(255,255,255,0.45)', lineHeight: 1.6, marginBottom: '48px' }}>
-              Join now — get 1 month of Student plan (500 credits) + 80 bonus credits when Pro launches. No credit card ever.
+              Join now — get 1 month of Student plan (5000 credits) + 800 bonus credits when Pro launches. No credit card ever.
             </p>
 
             <div style={{ maxWidth: '420px', margin: '0 auto', width: '100%' }}>
@@ -698,7 +698,7 @@ export default function LandingPage() {
                     {waitlistStatus === 'success' ? "You're on the list! 🎉" : "Already on the list ✨"}
                   </h3>
                   <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '14px', color: 'rgba(255,255,255,0.48)' }}>
-                    {waitlistStatus === 'success' ? "You'll get 1 month Student + 80 credits when Pro launches." : "We'll notify you at launch. You're good."}
+                    {waitlistStatus === 'success' ? "You'll get 1 month Student + 800 credits when Pro launches." : "We'll notify you at launch. You're good."}
                   </p>
                 </div>
               ) : (

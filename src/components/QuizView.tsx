@@ -134,11 +134,14 @@ export default function QuizView() {
         text: `Quiz generated: ${parsed.length} questions`,
         timestamp: new Date().toISOString(),
       });
-    } catch {
+    } catch (e: unknown) {
+      const is402 = (e as { status?: number })?.status === 402;
       pushAgentMessage({
         id: crypto.randomUUID(),
         type: "error",
-        text: "Failed to generate quiz",
+        text: is402
+          ? "⚡ Quiz generation requires a subscription. Go to Settings → Billing to upgrade your plan."
+          : "Failed to generate quiz. Is the backend running?",
         timestamp: new Date().toISOString(),
       });
     }
