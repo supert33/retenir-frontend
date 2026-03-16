@@ -25,6 +25,8 @@ import {
   PenTool,
   Shapes,
   Sparkles,
+  Lightbulb,
+  CircleAlert,
   Download,
   Folder,
   Globe,
@@ -1022,10 +1024,48 @@ export default function NoteEditor() {
                     Open canvas to start drawing
                   </button>
                 )}
-                {drawing.description && (
+                {drawing.enhanced_description ? (
+                  <div className="mt-3 flex items-start gap-2 text-[12px]" style={{ color: "var(--text-secondary)" }}>
+                    <Sparkles size={13} strokeWidth={1.5} className="mt-0.5 flex-shrink-0" style={{ color: "var(--accent)" }} />
+                    <p>{drawing.enhanced_description}</p>
+                  </div>
+                ) : drawing.description ? (
                   <div className="mt-3 flex items-start gap-2 text-[12px]" style={{ color: "var(--text-secondary)" }}>
                     <Sparkles size={13} strokeWidth={1.5} className="mt-0.5 flex-shrink-0" style={{ color: "var(--accent)" }} />
                     <p>{drawing.description}</p>
+                  </div>
+                ) : null}
+
+                {drawing.missing_concepts && drawing.missing_concepts.length > 0 && (
+                  <div className="mt-3">
+                    <div className="flex items-center gap-1.5 mb-1.5">
+                      <CircleAlert size={12} style={{ color: "var(--warning)" }} />
+                      <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Missing Concepts</span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {drawing.missing_concepts.map((concept, i) => (
+                        <span key={i} className="px-2 py-0.5 rounded text-[10px]" style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}>
+                          {concept}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {drawing.study_tips && drawing.study_tips.length > 0 && (
+                  <div className="mt-3">
+                    <div className="flex items-center gap-1.5 mb-1.5">
+                      <Lightbulb size={12} style={{ color: "var(--accent)" }} />
+                      <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Study Tips</span>
+                    </div>
+                    <ul className="space-y-1">
+                      {drawing.study_tips.map((tip, i) => (
+                        <li key={i} className="text-[11px] leading-relaxed flex items-start gap-2" style={{ color: "var(--text-secondary)" }}>
+                          <span className="mt-1.5 w-1 h-1 rounded-full flex-shrink-0" style={{ background: "var(--accent)" }} />
+                          {tip}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 )}
               </div>

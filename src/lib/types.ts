@@ -42,6 +42,10 @@ export interface Drawing {
   scene_json: Record<string, unknown>;
   svg_cache?: string;
   description?: string;
+  enhanced_description?: string;
+  missing_concepts?: string[];
+  study_tips?: string[];
+  connections?: Array<{ from: string; to: string; logic: string }>;
   detected_type?: "flowchart" | "mind_map" | "labelled_diagram" | "timeline" | "concept_web" | "table" | "freeform";
   related_note_ids: string[];
   created_at?: string;
