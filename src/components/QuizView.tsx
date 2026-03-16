@@ -82,7 +82,7 @@ export default function QuizView() {
       lastQuizIdRef.current = activeQuiz.id;
       setQuizAnalysis(null);
       setQuestions(
-        activeQuiz.questions.map((q) => ({
+        (activeQuiz.questions || []).map((q) => ({
           id: q.id,
           text: q.question,
           type: (q.type || "short_answer") as Question["type"],
