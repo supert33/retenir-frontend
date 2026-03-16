@@ -744,6 +744,13 @@ export async function listArtifacts(artifactType?: string): Promise<{ artifacts:
   return request(`/api/v1/artifacts${qs}`);
 }
 
+export async function saveArtifact(artifact: { type: string; title: string; content: Record<string, unknown>; source_task?: string | null }) {
+  return request<{ artifact: ArtifactRecord }>("/api/v1/artifacts", {
+    method: "POST",
+    body: JSON.stringify(artifact),
+  });
+}
+
 export async function deleteArtifact(id: string): Promise<{ deleted: boolean }> {
   return request(`/api/v1/artifacts/${id}`, { method: 'DELETE' });
 }

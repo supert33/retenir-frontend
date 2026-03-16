@@ -16,9 +16,10 @@ import {
   X,
   History,
   Trash2,
+  Save,
 } from "lucide-react";
 
-import { listArtifacts, deleteArtifact } from "@/lib/api";
+import { listArtifacts, deleteArtifact, saveArtifact } from "@/lib/api";
 import type { Quiz, QuizAnalysis, ArtifactRecord } from "@/lib/types";
 
 interface Question {
@@ -172,7 +173,7 @@ export default function QuizView() {
   }, [selectedNoteIds, quizMode, notes, questionCount, pushAgentMessage, setActiveQuiz, setQuizAnalysis, fetchSavedQuizzes]);
 
   const loadSavedQuiz = useCallback((artifact: ArtifactRecord) => {
-    const rawContent = artifact.content as any;
+    const rawContent = (artifact.content.quiz as any) || artifact.content;
     
     // Normalize if needed (quizzes from artifacts might be missing IDs or metadata)
     const quiz: Quiz = {
@@ -203,6 +204,38 @@ export default function QuizView() {
       timestamp: new Date().toISOString(),
     });
   }, [setActiveQuiz, setQuizAnalysis, pushAgentMessage, mapQuizToQuestions]);
+
+  const handleSaveQuiz = useCallback(async () => {
+    if (!activeQuiz) return;
+    setLoading(true);
+    try {
+      await saveArtifact({
+        type: "quiz",
+        title: activeQuiz.title || "Manual Quiz",
+        content: {
+          questions: activeQuiz.questions,
+          source_note_ids: activeQuiz.source_note_ids,
+        },
+        source_task: null
+      });
+      pushAgentMessage({
+        id: crypto.randomUUID(),
+        type: "success",
+        text: "Quiz saved to gallery",
+        timestamp: new Date().toISOString(),
+      });
+      fetchSavedQuizzes();
+    } catch (e) {
+      pushAgentMessage({
+        id: crypto.randomUUID(),
+        type: "error",
+        text: "Failed to save quiz",
+        timestamp: new Date().toISOString(),
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, [activeQuiz, pushAgentMessage, fetchSavedQuizzes]);
 
   const handleDeleteSavedQuiz = useCallback(async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -337,7 +370,7 @@ export default function QuizView() {
                               {artifact.title || "Untitled Quiz"}
                             </p>
                             <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                              {new Date(artifact.created_at).toLocaleDateString()} • {(artifact.content as any).questions?.length || 0} questions
+                              {new Date(artifact.created_at).toLocaleDateString()} • {((artifact.content.quiz as any)?.questions?.length || (artifact.content as any).questions?.length || 0)} questions
                             </p>
                           </div>
                           <button
@@ -464,6 +497,17 @@ export default function QuizView() {
                   {loading ? <Loader2 size={14} className="animate-spin" /> : <Target size={14} strokeWidth={1.5} />}
                   Submit Quiz
                 </button>
+                {activeQuiz && !savedQuizzes.some(s => s.id === activeQuiz.id) && (
+                  <button
+                    onClick={handleSaveQuiz}
+                    disabled={loading}
+                    className="flex items-center gap-1.5 px-3 py-2 text-[12px] font-medium transition-colors"
+                    style={{ color: "var(--text-primary)", background: "var(--bg-tertiary)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}
+                  >
+                    {loading ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} strokeWidth={1.5} />}
+                    Save Quiz
+                  </button>
+                )}
                 <button
                   onClick={() => {
                     setQuestions([]);
