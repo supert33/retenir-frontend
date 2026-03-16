@@ -5,9 +5,10 @@ import MDEditor from "@uiw/react-md-editor";
 import "@uiw/react-md-editor/markdown-editor.css";
 import "@uiw/react-markdown-preview/markdown.css";
 import { useAppStore } from "@/lib/store";
-import { convertDrawingToNoteApi, deleteDrawingApi, generateDrawingQuizApi, generateSmartNotes, saveDrawingApi, updateNoteApi, deleteNoteApi, chatCompletion, clipWebpage, listNoteVersions, restoreNoteVersion } from "@/lib/api";
+import { convertDrawingToNoteApi, deleteDrawingApi, generateDrawingQuizApi, generateSmartNotes, saveDrawingApi, updateNoteApi, deleteNoteApi, chatCompletion, clipWebpage, listNoteVersions, restoreNoteVersion, uploadDocument, analyzeDocument } from "@/lib/api";
 import { runStudyPackPipeline } from "@/lib/studyPack";
 import DrawingCanvas from "@/components/DrawingCanvas";
+import PdfViewer from "@/components/PdfViewer";
 import {
   Wand2,
   Tag,
@@ -37,6 +38,7 @@ import {
 import type { Drawing } from "@/lib/types";
 
 const DRAWING_MARKER = "[[drawing:";
+const PDF_MARKER = "[[pdf:";
 
 const NOTE_TEMPLATES: Record<string, string> = {
   cornell: `# {{title}}\n\n## Summary\n\n## Key Questions\n- \n\n## Notes\n\n## Key Terms\n`,
@@ -106,6 +108,8 @@ export default function NoteEditor() {
   const removeDrawing = useAppStore((s) => s.deleteDrawing);
   const addNote = useAppStore((s) => s.addNote);
   const setActiveNoteId = useAppStore((s) => s.setActiveNoteId);
+  const documents = useAppStore((s) => s.documents);
+  const addDocument = useAppStore((s) => s.addDocument);
   const setActiveQuiz = useAppStore((s) => s.setActiveQuiz);
   const setQuizAnalysis = useAppStore((s) => s.setQuizAnalysis);
 
@@ -130,6 +134,9 @@ export default function NoteEditor() {
   const [noteVersions, setNoteVersions] = useState<Array<{ id: string; created_at: string; content?: string }>>([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [restoringVersionId, setRestoringVersionId] = useState<string | null>(null);
+  const [showPdfModal, setShowPdfModal] = useState(false);
+  const [pdfUploading, setPdfUploading] = useState(false);
+  const [analyzingPdfId, setAnalyzingPdfId] = useState<string | null>(null);
 
   const allFolders = useMemo(() => {
     const set = new Set<string>();
@@ -150,6 +157,16 @@ export default function NoteEditor() {
       return (leftPos === -1 ? Number.MAX_SAFE_INTEGER : leftPos) - (rightPos === -1 ? Number.MAX_SAFE_INTEGER : rightPos);
     });
   const editingDrawing = noteDrawings.find((drawing) => drawing.id === editingDrawingId) || null;
+
+  const embeddedPdfIds = useMemo(() => {
+    const ids = new Set<string>();
+    const regex = /\[\[pdf:([^\]]+)\]\]/g;
+    let match;
+    while ((match = regex.exec(content)) !== null) {
+      ids.add(match[1]);
+    }
+    return Array.from(ids);
+  }, [content]);
 
   useEffect(() => {
     if (note) {
@@ -732,6 +749,13 @@ export default function NoteEditor() {
             <PenTool size={13} strokeWidth={1.5} /> Draw
           </button>
           <button
+            onClick={() => setShowPdfModal(true)}
+            className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium transition-colors"
+            style={{ background: "var(--accent-subtle)", color: "var(--accent)", borderRadius: "var(--radius)" }}
+          >
+            <FileText size={13} strokeWidth={1.5} /> Embed PDF
+          </button>
+          <button
             onClick={() => setShowClipModal(true)}
             className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium transition-colors"
             style={{ background: "var(--accent-subtle)", color: "var(--accent)", borderRadius: "var(--radius)" }}
@@ -1070,6 +1094,73 @@ export default function NoteEditor() {
                 )}
               </div>
             ))}
+
+            {/* Render Embedded PDFs */}
+            {embeddedPdfIds.length > 0 && (
+              <div className="mt-8">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] mb-2" style={{ color: "var(--text-muted)" }}>
+                  Embedded Documents
+                </p>
+                {embeddedPdfIds.map(pdfId => (
+                  <div key={pdfId} className="mb-4 relative group">
+                    <PdfViewer documentId={pdfId} />
+                    <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
+                       <button
+                         onClick={async () => {
+                           if (!activeNoteId) return;
+                           setAnalyzingPdfId(pdfId);
+                           try {
+                             const doc = documents.find(d => d.id === pdfId);
+                             pushAgentMessage({
+                               id: crypto.randomUUID(), type: "info",
+                               text: `Analyzing document...`,
+                               timestamp: new Date().toISOString()
+                             });
+                             const res = await analyzeDocument(pdfId);
+                             if (res.note?.content) {
+                               const newContent = content + `\n\n---\n**PDF Analysis:**\n${res.note.content}`;
+                               setContent(newContent);
+                               pushAgentMessage({
+                                 id: crypto.randomUUID(), type: "success",
+                                 text: `Analysis appended to note.`,
+                                 timestamp: new Date().toISOString()
+                               });
+                             } else {
+                               pushAgentMessage({
+                                 id: crypto.randomUUID(), type: "info", text: "No content extracted in analysis.", timestamp: new Date().toISOString()
+                               });
+                             }
+                           } catch (err: unknown) {
+                             pushAgentMessage({
+                               id: crypto.randomUUID(), type: "error",
+                               text: `Analysis failed: ${err instanceof Error ? err.message : String(err)}`,
+                               timestamp: new Date().toISOString()
+                             });
+                           } finally {
+                             setAnalyzingPdfId(null);
+                           }
+                         }}
+                         disabled={analyzingPdfId === pdfId}
+                         className="px-3 py-1.5 rounded text-[11px] font-medium shadow-md flex items-center gap-1.5"
+                         style={{ background: "var(--accent)", color: "white" }}
+                       >
+                         {analyzingPdfId === pdfId ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
+                         {analyzingPdfId === pdfId ? "Analyzing..." : "Re-analyze"}
+                       </button>
+                       <button
+                         onClick={() => {
+                           setContent(prev => prev.replace(new RegExp(`\\[\\[pdf:${pdfId}\\]\\]\\s*`, "g"), ""));
+                         }}
+                         className="px-3 py-1.5 rounded text-[11px] font-medium shadow-md flex items-center gap-1.5"
+                         style={{ background: "var(--error)", color: "white" }}
+                       >
+                         <Trash2 size={12} /> Remove
+                       </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -1151,6 +1242,81 @@ export default function NoteEditor() {
               >
                 Cancel
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showPdfModal && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ background: "var(--bg-elevated)", border: "1px solid var(--border-accent)", borderRadius: 12, padding: 24, width: 440, boxShadow: "0 8px 32px rgba(0,0,0,0.3)" }}>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <FileText size={16} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
+                <span className="text-[14px] font-semibold" style={{ color: "var(--text-primary)" }}>Embed PDF</span>
+              </div>
+              <button onClick={() => setShowPdfModal(false)} style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--text-muted)" }}>
+                <X size={16} strokeWidth={1.5} />
+              </button>
+            </div>
+            
+            <div className="max-h-60 overflow-y-auto mb-4 border rounded p-2" style={{ borderColor: 'var(--border)' }}>
+              {documents.filter(d => d.content_type?.includes('pdf')).length === 0 ? (
+                <p className="text-[12px] text-center py-4" style={{ color: "var(--text-muted)" }}>No PDFs uploaded yet. Upload one below.</p>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  {documents.filter(d => d.content_type?.includes('pdf')).map(doc => (
+                    <button
+                      key={doc.id}
+                      onClick={() => {
+                        insertTextAtCursor(`[[pdf:${doc.id}]]\n`);
+                        setShowPdfModal(false);
+                      }}
+                      className="text-left px-3 py-2 text-[12px] rounded hover:bg-[var(--bg-tertiary)] flex items-center justify-between cursor-pointer"
+                      style={{ color: "var(--text-primary)", border: "1px solid var(--border)" }}
+                    >
+                      <span className="truncate flex-1 font-semibold">{doc.filename}</span>
+                      <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>{new Date(doc.created_at).toLocaleDateString()}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="pt-2 border-t flex flex-col items-center" style={{ borderColor: 'var(--border)' }}>
+              <label className="w-full text-center py-2 text-[13px] font-semibold rounded cursor-pointer transition-opacity text-white" style={{ background: "var(--accent)", opacity: pdfUploading ? 0.6 : 1 }}>
+                {pdfUploading ? "Uploading..." : "Upload New PDF"}
+                <input 
+                  type="file" 
+                  accept=".pdf" 
+                  className="hidden" 
+                  disabled={pdfUploading}
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    setPdfUploading(true);
+                    try {
+                      const res = await uploadDocument(file);
+                      addDocument({
+                        id: res.document_id,
+                        user_id: "",
+                        filename: file.name,
+                        content_type: file.type || "application/pdf",
+                        size_bytes: file.size,
+                        storage_path: "",
+                        created_at: new Date().toISOString()
+                      });
+                      insertTextAtCursor(`[[pdf:${res.document_id}]]\n`);
+                      setShowPdfModal(false);
+                      pushAgentMessage({ id: crypto.randomUUID(), type: "success", text: `Uploaded and embedded ${file.name}`, timestamp: new Date().toISOString() });
+                    } catch (err: unknown) {
+                      pushAgentMessage({ id: crypto.randomUUID(), type: "error", text: `Upload failed: ${err instanceof Error ? err.message : String(err)}`, timestamp: new Date().toISOString() });
+                    } finally {
+                      setPdfUploading(false);
+                    }
+                  }} 
+                />
+              </label>
             </div>
           </div>
         </div>

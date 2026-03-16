@@ -27,6 +27,7 @@ import {
 export default function Dashboard() {
   const setActiveView = useAppStore((s) => s.setActiveView);
   const addNote = useAppStore((s) => s.addNote);
+  const addDocument = useAppStore((s) => s.addDocument);
   const setActiveNoteId = useAppStore((s) => s.setActiveNoteId);
   const notes = useAppStore((s) => s.notes);
   const billing = useAppStore((s) => s.billing);
@@ -128,7 +129,7 @@ export default function Dashboard() {
     const file = e.target.files?.[0];
     if (!file) return;
     e.target.value = "";
-    const { extractText, transcribeAudio } = await import("@/lib/api");
+    const { extractText, transcribeAudio, uploadDocument } = await import("@/lib/api");
     const ext = file.name.split(".").pop()?.toLowerCase() || "";
     const audioExts = ["mp3", "m4a", "wav", "ogg", "flac", "webm", "mp4", "mov"];
     const textExts = ["txt", "md", "markdown"];
@@ -136,7 +137,19 @@ export default function Dashboard() {
     const csvExts = ["csv"];
     let content = "";
     try {
-      if (docExts.includes(ext)) {
+      if (ext === "pdf") {
+        const res = await uploadDocument(file);
+        addDocument({
+          id: res.document_id,
+          user_id: "",
+          filename: file.name,
+          content_type: file.type || "application/pdf",
+          size_bytes: file.size,
+          storage_path: "",
+          created_at: new Date().toISOString()
+        });
+        content = res.extracted_text || `[[pdf:${res.document_id}]]\n\n(Waiting for analysis...)`;
+      } else if (docExts.includes(ext)) {
         const res = await extractText(file);
         content = res.text || "";
       } else if (textExts.includes(ext) || csvExts.includes(ext)) {

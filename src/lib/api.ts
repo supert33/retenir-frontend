@@ -2,7 +2,7 @@
 
 import { createBrowserClient } from "@supabase/ssr";
 
-import type { Drawing, GraphSnapshot, Note, PipelineExecutionResult, Quiz, QuizAnalysis, StudySession } from "./types";
+import type { Drawing, GraphSnapshot, Note, PipelineExecutionResult, Quiz, QuizAnalysis, StudySession, Document } from "./types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
@@ -124,6 +124,40 @@ export async function extractText(file: File) {
   }
   if (!res.ok) throw new Error(`Upload failed: ${res.statusText}`);
   return res.json() as Promise<{ text: string }>;
+}
+
+// ── Document Operations ─────────────────────────────
+export async function uploadDocument(file: File) {
+  const formData = new FormData();
+  formData.append("file", file);
+  const authHeaders = await getAuthHeaders();
+  const res = await fetch(`${API_BASE}/api/v1/documents/upload`, {
+    method: "POST",
+    headers: authHeaders,
+    body: formData,
+  });
+  if (res.status === 402) {
+    const body = await res.json();
+    const detail = body.detail || body;
+    const err = Object.assign(new Error(String(detail)), { status: 402, detail });
+    throw err;
+  }
+  if (!res.ok) throw new Error(`Document upload failed: ${res.statusText}`);
+  return res.json() as Promise<{ document_id: string; filename: string; extracted_text?: string }>;
+}
+
+export async function fetchDocuments() {
+  return request<{ documents: Document[] }>("/api/v1/documents");
+}
+
+export function getDocumentUrl(id: string): string {
+  return `${API_BASE}/api/v1/documents/${encodeURIComponent(id)}/download`;
+}
+
+export async function analyzeDocument(id: string) {
+  return request<{ note: Record<string, unknown> }>(`/api/v1/documents/${encodeURIComponent(id)}/analyze`, {
+    method: "POST",
+  });
 }
 
 // ── YouTube ─────────────────────────────────────────

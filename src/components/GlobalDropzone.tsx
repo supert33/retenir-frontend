@@ -26,6 +26,7 @@ export default function GlobalDropzone() {
   const [dragDepth, setDragDepth] = useState(0);
   const pushAgentMessage = useAppStore((s) => s.pushAgentMessage);
   const addNote = useAppStore((s) => s.addNote);
+  const addDocument = useAppStore((s) => s.addDocument);
   const setActiveNoteId = useAppStore((s) => s.setActiveNoteId);
   const setActiveView = useAppStore((s) => s.setActiveView);
   const setPipelineSteps = useAppStore((s) => s.setPipelineSteps);
@@ -40,9 +41,21 @@ export default function GlobalDropzone() {
       timestamp: new Date().toISOString(),
     });
 
-    const content = await extractContent(file);
+    const { content, documentId } = await extractContent(file);
     if (!content.trim()) {
       throw new Error("No content could be extracted from this file");
+    }
+
+    if (documentId) {
+      addDocument({
+        id: documentId,
+        user_id: "",
+        filename: file.name,
+        content_type: file.type || "application/pdf",
+        size_bytes: file.size,
+        storage_path: "",
+        created_at: new Date().toISOString()
+      });
     }
 
     const noteId = crypto.randomUUID();
@@ -154,33 +167,42 @@ export default function GlobalDropzone() {
   );
 }
 
-async function extractContent(file: File): Promise<string> {
+async function extractContent(file: File): Promise<{ content: string; documentId?: string }> {
   const ext = file.name.split(".").pop()?.toLowerCase() || "";
+
+  if (ext === "pdf") {
+    const { uploadDocument } = await import("@/lib/api");
+    const res = await uploadDocument(file);
+    return { 
+      content: res.extracted_text || `[[pdf:${res.document_id}]]\n\n(Waiting for analysis...)`, 
+      documentId: res.document_id 
+    };
+  }
 
   if (DOCUMENT_EXTENSIONS.includes(ext) || IMAGE_EXTENSIONS.includes(ext)) {
     const response = await extractText(file);
-    return response.text || "";
+    return { content: response.text || "" };
   }
 
   if (TEXT_EXTENSIONS.includes(ext)) {
-    return file.text();
+    return { content: await file.text() };
   }
 
   if (CSV_EXTENSIONS.includes(ext)) {
     const raw = await file.text();
-    return formatCsvAsNote(raw, file.name);
+    return { content: formatCsvAsNote(raw, file.name) };
   }
 
   if (AUDIO_EXTENSIONS.includes(ext) || VIDEO_EXTENSIONS.includes(ext)) {
     const response = await transcribeAudio(file, file.name);
-    return response.text || "";
+    return { content: response.text || "" };
   }
 
   if (!ALL_SUPPORTED.includes(ext)) {
     throw new Error(`Unsupported file type: .${ext}`);
   }
 
-  return "";
+  return { content: "" };
 }
 
 function formatCsvAsNote(csv: string, filename: string): string {

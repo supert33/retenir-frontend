@@ -1,6 +1,6 @@
 // Global app store using Zustand
 import { create } from "zustand";
-import type { Note, AgentMessage, ChatMessage, BillingStatus, PipelineStep, AppSettings, Theme, UserProfile, Workspace, StudySession, PipelineOutputCard, Drawing, Quiz, QuizAnalysis } from "./types";
+import type { Note, AgentMessage, ChatMessage, BillingStatus, PipelineStep, AppSettings, Theme, UserProfile, Workspace, StudySession, PipelineOutputCard, Drawing, Quiz, QuizAnalysis, Document } from "./types";
 
 const SETTINGS_KEY = "retenir_settings";
 
@@ -76,6 +76,12 @@ interface AppState {
   setDrawings: (drawings: Drawing[]) => void;
   upsertDrawing: (drawing: Drawing) => void;
   deleteDrawing: (id: string) => void;
+
+  // ── Documents ─────────────────────────
+  documents: Document[];
+  setDocuments: (documents: Document[]) => void;
+  addDocument: (document: Document) => void;
+  deleteDocument: (id: string) => void;
 
   // ── Agent messages ────────────────────
   agentMessages: AgentMessage[];
@@ -171,6 +177,12 @@ export const useAppStore = create<AppState>((set) => ({
     })),
   deleteDrawing: (id) =>
     set((s) => ({ drawings: s.drawings.filter((drawing) => drawing.id !== id) })),
+
+  documents: [],
+  setDocuments: (documents) => set({ documents }),
+  addDocument: (document) => set((s) => ({ documents: [document, ...s.documents] })),
+  deleteDocument: (id) =>
+    set((s) => ({ documents: s.documents.filter((d) => d.id !== id) })),
 
   agentMessages: [],
   pushAgentMessage: (msg) =>

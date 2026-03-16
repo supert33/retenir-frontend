@@ -92,6 +92,16 @@ export interface Folder {
   expanded?: boolean;
 }
 
+export interface Document {
+  id: string;
+  user_id: string;
+  filename: string;
+  content_type: string;
+  size_bytes: number;
+  storage_path: string;
+  created_at: string;
+}
+
 export interface AgentMessage {
   id: string;
   type: "info" | "success" | "warning" | "error" | "progress";
