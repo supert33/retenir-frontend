@@ -35,13 +35,19 @@ export default function DrawingCanvas({ drawing, onClose, onPersist }: DrawingCa
   const [api, setApi] = useState<DrawingApi | null>(null);
   const [saving, setSaving] = useState(false);
 
+  const sanitizeAppState = (state: Record<string, unknown>) => {
+    // collaborators and userToFollow are transient and cause crash if serialized as {}
+    const { collaborators, userToFollow, ...rest } = state;
+    return rest;
+  };
+
   const initialData = useMemo(
     () => ({
       elements: (drawing.scene_json?.elements as unknown[]) || [],
       appState: {
         theme: "dark",
         viewBackgroundColor: "#0A0A0A",
-        ...(drawing.scene_json?.appState as Record<string, unknown> || {}),
+        ...sanitizeAppState(drawing.scene_json?.appState as Record<string, unknown> || {}),
       },
       files: (drawing.scene_json?.files as Record<string, unknown>) || {},
     }),
@@ -54,7 +60,7 @@ export default function DrawingCanvas({ drawing, onClose, onPersist }: DrawingCa
     try {
       const excalidrawModule = await import("@excalidraw/excalidraw");
       const elements = api.getSceneElements();
-      const appState = api.getAppState();
+      const appState = sanitizeAppState(api.getAppState());
       const files = api.getFiles?.() || {};
       const svg = await excalidrawModule.exportToSvg({
         elements,
