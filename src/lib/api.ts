@@ -150,8 +150,10 @@ export async function fetchDocuments() {
   return request<{ documents: Document[] }>("/api/v1/documents");
 }
 
-export function getDocumentUrl(id: string): string {
-  return `${API_BASE}/api/v1/documents/${encodeURIComponent(id)}/download`;
+export async function getDocumentUrl(id: string): Promise<string> {
+  const token = await getAuthToken();
+  const base = `${API_BASE}/api/v1/documents/${encodeURIComponent(id)}/download`;
+  return token ? `${base}?token=${token}` : base;
 }
 
 export async function analyzeDocument(id: string) {
