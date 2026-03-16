@@ -76,30 +76,32 @@ export default function QuizView() {
     fetchSavedQuizzes();
   }, [fetchSavedQuizzes]);
 
+  const mapQuizToQuestions = useCallback((quiz: Quiz): Question[] => {
+    return (quiz.questions || []).map((q) => ({
+      id: q.id,
+      text: q.question,
+      type: (q.type || "short_answer") as Question["type"],
+      options: q.options,
+      pairs: (q as unknown as Record<string, unknown>).pairs as { term: string; definition: string }[] | undefined,
+      answer: q.correct_answer || q.explanation || "",
+      revealed: false,
+      userAnswer: "",
+      selectedOption: null,
+      confidence: 0,
+      bloomLevel: q.bloom_level,
+      explanation: q.explanation,
+    }));
+  }, []);
+
   // Reload from activeQuiz whenever it changes (track by quiz ID to handle second quiz)
   useEffect(() => {
     if (activeQuiz && activeQuiz.id !== lastQuizIdRef.current) {
       lastQuizIdRef.current = activeQuiz.id;
       setQuizAnalysis(null);
-      setQuestions(
-        (activeQuiz.questions || []).map((q) => ({
-          id: q.id,
-          text: q.question,
-          type: (q.type || "short_answer") as Question["type"],
-          options: q.options,
-          pairs: (q as unknown as Record<string, unknown>).pairs as { term: string; definition: string }[] | undefined,
-          answer: q.correct_answer || q.explanation || "",
-          revealed: false,
-          userAnswer: "",
-          selectedOption: null,
-          confidence: 0,
-          bloomLevel: q.bloom_level,
-          explanation: q.explanation,
-        }))
-      );
+      setQuestions(mapQuizToQuestions(activeQuiz));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeQuiz]);
+  }, [activeQuiz, mapQuizToQuestions]);
 
   const generateQuiz = useCallback(async () => {
     if (selectedNoteIds.length === 0) return;
@@ -170,16 +172,37 @@ export default function QuizView() {
   }, [selectedNoteIds, quizMode, notes, questionCount, pushAgentMessage, setActiveQuiz, setQuizAnalysis, fetchSavedQuizzes]);
 
   const loadSavedQuiz = useCallback((artifact: ArtifactRecord) => {
-    const quiz = artifact.content as unknown as Quiz;
+    const rawContent = artifact.content as any;
+    
+    // Normalize if needed (quizzes from artifacts might be missing IDs or metadata)
+    const quiz: Quiz = {
+      id: artifact.id,
+      title: artifact.title || rawContent.title || "Saved Quiz",
+      questions: (rawContent.questions || []).map((q: any, idx: number) => ({
+        id: q.id || `q-${idx}`,
+        question: q.question || "",
+        type: q.type || "short_answer",
+        options: q.options,
+        correct_answer: q.correct_answer || "",
+        bloom_level: q.bloom_level,
+        explanation: q.explanation || "",
+      })),
+      source_note_ids: rawContent.source_note_ids || [],
+      created_at: artifact.created_at,
+    };
+
+    lastQuizIdRef.current = quiz.id;
     setActiveQuiz(quiz);
     setQuizAnalysis(null);
+    setQuestions(mapQuizToQuestions(quiz));
+    
     pushAgentMessage({
       id: crypto.randomUUID(),
       type: "info",
       text: `Loaded saved quiz: ${quiz.title}`,
       timestamp: new Date().toISOString(),
     });
-  }, [setActiveQuiz, setQuizAnalysis, pushAgentMessage]);
+  }, [setActiveQuiz, setQuizAnalysis, pushAgentMessage, mapQuizToQuestions]);
 
   const handleDeleteSavedQuiz = useCallback(async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -447,6 +470,7 @@ export default function QuizView() {
                     setSelectedNoteIds([]);
                     setActiveQuiz(null);
                     setQuizAnalysis(null);
+                    lastQuizIdRef.current = null;
                   }}
                   className="flex items-center gap-1.5 px-3 py-2 text-[12px] font-medium transition-colors"
                   style={{ color: "var(--text-secondary)", background: "var(--bg-secondary)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}
