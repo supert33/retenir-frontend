@@ -14,9 +14,12 @@ import {
   Target,
   Check,
   X,
+  History,
+  Trash2,
 } from "lucide-react";
 
-import type { Quiz, QuizAnalysis } from "@/lib/types";
+import { listArtifacts, deleteArtifact } from "@/lib/api";
+import type { Quiz, QuizAnalysis, ArtifactRecord } from "@/lib/types";
 
 interface Question {
   id: string;
@@ -50,10 +53,28 @@ export default function QuizView() {
 
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadingSaved, setLoadingSaved] = useState(false);
+  const [savedQuizzes, setSavedQuizzes] = useState<ArtifactRecord[]>([]);
   const [selectedNoteIds, setSelectedNoteIds] = useState<string[]>([]);
   const [questionCount, setQuestionCount] = useState(10);
   const [quizMode, setQuizMode] = useState<'standard' | 'exam_sim' | 'weak_spots' | 'daily_review'>('standard');
   const lastQuizIdRef = useRef<string | null>(null);
+
+  const fetchSavedQuizzes = useCallback(async () => {
+    setLoadingSaved(true);
+    try {
+      const res = await listArtifacts("quiz");
+      setSavedQuizzes(res.artifacts);
+    } catch (e) {
+      console.error("Failed to fetch saved quizzes", e);
+    } finally {
+      setLoadingSaved(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchSavedQuizzes();
+  }, [fetchSavedQuizzes]);
 
   // Reload from activeQuiz whenever it changes (track by quiz ID to handle second quiz)
   useEffect(() => {
@@ -146,7 +167,41 @@ export default function QuizView() {
       });
     }
     setLoading(false);
-  }, [selectedNoteIds, quizMode, notes, questionCount, pushAgentMessage, setActiveQuiz, setQuizAnalysis]);
+  }, [selectedNoteIds, quizMode, notes, questionCount, pushAgentMessage, setActiveQuiz, setQuizAnalysis, fetchSavedQuizzes]);
+
+  const loadSavedQuiz = useCallback((artifact: ArtifactRecord) => {
+    const quiz = artifact.content as unknown as Quiz;
+    setActiveQuiz(quiz);
+    setQuizAnalysis(null);
+    pushAgentMessage({
+      id: crypto.randomUUID(),
+      type: "info",
+      text: `Loaded saved quiz: ${quiz.title}`,
+      timestamp: new Date().toISOString(),
+    });
+  }, [setActiveQuiz, setQuizAnalysis, pushAgentMessage]);
+
+  const handleDeleteSavedQuiz = useCallback(async (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!confirm("Delete this saved quiz?")) return;
+    try {
+      await deleteArtifact(id);
+      setSavedQuizzes(prev => prev.filter(a => a.id !== id));
+      pushAgentMessage({
+        id: crypto.randomUUID(),
+        type: "info",
+        text: "Quiz deleted",
+        timestamp: new Date().toISOString(),
+      });
+    } catch (e) {
+      pushAgentMessage({
+        id: crypto.randomUUID(),
+        type: "error",
+        text: "Failed to delete quiz",
+        timestamp: new Date().toISOString(),
+      });
+    }
+  }, [pushAgentMessage]);
 
   const submitQuiz = useCallback(async () => {
     if (!activeQuiz || questions.length === 0 || loading) return;
@@ -236,6 +291,49 @@ export default function QuizView() {
                 <GraduationCap size={32} strokeWidth={1} className="mx-auto mb-3" style={{ color: "var(--border-accent)" }} />
                 <h2 className="text-lg font-semibold mb-1" style={{ color: "var(--text-primary)" }}>Test Your Knowledge</h2>
                 <p className="text-[13px]" style={{ color: "var(--text-secondary)" }}>Select one or more notes to generate questions from</p>
+              </div>
+
+              {/* Saved Quizzes Gallery */}
+              {savedQuizzes.length > 0 && (
+                <div className="mb-10">
+                  <div className="flex items-center gap-2 mb-3">
+                    <History size={14} strokeWidth={1.5} style={{ color: "var(--text-muted)" }} />
+                    <h3 className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Saved Quizzes</h3>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {savedQuizzes.map((artifact) => (
+                      <div
+                        key={artifact.id}
+                        onClick={() => loadSavedQuiz(artifact)}
+                        className="group relative p-3 border cursor-pointer transition-all hover:border-[var(--accent)] hover:bg-[var(--bg-hover)]"
+                        style={{ background: "var(--bg-secondary)", borderColor: "var(--border)", borderRadius: "var(--radius)" }}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="text-[13px] font-semibold truncate mb-0.5" style={{ color: "var(--text-primary)" }}>
+                              {artifact.title || "Untitled Quiz"}
+                            </p>
+                            <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+                              {new Date(artifact.created_at).toLocaleDateString()} • {(artifact.content as any).questions?.length || 0} questions
+                            </p>
+                          </div>
+                          <button
+                            onClick={(e) => handleDeleteSavedQuiz(artifact.id, e)}
+                            className="p-1.5 opacity-0 group-hover:opacity-100 transition-opacity rounded hover:bg-[var(--error-subtle)] hover:text-[var(--error)]"
+                            style={{ color: "var(--text-muted)" }}
+                          >
+                            <Trash2 size={13} strokeWidth={1.5} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex items-center gap-2 mb-3">
+                <GraduationCap size={14} strokeWidth={1.5} style={{ color: "var(--text-muted)" }} />
+                <h3 className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>New Quiz</h3>
               </div>
 
               <div style={{ display: 'flex', gap: 6, marginBottom: 12, flexWrap: 'wrap' }}>

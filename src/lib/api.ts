@@ -2,7 +2,7 @@
 
 import { createBrowserClient } from "@supabase/ssr";
 
-import type { Drawing, GraphSnapshot, Note, PipelineExecutionResult, Quiz, QuizAnalysis, StudySession, Document } from "./types";
+import type { Drawing, GraphSnapshot, Note, PipelineExecutionResult, Quiz, QuizAnalysis, StudySession, Document, ArtifactRecord } from "./types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
@@ -736,14 +736,6 @@ export async function getAgentMemory(): Promise<{ memories: AgentMemoryEntry[] }
   return request('/api/v1/agent/memory');
 }
 
-export interface ArtifactRecord {
-  id: string;
-  type: string;
-  content: Record<string, unknown>;
-  source_task: string | null;
-  title: string;
-  created_at: string;
-}
 
 export async function listArtifacts(artifactType?: string): Promise<{ artifacts: ArtifactRecord[] }> {
   const qs = artifactType ? `?artifact_type=${artifactType}` : '';

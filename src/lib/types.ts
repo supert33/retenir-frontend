@@ -102,6 +102,15 @@ export interface Document {
   created_at: string;
 }
 
+export interface ArtifactRecord {
+  id: string;
+  type: string;
+  content: Record<string, unknown>;
+  source_task: string | null;
+  title: string;
+  created_at: string;
+}
+
 export interface AgentMessage {
   id: string;
   type: "info" | "success" | "warning" | "error" | "progress";
