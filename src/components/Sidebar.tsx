@@ -590,7 +590,8 @@ export default function Sidebar() {
         </div>
         
         <div className="pt-2 mt-1 text-center" style={{ fontSize: "9px", color: "var(--text-muted)", opacity: 0.6, lineHeight: 1.4 }}>
-          © 2026 Shubhang Nath Thakur<br/>All rights reserved.
+          © 2026 Shubhang Nath Thakur<br/>All rights reserved.<br/>
+          <a href="mailto:support@retenir.app" style={{ color: "var(--text-muted)", textDecoration: "none" }} onMouseEnter={e => e.currentTarget.style.color = "var(--accent)"} onMouseLeave={e => e.currentTarget.style.color = "var(--text-muted)"}>support@retenir.app</a>
         </div>
       </div>
 

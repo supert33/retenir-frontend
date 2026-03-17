@@ -847,7 +847,13 @@ export default function LandingPage() {
             color: 'rgba(255,255,255,0.18)',
             paddingBottom: '80px'
           }}>
-            © {currentYear} Shubhang Nath Thakur. All rights reserved.
+            © {currentYear} Shubhang Nath Thakur. All rights reserved.<br/>
+            <a href="mailto:support@retenir.app" style={{ color: "inherit", textDecoration: "none" }}
+               onMouseEnter={(e) => e.currentTarget.style.color = 'rgba(255,255,255,0.4)'}
+               onMouseLeave={(e) => e.currentTarget.style.color = 'rgba(255,255,255,0.18)'}>
+              support@retenir.app
+            </a>
+
           </div>
         </footer>
 
