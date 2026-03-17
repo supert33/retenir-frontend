@@ -766,7 +766,7 @@ export default function AgentPanel() {
                   <div className="w-10 h-10 rounded-full mx-auto mb-3 flex items-center justify-center" style={{ background: "var(--accent-subtle)" }}>
                     <Sparkles size={18} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
                   </div>
-                  <p className="text-[13px] font-semibold mb-1" style={{ color: "var(--text-primary)" }}>Jarvis for studying</p>
+                  <p className="text-[13px] font-semibold mb-1" style={{ color: "var(--text-primary)" }}>Retenis for studying</p>
                   <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
                     Describe a study goal. The agent plans and<br />executes across all your tools automatically.
                   </p>
