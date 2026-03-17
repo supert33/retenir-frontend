@@ -236,6 +236,23 @@ export default function LandingPage() {
         .waitlist-input.error {
           border-color: #EF4444;
         }
+        .ph-badge-wrapper {
+          display: inline-block;
+          padding: 6px;
+          background: #000;
+          border: 2px solid #7C5CFC;
+          box-shadow: 4px 4px 0px rgba(124,92,252,0.35);
+          transform: rotate(-1.5deg);
+          transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+          cursor: pointer;
+          line-height: 0;
+          text-decoration: none;
+        }
+        .ph-badge-wrapper:hover {
+          transform: rotate(0deg) scale(1.03);
+          box-shadow: 6px 6px 0px rgba(124,92,252,0.5);
+          border-color: #fff;
+        }
       `}</style>
 
       <div className="neo-root">
@@ -367,6 +384,25 @@ export default function LandingPage() {
               >
                 Already have an account? Sign in
               </button>
+            </div>
+
+            {/* Product Hunt Badge - Hero */}
+            <div style={{ marginTop: '32px', textAlign: isMobile ? 'center' : 'left' }}>
+              <a 
+                href="https://www.producthunt.com/products/retenir-study-smarter?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-retenir-study-smarter" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="ph-badge-wrapper"
+                style={{ scale: '0.85', transformOrigin: isMobile ? 'center' : 'left' }}
+              >
+                <img 
+                  alt="Retenir — Study Smarter - Don't just retain, but apply. | Product Hunt" 
+                  width="250" 
+                  height="54" 
+                  src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1101121&theme=dark&t=1773783914230" 
+                  style={{ width: '210px', height: 'auto' }}
+                />
+              </a>
             </div>
 
             <div style={{ marginTop: '60px', display: 'flex', gap: '40px', flexWrap: 'wrap' }}>
@@ -853,8 +889,28 @@ export default function LandingPage() {
                onMouseLeave={(e) => e.currentTarget.style.color = 'rgba(255,255,255,0.18)'}>
               support@retenir.app
             </a>
-
           </div>
+
+          {/* Product Hunt Badge - Footer */}
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: '12px' }}>
+            <a 
+              href="https://www.producthunt.com/products/retenir-study-smarter?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-retenir-study-smarter" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="ph-badge-wrapper"
+              style={{ padding: '8px' }}
+            >
+              <img 
+                alt="Retenir — Study Smarter - Don't just retain, but apply. | Product Hunt" 
+                width="250" 
+                height="54" 
+                src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1101121&theme=dark&t=1773783914230" 
+                style={{ width: '250px', height: 'auto' }}
+              />
+            </a>
+          </div>
+
+          <div style={{ height: '32px' }}></div>
         </footer>
 
       </div>
