@@ -39,18 +39,48 @@ const NAV_ITEMS = [
   { id: "essay" as const, label: "Writing", icon: PenLine },
 ];
 
+export type TreeNode = {
+  name: string;
+  path: string;
+  notes: { id: string; title: string; folder?: string; agent_status?: string }[];
+  folders: Record<string, TreeNode>;
+};
+
 function buildTree(notes: { id: string; title: string; folder?: string; agent_status?: string }[]) {
-  const folders: Record<string, typeof notes> = {};
+  const tree: Record<string, TreeNode> = {};
   const root: typeof notes = [];
+  const allFolderPaths = new Set<string>();
+
   for (const n of notes) {
     if (n.folder) {
-      if (!folders[n.folder]) folders[n.folder] = [];
-      folders[n.folder].push(n);
+      const parts = n.folder.split("/").filter(Boolean);
+      let currentLevel = tree;
+      let currentPath = "";
+
+      for (let i = 0; i < parts.length; i++) {
+        const part = parts[i];
+        currentPath = currentPath ? `${currentPath}/${part}` : part;
+        allFolderPaths.add(currentPath);
+
+        if (!currentLevel[part]) {
+          currentLevel[part] = {
+            name: part,
+            path: currentPath,
+            notes: [],
+            folders: {},
+          };
+        }
+
+        if (i === parts.length - 1) {
+          currentLevel[part].notes.push(n);
+        }
+        currentLevel = currentLevel[part].folders;
+      }
     } else {
       root.push(n);
     }
   }
-  return { folders, root };
+  return { tree, root, allFolderPaths: Array.from(allFolderPaths) };
 }
 
 export default function Sidebar() {
@@ -82,7 +112,7 @@ export default function Sidebar() {
   const [ctxMenu, setCtxMenu] = useState<{ name: string; x: number; y: number } | null>(null);
   const [renamingFolder, setRenamingFolder] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
-  const [newFolderInput, setNewFolderInput] = useState(false);
+  const [newFolderInput, setNewFolderInput] = useState<{ active: boolean; parentPath?: string }>({ active: false });
   const [newFolderName, setNewFolderName] = useState("");
   const [noteCtxMenu, setNoteCtxMenu] = useState<{ noteId: string; noteFolder?: string; x: number; y: number } | null>(null);
   const [movingNote, setMovingNote] = useState<{ noteId: string; noteFolder?: string } | null>(null);
@@ -118,11 +148,13 @@ export default function Sidebar() {
       fetchGraphSnapshot().then((data) => {
         const contradictions = data.summary?.contradictions || 0;
         if (contradictions > 0) {
-          pushAgentMessage({ id: "contradiction-badge", type: "warning",
+          pushAgentMessage({
+            id: "contradiction-badge", type: "warning",
             text: `${contradictions} possible contradiction${contradictions > 1 ? "s" : ""} in your notes — check Knowledge Graph`,
-            timestamp: new Date().toISOString() });
+            timestamp: new Date().toISOString()
+          });
         }
-      }).catch(() => {});
+      }).catch(() => { });
     }
   }, [notes.length]);
 
@@ -137,44 +169,64 @@ export default function Sidebar() {
       updated_at: new Date().toISOString(),
     };
     addNote(note);
-    saveNote(note).catch(() => {});
+    saveNote(note).catch(() => { });
     setActiveNoteId(id);
     setActiveView("editor");
   };
 
   const handleNewFolder = () => {
     const name = newFolderName.trim();
-    setNewFolderInput(false);
+    const parent = newFolderInput.parentPath;
+    setNewFolderInput({ active: false });
     setNewFolderName("");
     if (!name) return;
+    
+    // Prevent slashes in the new segment name itself
+    const safeName = name.replace(/\//g, "");
+    if (!safeName) return;
+    
+    const folderPath = parent ? `${parent}/${safeName}` : safeName;
     const id = crypto.randomUUID();
     const note = {
-      id, title: "Untitled", content: "", folder: name, tags: [],
+      id, title: "Untitled", content: "", folder: folderPath, tags: [],
       created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
     };
     addNote(note);
-    saveNote(note).catch(() => {});
+    saveNote(note).catch(() => { });
     setActiveNoteId(id);
     setActiveView("editor");
   };
 
-  const handleFolderRename = async (oldName: string, newName: string) => {
+  const handleFolderRename = async (oldPath: string, newName: string) => {
     setRenamingFolder(null);
-    const trimmed = newName.trim();
-    if (!trimmed || trimmed === oldName) return;
-    const affected = notes.filter((n) => n.folder === oldName);
+    if (!newName.trim()) return;
+    // Don't allow slashes in the renamed segment
+    const safeName = newName.trim().replace(/\//g, "");
+    if (!safeName) return;
+    
+    const parts = oldPath.split("/");
+    parts[parts.length - 1] = safeName;
+    const newPath = parts.join("/");
+    
+    if (oldPath === newPath) return;
+
+    const affected = notes.filter((n) => n.folder === oldPath || n.folder?.startsWith(`${oldPath}/`));
     for (const note of affected) {
-      updateNote(note.id, { folder: trimmed });
-      saveNote({ ...note, folder: trimmed }).catch(() => {});
+      const updatedFolder = note.folder === oldPath 
+        ? newPath 
+        : note.folder?.replace(`${oldPath}/`, `${newPath}/`);
+        
+      updateNote(note.id, { folder: updatedFolder });
+      saveNote({ ...note, folder: updatedFolder }).catch(() => { });
     }
   };
 
-  const handleFolderDelete = (folderName: string) => {
+  const handleFolderDelete = (folderPath: string) => {
     setCtxMenu(null);
-    const affected = notes.filter((n) => n.folder === folderName);
+    const affected = notes.filter((n) => n.folder === folderPath || n.folder?.startsWith(`${folderPath}/`));
     for (const note of affected) {
       updateNote(note.id, { folder: undefined });
-      saveNote({ ...note, folder: "" }).catch(() => {});
+      saveNote({ ...note, folder: "" }).catch(() => { });
     }
   };
 
@@ -182,7 +234,7 @@ export default function Sidebar() {
     const note = notes.find((n) => n.id === noteId);
     if (!note) return;
     updateNote(noteId, { folder: targetFolder ?? undefined });
-    saveNote({ ...note, folder: targetFolder ?? "" }).catch(() => {});
+    saveNote({ ...note, folder: targetFolder ?? "" }).catch(() => { });
     setMovingNote(null);
     setMoveNewFolder("");
     setNoteCtxMenu(null);
@@ -196,8 +248,8 @@ export default function Sidebar() {
   const displayNotes = searchQuery
     ? workspaceNotes.filter((n) => (n.title || "").toLowerCase().includes(searchQuery.toLowerCase()))
     : workspaceNotes;
-  const { folders, root } = buildTree(displayNotes);
-  const allFolderNames = Object.keys(folders);
+  const { tree, root, allFolderPaths } = buildTree(displayNotes);
+  const allFolderNames = allFolderPaths;
   const creditPct = billing && !billing.is_unlimited && billing.credits_monthly != null && billing.credits_monthly > 0
     ? Math.min(100, (((billing.credits_remaining ?? 0) / billing.credits_monthly) * 100))
     : 100;
@@ -358,7 +410,7 @@ export default function Sidebar() {
           </span>
           <div className="flex items-center gap-0.5">
             <button
-              onClick={() => { setNewFolderInput(true); setNewFolderName(""); }}
+              onClick={() => { setNewFolderInput({ active: true }); setNewFolderName(""); }}
               title="New folder"
               className="p-0.5 rounded transition-colors"
               style={{ color: "var(--text-muted)" }}
@@ -379,8 +431,8 @@ export default function Sidebar() {
           </div>
         </div>
 
-        {/* New folder input */}
-        {newFolderInput && (
+        {/* Top-level new folder input */}
+        {newFolderInput.active && !newFolderInput.parentPath && (
           <div className="px-2 mb-1">
             <input
               autoFocus
@@ -388,7 +440,7 @@ export default function Sidebar() {
               onChange={(e) => setNewFolderName(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") handleNewFolder();
-                if (e.key === "Escape") { setNewFolderInput(false); setNewFolderName(""); }
+                if (e.key === "Escape") { setNewFolderInput({ active: false }); setNewFolderName(""); }
               }}
               onBlur={handleNewFolder}
               placeholder="Folder name…"
@@ -420,104 +472,71 @@ export default function Sidebar() {
         ))}
 
         {/* Folder groups */}
-        {Object.entries(folders).map(([folder, folderNotes]) => {
-          const open = expandedFolders.includes(folder);
-          const isRenaming = renamingFolder === folder;
-          return (
-            <div key={folder}>
-              {isRenaming ? (
-                <input
-                  autoFocus
-                  value={renameValue}
-                  onChange={(e) => setRenameValue(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") handleFolderRename(folder, renameValue);
-                    if (e.key === "Escape") setRenamingFolder(null);
-                  }}
-                  onBlur={() => handleFolderRename(folder, renameValue)}
-                  className="w-full px-2.5 py-[5px] text-[12px] rounded-md outline-none mb-px"
-                  style={{ background: "var(--bg-elevated)", border: "1px solid var(--border-accent)", color: "var(--text-primary)" }}
-                />
-              ) : (
-                <button
-                  onClick={() => toggleFolder(folder)}
-                  onContextMenu={(e) => { e.preventDefault(); setCtxMenu({ name: folder, x: e.clientX, y: e.clientY }); }}
-                  onDragOver={(e) => { e.preventDefault(); setDragOverFolder(folder); setDragOverRoot(false); }}
-                  onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragOverFolder(null); }}
-                  onDrop={(e) => { e.preventDefault(); if (draggingNoteId) handleMoveNote(draggingNoteId, folder); clearDrag(); }}
-                  className={`w-full flex items-center gap-1.5 px-2.5 ${compact ? "py-[3px]" : "py-[5px]"} text-[13px] rounded-md transition-colors`}
-                  style={{
-                    color: "var(--text-secondary)",
-                    background: dragOverFolder === folder ? "var(--accent-subtle)" : "transparent",
-                    outline: dragOverFolder === folder ? "1px solid var(--accent)" : "none",
-                  }}
-                  onMouseEnter={e => { if (!draggingNoteId && dragOverFolder !== folder) e.currentTarget.style.background = "var(--bg-hover)"; }}
-                  onMouseLeave={e => { if (dragOverFolder !== folder) e.currentTarget.style.background = "transparent"; }}
-                >
-                  {open ? <ChevronDown size={11} style={{ flexShrink: 0 }} /> : <ChevronRight size={11} style={{ flexShrink: 0 }} />}
-                  {open
-                    ? <FolderOpen size={14} strokeWidth={1.5} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
-                    : <FolderClosed size={14} strokeWidth={1.5} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
-                  }
-                  <span className="truncate flex-1 text-left">{folder}</span>
-                  <span className="ml-auto text-[11px]" style={{ color: "var(--text-muted)" }}>{folderNotes.length}</span>
-                </button>
-              )}
-              {open && folderNotes.map((note) => (
-                <button
-                  key={note.id}
-                  draggable
-                  onDragStart={() => setDraggingNoteId(note.id)}
-                  onDragEnd={clearDrag}
-                  onClick={() => { setActiveNoteId(note.id); setActiveView("editor"); }}
-                  onContextMenu={(e) => { e.preventDefault(); setNoteCtxMenu({ noteId: note.id, noteFolder: folder, x: e.clientX, y: e.clientY }); }}
-                  className="w-full text-left flex items-center gap-1.5 pl-8 pr-2 py-[5px] text-[13px] rounded-md truncate transition-colors"
-                  style={{ color: "var(--text-muted)", opacity: draggingNoteId === note.id ? 0.4 : 1, cursor: "grab" }}
-                  onMouseEnter={e => (e.currentTarget.style.background = "var(--bg-hover)")}
-                  onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
-                >
-                  <File size={13} strokeWidth={1.5} style={{ flexShrink: 0 }} />
-                  <span className="truncate">{note.title || "Untitled"}</span>
-                  {note.agent_status === "processing" && (
-                    <span className="ml-auto inline-block w-1.5 h-1.5 rounded-full pulse-dot flex-shrink-0" style={{ background: "var(--accent)" }} />
-                  )}
-                </button>
-              ))}
-            </div>
-          );
-        })}
+        {/* Folder recursive rendering component inline or map */}
+        {Object.values(tree).map((node) => (
+          <FolderTreeItem
+            key={node.path}
+            node={node}
+            depth={0}
+            expandedFolders={expandedFolders}
+            toggleFolder={toggleFolder}
+            compact={compact}
+            renamingFolder={renamingFolder}
+            setRenamingFolder={setRenamingFolder}
+            renameValue={renameValue}
+            setRenameValue={setRenameValue}
+            handleFolderRename={handleFolderRename}
+            dragOverFolder={dragOverFolder}
+            setDragOverFolder={setDragOverFolder}
+            setDragOverRoot={setDragOverRoot}
+            draggingNoteId={draggingNoteId}
+            handleMoveNote={handleMoveNote}
+            clearDrag={clearDrag}
+            setCtxMenu={setCtxMenu}
+            setActiveNoteId={setActiveNoteId}
+            setActiveView={setActiveView}
+            setNoteCtxMenu={setNoteCtxMenu}
+            setDraggingNoteId={setDraggingNoteId}
+            newFolderInput={newFolderInput}
+            setNewFolderInput={setNewFolderInput}
+            newFolderName={newFolderName}
+            setNewFolderName={setNewFolderName}
+            handleNewFolder={handleNewFolder}
+          />
+        ))}
 
         {/* Root notes — drop here to remove from folder */}
         <div
           onDragOver={(e) => { e.preventDefault(); setDragOverRoot(true); setDragOverFolder(null); }}
           onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragOverRoot(false); }}
           onDrop={(e) => { e.preventDefault(); if (draggingNoteId) handleMoveNote(draggingNoteId, null); clearDrag(); }}
+          className="flex-1 pb-16" // Added flex-1 and pb-16 to make the drop target fill out the height and give extra padding at the bottom
           style={{
             borderRadius: "4px",
             outline: dragOverRoot && draggingNoteId ? "1px dashed var(--border-accent)" : "none",
-            minHeight: dragOverRoot && draggingNoteId ? "32px" : undefined,
+            minHeight: dragOverRoot && draggingNoteId ? "32px" : "100%", // Also ensure empty height is 100% of flex container
           }}
         >
-        {root.map((note) => (
-          <button
-            key={note.id}
-            draggable
-            onDragStart={() => setDraggingNoteId(note.id)}
-            onDragEnd={clearDrag}
-            onClick={() => { setActiveNoteId(note.id); setActiveView("editor"); }}
-            onContextMenu={(e) => { e.preventDefault(); setNoteCtxMenu({ noteId: note.id, noteFolder: undefined, x: e.clientX, y: e.clientY }); }}
-            className={`w-full text-left flex items-center gap-1.5 px-2.5 ${compact ? "py-[3px]" : "py-[5px]"} text-[13px] rounded-md transition-colors`}
-            style={{ color: "var(--text-secondary)", opacity: draggingNoteId === note.id ? 0.4 : 1, cursor: "grab" }}
-            onMouseEnter={e => (e.currentTarget.style.background = "var(--bg-hover)")}
-            onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
-          >
-            <File size={13} strokeWidth={1.5} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
-            <span className="truncate flex-1">{note.title || "Untitled"}</span>
-            {note.agent_status === "processing" && (
-              <span className="ml-auto inline-block w-1.5 h-1.5 rounded-full pulse-dot flex-shrink-0" style={{ background: "var(--accent)" }} />
-            )}
-          </button>
-        ))}
+          {root.map((note) => (
+            <button
+              key={note.id}
+              draggable
+              onDragStart={() => setDraggingNoteId(note.id)}
+              onDragEnd={clearDrag}
+              onClick={() => { setActiveNoteId(note.id); setActiveView("editor"); }}
+              onContextMenu={(e) => { e.preventDefault(); setNoteCtxMenu({ noteId: note.id, noteFolder: undefined, x: e.clientX, y: e.clientY }); }}
+              className={`w-full text-left flex items-center gap-1.5 px-2.5 ${compact ? "py-[3px]" : "py-[5px]"} text-[13px] rounded-md transition-colors`}
+              style={{ color: "var(--text-secondary)", opacity: draggingNoteId === note.id ? 0.4 : 1, cursor: "grab" }}
+              onMouseEnter={e => (e.currentTarget.style.background = "var(--bg-hover)")}
+              onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
+            >
+              <File size={13} strokeWidth={1.5} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
+              <span className="truncate flex-1">{note.title || "Untitled"}</span>
+              {note.agent_status === "processing" && (
+                <span className="ml-auto inline-block w-1.5 h-1.5 rounded-full pulse-dot flex-shrink-0" style={{ background: "var(--accent)" }} />
+              )}
+            </button>
+          ))}
         </div>
 
         {/* Empty state */}
@@ -588,9 +607,9 @@ export default function Sidebar() {
             </button>
           )}
         </div>
-        
+
         <div className="pt-2 mt-1 text-center" style={{ fontSize: "9px", color: "var(--text-muted)", opacity: 0.6, lineHeight: 1.4 }}>
-          © 2026 Shubhang Nath Thakur<br/>All rights reserved.<br/>
+          © 2026 Shubhang Nath Thakur<br />All rights reserved.<br />
           <a href="mailto:support@retenir.app" style={{ color: "var(--text-muted)", textDecoration: "none" }} onMouseEnter={e => e.currentTarget.style.color = "var(--accent)"} onMouseLeave={e => e.currentTarget.style.color = "var(--text-muted)"}>support@retenir.app</a>
         </div>
       </div>
@@ -735,7 +754,17 @@ export default function Sidebar() {
           }}
         >
           <button
-            onClick={() => { setRenamingFolder(ctxMenu.name); setRenameValue(ctxMenu.name); setCtxMenu(null); }}
+            onClick={() => { setNewFolderInput({ active: true, parentPath: ctxMenu.name }); setNewFolderName(""); toggleFolder(ctxMenu.name); setCtxMenu(null); }}
+            className="w-full flex items-center gap-2 px-3 py-[7px] text-[12px] rounded-md mb-1"
+            style={{ color: "var(--text-primary)" }}
+            onMouseEnter={e => (e.currentTarget.style.background = "var(--bg-hover)")}
+            onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
+          >
+            <FolderPlus size={12} strokeWidth={1.5} />
+            New folder
+          </button>
+          <button
+            onClick={() => { setRenamingFolder(ctxMenu.name); setRenameValue(ctxMenu.name.split("/").pop() || ctxMenu.name); setCtxMenu(null); }}
             className="w-full flex items-center gap-2 px-3 py-[7px] text-[12px] rounded-md"
             style={{ color: "var(--text-secondary)" }}
             onMouseEnter={e => (e.currentTarget.style.background = "var(--bg-hover)")}
@@ -755,6 +784,107 @@ export default function Sidebar() {
             Delete folder
           </button>
         </div>
+      )}
+    </div>
+  );
+}
+
+function FolderTreeItem(props: any) {
+  const { node, depth, expandedFolders, toggleFolder, compact, renamingFolder, setRenamingFolder, renameValue, setRenameValue, handleFolderRename, dragOverFolder, setDragOverFolder, setDragOverRoot, draggingNoteId, handleMoveNote, clearDrag, setCtxMenu, setActiveNoteId, setActiveView, setNoteCtxMenu, setDraggingNoteId, newFolderInput, setNewFolderInput, newFolderName, setNewFolderName, handleNewFolder } = props;
+  const open = expandedFolders.includes(node.path);
+  const isRenaming = renamingFolder === node.path;
+  const indent = depth * 12;
+
+  // We ensure toggleFolder works, which updates expandedFolders recursively
+  // when setting parents.
+
+  return (
+    <div key={node.path}>
+      {isRenaming ? (
+        <div style={{ paddingLeft: indent, paddingRight: 8 }}>
+          <input
+            autoFocus
+            value={renameValue}
+            onChange={(e) => setRenameValue(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleFolderRename(node.path, renameValue);
+              if (e.key === "Escape") setRenamingFolder(null);
+            }}
+            onBlur={() => handleFolderRename(node.path, renameValue)}
+            className="w-full px-2.5 py-[5px] text-[12px] rounded-md outline-none mb-px"
+            style={{ background: "var(--bg-elevated)", border: "1px solid var(--border-accent)", color: "var(--text-primary)" }}
+          />
+        </div>
+      ) : (
+        <button
+          onClick={() => toggleFolder(node.path)}
+          onContextMenu={(e) => { e.preventDefault(); setCtxMenu({ name: node.path, x: e.clientX, y: e.clientY }); }}
+          onDragOver={(e) => { e.preventDefault(); setDragOverFolder(node.path); setDragOverRoot(false); }}
+          onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragOverFolder(null); }}
+          onDrop={(e) => { e.preventDefault(); if (draggingNoteId) handleMoveNote(draggingNoteId, node.path); clearDrag(); }}
+          className={`w-full flex items-center gap-1.5 pr-2.5 ${compact ? "py-[3px]" : "py-[5px]"} text-[13px] rounded-md transition-colors`}
+          style={{
+            paddingLeft: 10 + indent,
+            color: "var(--text-secondary)",
+            background: dragOverFolder === node.path ? "var(--accent-subtle)" : "transparent",
+            outline: dragOverFolder === node.path ? "1px solid var(--accent)" : "none",
+          }}
+          onMouseEnter={e => { if (!draggingNoteId && dragOverFolder !== node.path) e.currentTarget.style.background = "var(--bg-hover)"; }}
+          onMouseLeave={e => { if (dragOverFolder !== node.path) e.currentTarget.style.background = "transparent"; }}
+        >
+          {open ? <ChevronDown size={11} style={{ flexShrink: 0 }} /> : <ChevronRight size={11} style={{ flexShrink: 0 }} />}
+          {open
+            ? <FolderOpen size={14} strokeWidth={1.5} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
+            : <FolderClosed size={14} strokeWidth={1.5} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
+          }
+          <span className="truncate flex-1 text-left">{node.name}</span>
+          <span className="ml-auto text-[11px]" style={{ color: "var(--text-muted)" }}>{node.notes.length + Object.keys(node.folders).length}</span>
+        </button>
+      )}
+
+      {open && (
+        <>
+          {newFolderInput.active && newFolderInput.parentPath === node.path && (
+            <div className="mb-1" style={{ paddingLeft: 10 + indent + 16, paddingRight: 8 }}>
+              <input
+                autoFocus
+                value={newFolderName}
+                onChange={(e) => setNewFolderName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") handleNewFolder();
+                  if (e.key === "Escape") { setNewFolderInput({ active: false }); setNewFolderName(""); }
+                }}
+                onBlur={handleNewFolder}
+                placeholder="Folder name…"
+                className="w-full px-2.5 py-[5px] text-[12px] rounded-md outline-none"
+                style={{ background: "var(--bg-elevated)", border: "1px solid var(--border-accent)", color: "var(--text-primary)" }}
+              />
+            </div>
+          )}
+          {Object.values(node.folders).map((child: any) => (
+            <FolderTreeItem key={child.path} {...props} node={child} depth={depth + 1} />
+          ))}
+          {node.notes.map((note: any) => (
+            <button
+              key={note.id}
+              draggable
+              onDragStart={(e) => { e.stopPropagation(); setDraggingNoteId(note.id); }}
+              onDragEnd={clearDrag}
+              onClick={() => { setActiveNoteId(note.id); setActiveView("editor"); }}
+              onContextMenu={(e) => { e.preventDefault(); setNoteCtxMenu({ noteId: note.id, noteFolder: node.path, x: e.clientX, y: e.clientY }); }}
+              className={`w-full text-left flex items-center gap-1.5 pr-2 ${compact ? "py-[3px]" : "py-[5px]"} text-[13px] rounded-md truncate transition-colors`}
+              style={{ paddingLeft: 10 + indent + 16, color: "var(--text-muted)", opacity: draggingNoteId === note.id ? 0.4 : 1, cursor: "grab" }}
+              onMouseEnter={e => (e.currentTarget.style.background = "var(--bg-hover)")}
+              onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
+            >
+              <File size={13} strokeWidth={1.5} style={{ flexShrink: 0 }} />
+              <span className="truncate">{note.title || "Untitled"}</span>
+              {note.agent_status === "processing" && (
+                <span className="ml-auto inline-block w-1.5 h-1.5 rounded-full pulse-dot flex-shrink-0" style={{ background: "var(--accent)" }} />
+              )}
+            </button>
+          ))}
+        </>
       )}
     </div>
   );
