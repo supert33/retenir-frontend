@@ -606,16 +606,15 @@ export default function QuizView() {
                     onClick={async () => {
                       if (!activeQuiz) return;
                       try {
-                        const { exportAnkiUrl } = await import('@/lib/api');
-                        const url = await exportAnkiUrl(activeQuiz.id);
-                        window.open(url, '_blank');
+                        const { downloadAnki } = await import('@/lib/api');
+                        await downloadAnki(activeQuiz.id);
                       } catch (err) {
                         console.error("Failed to export Anki deck:", err);
                       }
                     }}
                     style={{ display: 'inline-block', marginTop: 12, padding: '8px 16px', borderRadius: 6,
                              border: '1px solid var(--border)', background: 'var(--bg-tertiary)',
-                             color: 'var(--text-secondary)', fontSize: 13, textDecoration: 'none' }}>
+                             color: 'var(--text-secondary)', fontSize: 13, cursor: 'pointer' }}>
                     Export to Anki
                   </button>
                 </>

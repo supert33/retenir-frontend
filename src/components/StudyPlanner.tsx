@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { useAppStore } from "@/lib/store";
-import { updateStudySessionApi, createStudySessionApi, exportIcsUrl, createExam, listExams, evaluateRecall, runPremortem } from "@/lib/api";
+import { updateStudySessionApi, createStudySessionApi, downloadIcs, createExam, listExams, evaluateRecall, runPremortem } from "@/lib/api";
 import {
   Calendar,
   PanelLeft,
@@ -87,7 +87,7 @@ export default function StudyPlanner() {
   const [runningPremortemFor, setRunningPremortemFor] = useState<number | null>(null);
 
   useEffect(() => {
-    listExams().then((res) => setExams(res.exams || [])).catch(() => {});
+    listExams().then((res) => setExams(res.exams || [])).catch(() => { });
   }, []);
 
   const getWeekDates = () => {
@@ -222,9 +222,9 @@ export default function StudyPlanner() {
       const result = await runPremortem(exam.subject, daysUntil);
       const topIssues = Array.isArray(result.failure_modes)
         ? result.failure_modes
-            .slice(0, 3)
-            .map((mode: { failure_mode?: string; fix?: string }, index: number) => `${index + 1}. ${mode.failure_mode || "Risk"}${mode.fix ? ` -> ${mode.fix}` : ""}`)
-            .join(" ")
+          .slice(0, 3)
+          .map((mode: { failure_mode?: string; fix?: string }, index: number) => `${index + 1}. ${mode.failure_mode || "Risk"}${mode.fix ? ` -> ${mode.fix}` : ""}`)
+          .join(" ")
         : "No clear risks returned.";
       pushAgentMessage({
         id: crypto.randomUUID(),
@@ -292,19 +292,15 @@ export default function StudyPlanner() {
           <button
             onClick={async () => {
               try {
-                const url = await exportIcsUrl();
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = 'retenir-schedule.ics';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
+                await downloadIcs();
               } catch (err) {
                 alert('Failed to export ICS');
               }
             }}
-            style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-tertiary)',
-                     color: 'var(--text-secondary)', fontSize: 12, textDecoration: 'none', display: 'inline-block' }}>
+            style={{
+              padding: '6px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-tertiary)',
+              color: 'var(--text-secondary)', fontSize: 12, textDecoration: 'none', display: 'inline-block'
+            }}>
             📅 Export ICS
           </button>
           <button onClick={() => setWeekOffset((w) => w - 1)}
@@ -430,15 +426,19 @@ export default function StudyPlanner() {
                               </div>
                               <textarea
                                 placeholder="Write everything you remember about this topic..."
-                                style={{ width: '100%', minHeight: 80, padding: 8, borderRadius: 4, border: '1px solid var(--border)',
-                                         background: 'var(--bg-tertiary)', color: 'var(--text-primary)', fontSize: 13, resize: 'vertical', boxSizing: 'border-box' as const }}
+                                style={{
+                                  width: '100%', minHeight: 80, padding: 8, borderRadius: 4, border: '1px solid var(--border)',
+                                  background: 'var(--bg-tertiary)', color: 'var(--text-primary)', fontSize: 13, resize: 'vertical', boxSizing: 'border-box' as const
+                                }}
                                 onChange={e => setRecallText(prev => ({ ...prev, [session.id]: e.target.value }))}
                               />
                               <button
                                 onClick={() => submitRecall(session.id)}
                                 disabled={evaluatingRecallFor === session.id}
-                                style={{ marginTop: 6, padding: '6px 14px', borderRadius: 6, background: 'var(--accent)', border: 'none',
-                                         color: 'white', fontSize: 12, fontWeight: 600, cursor: 'pointer', opacity: evaluatingRecallFor === session.id ? 0.6 : 1 }}>
+                                style={{
+                                  marginTop: 6, padding: '6px 14px', borderRadius: 6, background: 'var(--accent)', border: 'none',
+                                  color: 'white', fontSize: 12, fontWeight: 600, cursor: 'pointer', opacity: evaluatingRecallFor === session.id ? 0.6 : 1
+                                }}>
                                 {evaluatingRecallFor === session.id ? 'Grading...' : 'Submit Recall'}
                               </button>
                             </div>
