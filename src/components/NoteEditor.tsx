@@ -700,7 +700,7 @@ export default function NoteEditor() {
             )}
           </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2.5">
           <button
             onClick={handleSmartNote}
             disabled={generating}
@@ -774,8 +774,13 @@ export default function NoteEditor() {
             <button
               onClick={() => setShowTemplates(s => !s)}
               title="Note Templates"
-              style={{ background: 'transparent', border: '1px solid var(--border)', borderRadius: 4,
-                       color: 'var(--text-secondary)', cursor: 'pointer', padding: '4px 8px', fontSize: 11 }}
+              className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium transition-colors"
+                style={{
+                  background: 'transparent',
+                  border: '1px solid var(--border)',
+                  borderRadius: 'var(--radius)',
+                  color: 'var(--text-secondary)'
+                }}
             >
               Template
             </button>
@@ -927,7 +932,7 @@ export default function NoteEditor() {
           </div>
         )}
 
-        <div className="mx-auto" style={{ maxWidth: 720, padding: "48px 48px 120px" }}>
+        <div className="w-full max-w-screen-xl mx-auto flex flex-col h-full" style={{ padding: "48px 48px 120px" }}>
           {/* Title */}
           <input
             type="text"

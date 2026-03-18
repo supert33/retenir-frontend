@@ -140,7 +140,7 @@ export default function PricingView() {
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="max-w-3xl mx-auto px-8 py-10">
+        <div className="w-full max-w-screen-2xl mx-auto px-8 md:px-12 py-10">
           {loading ? (
             <div className="flex items-center justify-center py-20">
               <Loader2 size={20} className="animate-spin" style={{ color: "var(--accent)" }} />

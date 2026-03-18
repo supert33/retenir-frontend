@@ -57,7 +57,8 @@ export default function QuizView() {
   const [loadingSaved, setLoadingSaved] = useState(false);
   const [savedQuizzes, setSavedQuizzes] = useState<ArtifactRecord[]>([]);
   const [selectedNoteIds, setSelectedNoteIds] = useState<string[]>([]);
-  const [questionCount, setQuestionCount] = useState(10);
+  const [questionCount, setQuestionCount] = useState<number | "">(10);
+  const [isCustomCount, setIsCustomCount] = useState(false);
   const [quizMode, setQuizMode] = useState<'standard' | 'exam_sim' | 'weak_spots' | 'daily_review'>('standard');
   const lastQuizIdRef = useRef<string | null>(null);
 
@@ -109,7 +110,7 @@ export default function QuizView() {
 
     setLoading(true);
     try {
-      const res = await generateQuizApi(selectedNoteIds, questionCount, quizMode);
+      const res = await generateQuizApi(selectedNoteIds, Number(questionCount) || 10, quizMode);
       const quiz = res.quiz as Record<string, unknown>;
       const rawQuestions = (quiz.questions || []) as Record<string, unknown>[];
 
@@ -339,7 +340,7 @@ export default function QuizView() {
       )}
 
       <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto px-6 py-8" style={{ maxWidth: 600 }}>
+        <div className="w-full max-w-screen-xl mx-auto px-6 md:px-12 py-8">
           {/* Note selector */}
           {questions.length === 0 && (
             <>
@@ -350,110 +351,179 @@ export default function QuizView() {
               </div>
 
               {/* Saved Quizzes Gallery */}
-              {savedQuizzes.length > 0 && (
-                <div className="mb-10">
-                  <div className="flex items-center gap-2 mb-3">
-                    <History size={14} strokeWidth={1.5} style={{ color: "var(--text-muted)" }} />
-                    <h3 className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Saved Quizzes</h3>
+              <div className="mb-14">
+                <div className="flex items-center gap-2 mb-6">
+                  <History size={16} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
+                  <h3 className="text-[14px] font-bold tracking-wide" style={{ color: "var(--text-primary)" }}>Saved Quizzes</h3>
+                </div>
+                
+                {savedQuizzes.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center p-10 border border-dashed rounded-xl" style={{ borderColor: "var(--border)", background: "var(--bg-secondary)" }}>
+                    <p className="text-sm font-medium text-center" style={{ color: "var(--text-muted)" }}>
+                      No quizzes saved yet. Complete a quiz to see it here!
+                    </p>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                     {savedQuizzes.map((artifact) => (
                       <div
                         key={artifact.id}
                         onClick={() => loadSavedQuiz(artifact)}
-                        className="group relative p-3 border cursor-pointer transition-all hover:border-[var(--accent)] hover:bg-[var(--bg-hover)]"
-                        style={{ background: "var(--bg-secondary)", borderColor: "var(--border)", borderRadius: "var(--radius)" }}
+                        className="group relative p-5 border cursor-pointer transition-all hover:-translate-y-1 hover:shadow-md rounded-xl"
+                        style={{ background: "var(--bg-secondary)", borderColor: "var(--border)" }}
                       >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="text-[13px] font-semibold truncate mb-0.5" style={{ color: "var(--text-primary)" }}>
-                              {artifact.title || "Untitled Quiz"}
-                            </p>
-                            <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                              {new Date(artifact.created_at).toLocaleDateString()} • {((artifact.content.quiz as any)?.questions?.length || (artifact.content as any).questions?.length || 0)} questions
-                            </p>
-                          </div>
+                        <div className="flex items-start justify-between gap-3 mb-2">
+                          <p className="text-base font-semibold truncate flex-1" style={{ color: "var(--text-primary)" }}>
+                            {artifact.title || "Untitled Quiz"}
+                          </p>
                           <button
                             onClick={(e) => handleDeleteSavedQuiz(artifact.id, e)}
-                            className="p-1.5 opacity-0 group-hover:opacity-100 transition-opacity rounded hover:bg-[var(--error-subtle)] hover:text-[var(--error)]"
-                            style={{ color: "var(--text-muted)" }}
+                            className="p-1.5 -mr-1.5 -mt-1.5 opacity-0 group-hover:opacity-100 transition-opacity rounded-md hover:bg-[var(--error-subtle)] hover:text-[var(--error)]"
+                            style={{ color: "var(--text-muted)", flexShrink: 0 }}
                           >
-                            <Trash2 size={13} strokeWidth={1.5} />
+                            <Trash2 size={14} strokeWidth={2} />
                           </button>
+                        </div>
+                        <div className="flex items-center text-sm font-medium" style={{ color: "var(--text-muted)" }}>
+                          <History size={13} strokeWidth={2} className="mr-1.5 flex-shrink-0" />
+                          <span className="truncate">
+                            {new Date(artifact.created_at).toLocaleDateString()} • {((artifact.content.quiz as any)?.questions?.length || (artifact.content as any).questions?.length || 0)} questions
+                          </span>
                         </div>
                       </div>
                     ))}
                   </div>
+                )}
+              </div>
+
+              {/* Step 1: Source Material */}
+              <div className="mb-10">
+                <div className="flex items-center gap-2 mb-6">
+                  <GraduationCap size={16} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
+                  <h3 className="text-[14px] font-bold tracking-wide" style={{ color: "var(--text-primary)" }}>New Quiz Setup</h3>
                 </div>
-              )}
 
-              <div className="flex items-center gap-2 mb-3">
-                <GraduationCap size={14} strokeWidth={1.5} style={{ color: "var(--text-muted)" }} />
-                <h3 className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>New Quiz</h3>
+                <h4 className="text-[13px] font-semibold mb-4" style={{ color: "var(--text-secondary)" }}>1. Select Notes</h4>
+                {notes.length === 0 ? (
+                  <p className="text-[13px] text-center p-6 border border-dashed rounded-lg" style={{ color: "var(--text-muted)", borderColor: "var(--border)" }}>
+                    No notes available. Create some notes first to generate a quiz.
+                  </p>
+                ) : (
+                  <div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {notes.map((n) => (
+                        <button
+                          key={n.id}
+                          onClick={() => setSelectedNoteIds(prev =>
+                            prev.includes(n.id) ? prev.filter(id => id !== n.id) : [...prev, n.id]
+                          )}
+                          className="text-left p-3 rounded-lg border transition-all relative"
+                          style={{
+                            background: selectedNoteIds.includes(n.id) ? "var(--bg-active)" : "var(--bg-secondary)",
+                            borderColor: selectedNoteIds.includes(n.id) ? "var(--accent)" : "var(--border)",
+                          }}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="truncate flex-1 text-[13px] font-medium" style={{ color: selectedNoteIds.includes(n.id) ? "var(--accent)" : "var(--text-primary)" }}>
+                              {n.title || "Untitled"}
+                            </span>
+                            {selectedNoteIds.includes(n.id) && (
+                              <CheckCircle2 size={14} strokeWidth={2} style={{ color: "var(--accent)", flexShrink: 0 }} />
+                            )}
+                          </div>
+                          <p className="text-[11px] mt-1.5 line-clamp-2 leading-relaxed" style={{ color: "var(--text-muted)" }}>
+                            {n.content.replace(/[#*`_\]]/g, '').substring(0, 80)}...
+                          </p>
+                        </button>
+                      ))}
+                    </div>
+                    {selectedNoteIds.length > 0 && (
+                      <p className="text-[12px] mt-4" style={{ color: "var(--accent)", fontWeight: 600 }}>
+                        {selectedNoteIds.length} {selectedNoteIds.length === 1 ? 'note' : 'notes'} actively selected
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
 
-              <div className="flex flex-col gap-3 mb-8">
-                <p className="micro-label">Quiz Mode</p>
-                {([
-                  { id: 'standard', label: 'Standard', desc: 'All types' },
-                  { id: 'exam_sim', label: 'Exam Sim', desc: 'Timed, no hints' },
-                  { id: 'weak_spots', label: 'Weak Spots', desc: 'Previous mistakes' },
-                  { id: 'daily_review', label: 'Daily Review', desc: 'Due today' },
-                ] as const).map(m => (
-                  <button key={m.id} onClick={() => setQuizMode(m.id)}
-                    className={`selectable-option ${quizMode === m.id ? "active" : ""}`}
-                    title={m.desc}>
-                    <span className="font-medium text-[13px]">{m.label}</span>
-                  </button>
-                ))}
-              </div>
-
-              {notes.length === 0 ? (
-                <p className="text-[13px] text-center" style={{ color: "var(--text-muted)" }}>No notes yet. Create some notes first.</p>
-              ) : (
-                <div className="flex flex-col gap-3 mb-8">
-                  {selectedNoteIds.length > 0 && (
-                    <p className="text-[12px] mb-2" style={{ color: "var(--accent)", fontWeight: 600 }}>
-                      {selectedNoteIds.length} {selectedNoteIds.length === 1 ? 'note' : 'notes'} selected
-                    </p>
-                  )}
-                  {notes.map((n) => (
-                    <button
-                      key={n.id}
-                      onClick={() => setSelectedNoteIds(prev =>
-                        prev.includes(n.id) ? prev.filter(id => id !== n.id) : [...prev, n.id]
-                      )}
-                      className={`selectable-option ${selectedNoteIds.includes(n.id) ? "active" : ""}`}
+              {/* Step 2: Quiz Settings */}
+              <div className="mt-10">
+                <h4 className="text-[13px] font-semibold mb-5" style={{ color: "var(--text-secondary)" }}>2. Configure Quiz</h4>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                  {/* Left Column: Quiz Mode */}
+                  <div className="flex flex-col gap-3">
+                    <p className="micro-label">Quiz Mode</p>
+                    <select
+                      value={quizMode}
+                      onChange={(e) => setQuizMode(e.target.value as any)}
+                      className="w-full px-4 py-3 rounded-lg border outline-none transition-colors focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent cursor-pointer"
+                      style={{ background: "var(--bg-tertiary)", borderColor: "var(--border)", color: "var(--text-primary)" }}
                     >
-                      <span className="truncate flex-1">{n.title || "Untitled"}</span>
-                      {selectedNoteIds.includes(n.id) && <CheckCircle2 size={16} strokeWidth={1.5} />}
-                    </button>
-                  ))}
-                </div>
-              )}
+                      <option value="standard">Standard (All types)</option>
+                      <option value="exam_sim">Exam Sim (Timed, no hints)</option>
+                      <option value="weak_spots">Weak Spots (Previous mistakes)</option>
+                      <option value="daily_review">Daily Review (Due today)</option>
+                    </select>
+                  </div>
 
-              {/* Question count selector */}
-              <div className="flex flex-col gap-3 mb-8">
-                <span className="micro-label">Questions</span>
-                {QUESTION_COUNT_OPTIONS.map((count) => (
-                  <button
-                    key={count}
-                    onClick={() => setQuestionCount(count)}
-                    className={`selectable-option ${questionCount === count ? "active" : ""}`}
-                  >
-                    <span className="font-medium text-[13px]">{count}</span>
-                  </button>
-                ))}
+                  {/* Right Column: Question Count */}
+                  <div className="flex flex-col gap-3">
+                    <span className="micro-label">Questions</span>
+                    <select
+                      value={isCustomCount ? "custom" : questionCount}
+                      onChange={(e) => {
+                        if (e.target.value === "custom") {
+                          setIsCustomCount(true);
+                        } else {
+                          setIsCustomCount(false);
+                          setQuestionCount(Number(e.target.value));
+                        }
+                      }}
+                      className="w-full px-4 py-3 rounded-lg border outline-none transition-colors focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent cursor-pointer"
+                      style={{ background: "var(--bg-tertiary)", borderColor: "var(--border)", color: "var(--text-primary)" }}
+                    >
+                      {[5, 10, 15, 20, 25, 30].map((count) => (
+                        <option key={count} value={count}>{count}</option>
+                      ))}
+                      <option value="custom">Custom...</option>
+                    </select>
+
+                    {isCustomCount && (
+                      <input
+                        type="number"
+                        min="1"
+                        pattern="\d*"
+                        placeholder="Enter exact number of questions"
+                        value={questionCount}
+                        onChange={(e) => {
+                          const val = e.target.value.replace(/\D/g, "");
+                          setQuestionCount(val ? parseInt(val) : "");
+                        }}
+                        onKeyDown={(e) => {
+                          if (["e", "E", "+", "-", "."].includes(e.key)) {
+                            e.preventDefault();
+                          }
+                        }}
+                        className="w-full px-4 py-3 rounded-lg border outline-none transition-colors focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent mt-1"
+                        style={{ background: "var(--bg-tertiary)", borderColor: "var(--border)", color: "var(--text-primary)" }}
+                        autoFocus
+                      />
+                    )}
+                  </div>
+                </div>
               </div>
 
-              <button
-                onClick={generateQuiz}
+              <div style={{ marginTop: "32px", marginBottom: "16px" }}>
+                <button
+                  onClick={generateQuiz}
                 disabled={selectedNoteIds.length === 0 || loading}
-                className="primary-btn w-full mt-2 text-[14px]"
+                className="primary-btn w-full text-[14px]"
               >
                 {loading ? <Loader2 size={15} strokeWidth={1.5} className="animate-spin" /> : <GraduationCap size={15} strokeWidth={1.5} />}
-                {loading ? "Generating..." : `Generate ${questionCount} Questions`}
+                {loading ? "Generating..." : `Generate ${questionCount || 0} Questions`}
               </button>
+            </div>
             </>
           )}
 
@@ -541,8 +611,8 @@ function renderQuestionInput(q: any, userAnswer: string, setAnswer: (a: string) 
             {part}
             {i < parts.length - 1 && (
               <input value={userAnswer} onChange={e => setAnswer(e.target.value)} disabled={submitted}
-                style={{ display: 'inline-block', width: 120, border: 'none', borderBottom: '2px solid var(--accent)', background: 'transparent',
-                         color: 'var(--text-primary)', fontSize: 14, padding: '0 4px', outline: 'none' }} />
+                className="mx-1 px-3 py-1 bg-gray-100 rounded-md outline-none text-sm inline-block transition-colors focus:ring-2 focus:ring-[var(--accent)]"
+                style={{ color: 'var(--text-primary)' }} />
             )}
           </span>
         ))}
@@ -570,8 +640,8 @@ function renderQuestionInput(q: any, userAnswer: string, setAnswer: (a: string) 
         <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 6 }}>{label}</div>
         <textarea value={userAnswer} onChange={e => setAnswer(e.target.value)} disabled={submitted}
           placeholder="Write your answer here..."
-          style={{ width: '100%', minHeight: 80, padding: 8, borderRadius: 6, border: '1px solid var(--border)',
-                   background: 'var(--bg-tertiary)', color: 'var(--text-primary)', fontSize: 13, resize: 'vertical', boxSizing: 'border-box' }} />
+          className="w-full p-4 bg-gray-50 rounded-lg outline-none resize-y border border-gray-200 transition-colors focus:ring-2 focus:ring-[var(--accent)]"
+          style={{ color: 'var(--text-primary)', fontSize: 14, background: "var(--bg-tertiary)", borderColor: "var(--border)" }} />
       </div>
     );
   }
@@ -589,132 +659,126 @@ function QuestionCard({
 }) {
   return (
     <div
-      className="p-5 border transition-all"
+      className="p-6 md:p-8 rounded-xl shadow-sm border mb-8 transition-all relative"
       style={{
         background: "var(--bg-secondary)",
-        borderColor: question.revealed ? "var(--border-accent)" : "var(--border)",
-        borderRadius: "var(--radius)",
+        borderColor: question.revealed ? "var(--accent)" : "var(--border)",
       }}
     >
+      {/* Metadata */}
+      {question.bloomLevel && (
+        <div className="text-xs font-bold uppercase tracking-widest mb-4 inline-block" style={{ color: "var(--text-muted)", letterSpacing: "0.1em" }}>
+          {question.bloomLevel}
+        </div>
+      )}
+
       {/* Question number + text */}
-      <div className="flex gap-3 mb-4">
+      <div className="flex items-start gap-4 mb-6">
         <span
-          className="flex-shrink-0 w-6 h-6 flex items-center justify-center text-[11px] font-bold"
-          style={{ background: "var(--accent-subtle)", color: "var(--accent)", borderRadius: "var(--radius)" }}
+          className="flex-shrink-0 w-8 h-8 flex items-center justify-center text-sm font-bold rounded-full"
+          style={{ background: "var(--accent-subtle)", color: "var(--accent)" }}
         >
           {index + 1}
         </span>
-        <div className="flex-1">
+        <div className="flex-1 mt-0.5">
           {question.type !== 'fill_blank' && (
-            <p className="font-medium leading-snug" style={{ color: "var(--text-primary)", fontSize: 15 }}>
+            <p className="text-lg font-medium leading-relaxed" style={{ color: "var(--text-primary)" }}>
               {question.text}
             </p>
-          )}
-          {question.bloomLevel && (
-            <span className="text-[10px] mt-1 inline-block uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
-              {question.bloomLevel}
-            </span>
           )}
         </div>
       </div>
 
       {/* Type-specific answer input */}
-      {question.type === "multiple_choice" && question.options && question.options.length > 0 ? (
-        <MultipleChoiceInput
-          options={question.options}
-          selectedOption={question.selectedOption}
-          revealed={question.revealed}
-          correctAnswer={question.answer}
-          onChange={(opt) => onUpdate({ selectedOption: opt, userAnswer: opt })}
-        />
-      ) : question.type === "true_false" ? (
-        <TrueFalseInput
-          selectedOption={question.selectedOption}
-          revealed={question.revealed}
-          correctAnswer={question.answer}
-          onChange={(opt) => onUpdate({ selectedOption: opt, userAnswer: opt })}
-        />
-      ) : (question.type === "fill_blank" || question.type === "matching" || question.type === "application_scenario" || question.type === "explain_to_5") ? (
-        renderQuestionInput(question, question.userAnswer, (a) => onUpdate({ userAnswer: a }), question.revealed)
-      ) : (
-        <textarea
-          value={question.userAnswer}
-          onChange={(e) => onUpdate({ userAnswer: e.target.value })}
-          placeholder="Type your answer..."
-          className="w-full px-3 py-2 text-[13px] outline-none resize-none"
-          style={{
-            background: "var(--bg-tertiary)",
-            border: "1px solid var(--border)",
-            color: "var(--text-primary)",
-            borderRadius: "var(--radius)",
-            fontFamily: "var(--font-mono)",
-            minHeight: 56,
-          }}
-        />
-      )}
-
-      {/* Confidence selector */}
-      <div className="flex items-center gap-3 mt-3">
-        <span className="text-[10px] uppercase tracking-widest font-medium flex-shrink-0" style={{ color: "var(--text-muted)" }}>
-          Confidence
-        </span>
-        <div className="flex gap-1">
-          {([
-            [1, "😰", "Guessing"],
-            [2, "😕", "Unsure"],
-            [3, "🙂", "Okay"],
-            [4, "😊", "Confident"],
-            [5, "🎯", "Certain"],
-          ] as [number, string, string][]).map(([level, emoji, label]) => (
-            <button
-              key={level}
-              onClick={() => onUpdate({ confidence: question.confidence === level ? 0 : level })}
-              title={label}
-              className="flex flex-col items-center gap-0.5 px-2 py-1 rounded transition-all"
-              style={{
-                cursor: "pointer",
-                background: question.confidence >= level
-                  ? level <= 2 ? "var(--error-subtle)" : level <= 3 ? "var(--warning-subtle)" : "var(--success-subtle)"
-                  : "transparent",
-                border: `1px solid ${question.confidence >= level
-                  ? level <= 2 ? "var(--error)" : level <= 3 ? "var(--warning)" : "var(--success)"
-                  : "var(--border)"}`,
-              }}
-            >
-              <span style={{ fontSize: 14 }}>{emoji}</span>
-              <span className="text-[9px]" style={{
-                color: question.confidence >= level
-                  ? level <= 2 ? "var(--error)" : level <= 3 ? "var(--warning)" : "var(--success)"
-                  : "var(--text-muted)",
-              }}>{level}</span>
-            </button>
-          ))}
-        </div>
-        {question.confidence > 0 && (
-          <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-            {["", "Guessing", "Unsure", "Okay", "Confident", "Certain"][question.confidence]}
-          </span>
+      <div className="mb-6">
+        {question.type === "multiple_choice" && question.options && question.options.length > 0 ? (
+          <MultipleChoiceInput
+            options={question.options}
+            selectedOption={question.selectedOption}
+            revealed={question.revealed}
+            correctAnswer={question.answer}
+            onChange={(opt) => onUpdate({ selectedOption: opt, userAnswer: opt })}
+          />
+        ) : question.type === "true_false" ? (
+          <TrueFalseInput
+            selectedOption={question.selectedOption}
+            revealed={question.revealed}
+            correctAnswer={question.answer}
+            onChange={(opt) => onUpdate({ selectedOption: opt, userAnswer: opt })}
+          />
+        ) : (question.type === "fill_blank" || question.type === "matching" || question.type === "application_scenario" || question.type === "explain_to_5") ? (
+          renderQuestionInput(question, question.userAnswer, (a) => onUpdate({ userAnswer: a }), question.revealed)
+        ) : (
+          <textarea
+            value={question.userAnswer}
+            onChange={(e) => onUpdate({ userAnswer: e.target.value })}
+            placeholder="Type your answer here..."
+            className="w-full p-4 bg-gray-50 border border-gray-200 rounded-lg outline-none resize-none transition-colors focus:ring-2 focus:ring-[var(--accent)]"
+            style={{
+              background: "var(--bg-tertiary)",
+              color: "var(--text-primary)",
+              borderColor: "var(--border)",
+              minHeight: 96,
+            }}
+          />
         )}
       </div>
 
-      {/* Reveal / Answer */}
-      {!question.revealed ? (
-        <button
-          onClick={() => onUpdate({ revealed: true })}
-          className="mt-3 flex items-center gap-1 text-[11px] font-medium transition-colors"
-          style={{ color: "var(--accent)" }}
-        >
-          <ChevronRight size={13} strokeWidth={1.5} /> Reveal Answer
-        </button>
-      ) : (
+      {question.revealed && (
         <div
-          className="mt-3 px-3 py-2.5 text-[13px] leading-relaxed"
-          style={{ background: "var(--accent-subtle)", color: "var(--text-secondary)", borderRadius: "var(--radius)", borderLeft: "2px solid var(--accent)" }}
+          className="mt-6 mb-4 px-5 py-4 text-sm leading-relaxed border-l-4"
+          style={{ background: "var(--accent-subtle)", color: "var(--text-secondary)", borderRadius: "var(--radius)", borderColor: "var(--accent)" }}
         >
-          <p className="font-medium mb-0.5" style={{ color: "var(--text-primary)" }}>Correct: {question.answer}</p>
-          {question.explanation && <p className="text-[12px]">{question.explanation}</p>}
+          <p className="font-semibold mb-1" style={{ color: "var(--text-primary)" }}>Correct Answer: {question.answer}</p>
+          {question.explanation && <p className="text-sm mt-2 opacity-90">{question.explanation}</p>}
         </div>
       )}
+
+      {/* Footer: Confidence selector & Reveal Button */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-6 mt-2 border-t" style={{ borderColor: "var(--border-subtle, var(--border))" }}>
+        
+        <div className="flex items-center gap-3">
+          <div className="bg-gray-50 rounded-full px-4 py-2 inline-flex items-center gap-2" style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)" }}>
+            {([
+              [1, "😰", "Guessing"],
+              [2, "😕", "Unsure"],
+              [3, "🙂", "Okay"],
+              [4, "😊", "Confident"],
+              [5, "🎯", "Certain"],
+            ] as [number, string, string][]).map(([level, emoji, label]) => (
+              <button
+                key={level}
+                onClick={() => onUpdate({ confidence: question.confidence === level ? 0 : level })}
+                title={label}
+                className="flex items-center justify-center p-1.5 rounded-full transition-transform hover:scale-110"
+                style={{
+                  cursor: "pointer",
+                  fontSize: 16,
+                  opacity: question.confidence >= level ? 1 : 0.4,
+                  filter: question.confidence > 0 && question.confidence < level ? "grayscale(100%)" : "none",
+                }}
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+          {question.confidence > 0 && (
+            <span className="text-xs font-medium uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
+              {["", "Guessing", "Unsure", "Okay", "Confident", "Certain"][question.confidence]}
+            </span>
+          )}
+        </div>
+
+        {!question.revealed && (
+          <button
+            onClick={() => onUpdate({ revealed: true })}
+            className="text-sm font-semibold transition-colors flex items-center gap-1.5 px-4 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5"
+            style={{ color: "var(--accent)" }}
+          >
+            Check Answer <ChevronRight size={14} strokeWidth={2} />
+          </button>
+        )}
+      </div>
     </div>
   );
 }

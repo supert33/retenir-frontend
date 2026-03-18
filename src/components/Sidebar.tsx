@@ -279,7 +279,7 @@ export default function Sidebar() {
     || (user?.plan_tier ? user.plan_tier.charAt(0).toUpperCase() + user.plan_tier.slice(1) : "Free");
 
   return (
-    <div className="h-full flex flex-col p-4" style={{ background: "var(--bg-secondary)", borderRight: "1px solid var(--border)" }}>
+    <div className="h-full flex flex-col p-4 border-r" style={{ background: "var(--bg-secondary)", borderColor: "var(--border-accent)" }}>
 
       {/* ── Workspace header ──────────────── */}
       <div ref={accountRef} className="relative mb-2">
@@ -403,7 +403,7 @@ export default function Sidebar() {
             <button
               key={id}
               onClick={() => setActiveView(id)}
-              className={`w-full flex items-center gap-2.5 px-2.5 ${compact ? "py-[4px]" : "py-[6px]"} text-[13px] rounded-md transition-colors`}
+              className="flex w-full items-center gap-3 px-3 py-2 rounded-md transition-colors"
               style={{
                 background: active ? "var(--bg-active)" : "transparent",
                 color: active ? "var(--text-primary)" : "var(--text-secondary)",
@@ -412,8 +412,8 @@ export default function Sidebar() {
               onMouseEnter={e => { if (!active) e.currentTarget.style.background = "var(--bg-hover)"; }}
               onMouseLeave={e => { if (!active) e.currentTarget.style.background = "transparent"; }}
             >
-              <Icon size={15} strokeWidth={1.5} style={{ color: active ? "var(--text-primary)" : "var(--text-muted)", flexShrink: 0 }} />
-              {label}
+              <Icon size={16} strokeWidth={1.5} style={{ color: active ? "var(--text-primary)" : "var(--text-muted)", flexShrink: 0 }} />
+              <span className="truncate">{label}</span>
             </button>
           );
         })}
@@ -422,12 +422,12 @@ export default function Sidebar() {
       <div className="my-2 mx-3" style={{ borderTop: "1px solid var(--border)" }} />
 
       {/* ── Pages tree ────────────────────── */}
-      <div className="flex-1 overflow-y-auto px-2">
+      <div className="flex-1 overflow-y-auto px-2 scrollbar-hide">
         <div className="flex items-center justify-between px-2 mb-1">
           <span className="text-[11px] font-medium uppercase tracking-[0.06em]" style={{ color: "var(--text-muted)" }}>
             Pages
           </span>
-          <div className="flex items-center gap-0.5">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => { setNewFolderInput({ active: true }); setNewFolderName(""); }}
               title="New folder"
@@ -847,7 +847,7 @@ function FolderTreeItem(props: any) {
           onDragOver={(e) => { e.preventDefault(); setDragOverFolder(node.path); setDragOverRoot(false); }}
           onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragOverFolder(null); }}
           onDrop={(e) => { e.preventDefault(); if (draggingNoteId) handleMoveNote(draggingNoteId, node.path); else if (draggingFolderPath && draggingFolderPath !== node.path && !node.path.startsWith(`${draggingFolderPath}/`)) handleMoveFolder(draggingFolderPath, node.path); clearDrag(); }}
-          className={`w-full flex items-center gap-1.5 pr-2.5 ${compact ? "py-[3px]" : "py-[5px]"} text-[13px] rounded-md transition-colors`}
+          className={`w-full flex items-center gap-1.5 pr-6 ${compact ? "py-[3px]" : "py-[5px]"} text-[13px] rounded-md transition-colors`}
           style={{
             paddingLeft: 10 + indent,
             color: "var(--text-secondary)",
@@ -899,7 +899,7 @@ function FolderTreeItem(props: any) {
               onDragEnd={clearDrag}
               onClick={() => { setActiveNoteId(note.id); setActiveView("editor"); }}
               onContextMenu={(e) => { e.preventDefault(); setNoteCtxMenu({ noteId: note.id, noteFolder: node.path, x: e.clientX, y: e.clientY }); }}
-              className={`w-full text-left flex items-center gap-1.5 pr-2 ${compact ? "py-[3px]" : "py-[5px]"} text-[13px] rounded-md truncate transition-colors`}
+              className={`w-full text-left flex items-center gap-1.5 pr-6 ${compact ? "py-[3px]" : "py-[5px]"} text-[13px] rounded-md truncate transition-colors`}
               style={{ paddingLeft: 10 + indent + 16, color: "var(--text-muted)", opacity: draggingNoteId === note.id ? 0.4 : 1, cursor: "grab" }}
               onMouseEnter={e => (e.currentTarget.style.background = "var(--bg-hover)")}
               onMouseLeave={e => (e.currentTarget.style.background = "transparent")}

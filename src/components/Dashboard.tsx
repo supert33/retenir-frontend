@@ -315,7 +315,7 @@ export default function Dashboard() {
       </div>
 
       {/* ── Page body ────────────────────────────────────────── */}
-      <div style={{ maxWidth: "1000px", margin: "0 auto", padding: "64px 8vw 120px" }}>
+      <div className="w-full max-w-screen-2xl mx-auto" style={{ padding: "64px 8vw 120px" }}>
 
         {/* Page title */}
         <h1

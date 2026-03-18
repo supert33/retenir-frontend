@@ -227,7 +227,7 @@ function HomeInner() {
             initial={{ width: 0, opacity: 0 }}
             animate={{ width: sidebarWidth, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
             className="flex-shrink-0 relative overflow-hidden flex"
             style={{ maxWidth: "300px" }}
           >
@@ -259,19 +259,21 @@ function HomeInner() {
         )}
       </AnimatePresence>
 
-      <main className="flex-1 flex flex-col overflow-hidden min-w-0 relative p-8">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeView}
-            initial={{ opacity: 0, scale: 0.99 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.99 }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="flex flex-col h-full w-full"
-          >
-            {renderMainContent()}
-          </motion.div>
-        </AnimatePresence>
+      <main className="flex-1 flex flex-col overflow-y-auto min-w-0 relative p-8">
+        <div className="w-full max-w-screen-2xl mx-auto flex-1 flex flex-col">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeView}
+              initial={{ opacity: 0, scale: 0.99 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.99 }}
+              transition={{ duration: 0.3, ease: "easeInOut" }}
+              className="flex flex-col h-full w-full"
+            >
+              {renderMainContent()}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </main>
 
       <AnimatePresence initial={false}>
@@ -280,7 +282,7 @@ function HomeInner() {
             initial={{ width: 0, opacity: 0 }}
             animate={{ width: agentWidth, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
             className="flex-shrink-0 relative overflow-hidden flex"
           >
             {/* Resizer for right panel (left edge) */}

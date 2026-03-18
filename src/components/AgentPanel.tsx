@@ -771,8 +771,9 @@ export default function AgentPanel() {
                     Describe a study goal. The agent plans and<br />executes across all your tools automatically.
                   </p>
                 </div>
-                <div className="flex flex-col gap-3">
-                  <p className="micro-label">Examples</p>
+                <div className="my-4 border-t border-[var(--border)]" />
+                <div className="flex flex-col gap-3 mt-6">
+                  <p className="micro-label mb-3">Examples</p>
                   {EXAMPLE_TASKS.map((t) => (
                     <button key={t} onClick={() => setTaskInput(t)}
                       className="selectable-option text-[12px]"

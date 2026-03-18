@@ -63,7 +63,8 @@ export default function EssayTools() {
   // Scaffold state
   const [thesis, setThesis] = useState("");
   const [essayType, setEssayType] = useState<EssayType>("argumentative");
-  const [wordCount, setWordCount] = useState(1000);
+  const [wordCount, setWordCount] = useState<number | string>(1000);
+  const [isCustomWordCount, setIsCustomWordCount] = useState(false);
   const [sections, setSections] = useState<ScaffoldSection[]>([]);
   const [loadingScaffold, setLoadingScaffold] = useState(false);
 
@@ -91,11 +92,12 @@ export default function EssayTools() {
     setLoadingScaffold(true);
     setSections([]);
 
-    const prompt = `You are an expert essay writing tutor. The student wants to write a ${essayType} essay (~${wordCount} words) with this thesis: "${thesis}".
+    const numWords = Number(wordCount) || 1000;
+    const prompt = `You are an expert essay writing tutor. The student wants to write a ${essayType} essay (~${numWords} words) with this thesis: "${thesis}".
 
 Generate a detailed structural scaffold with:
 - Introduction (hook + context + thesis statement)
-- ${wordCount < 700 ? "2-3" : wordCount < 1500 ? "3-4" : "4-5"} body paragraphs (each with a clear topic sentence, 2-3 supporting points, a link back to thesis)
+- ${numWords < 700 ? "2-3" : numWords < 1500 ? "3-4" : "4-5"} body paragraphs (each with a clear topic sentence, 2-3 supporting points, a link back to thesis)
 - Conclusion (restate thesis differently + so-what + call to action/forward look)
 
 Respond ONLY with valid JSON in this exact structure:
@@ -327,7 +329,7 @@ Respond ONLY with valid JSON:
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="mx-auto px-6 py-8" style={{ maxWidth: 680 }}>
+        <div className="w-full max-w-screen-xl mx-auto px-6 md:px-12 py-8 flex flex-col min-h-full">
 
           {/* ── SCAFFOLD BUILDER ── */}
           {activeTab === "scaffold" && (
@@ -354,42 +356,75 @@ Respond ONLY with valid JSON:
                 <div>
                   <label className="micro-label">Essay Type</label>
                   <div className="flex flex-col gap-3">
-                    {ESSAY_TYPES.map((type) => (
-                      <button
-                        key={type.id}
-                        onClick={() => setEssayType(type.id)}
-                        className={`selectable-option ${essayType === type.id ? "active" : ""}`}
-                      >
-                        <span className="font-medium text-[13px]">{type.label}</span>
-                      </button>
-                    ))}
+                    <select
+                      value={essayType}
+                      onChange={(e) => setEssayType(e.target.value as EssayType)}
+                      className="w-full px-4 py-3 rounded-lg border outline-none transition-colors focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent"
+                      style={{ background: "var(--bg-tertiary)", borderColor: "var(--border)", color: "var(--text-primary)" }}
+                    >
+                      {ESSAY_TYPES.map((type) => (
+                        <option key={type.id} value={type.id}>{type.label}</option>
+                      ))}
+                    </select>
                   </div>
                 </div>
 
                 <div>
                   <label className="micro-label">Target Word Count</label>
                   <div className="flex flex-col gap-3">
-                    {[500, 750, 1000, 1500, 2000, 3000].map((wc) => (
-                      <button
-                        key={wc}
-                        onClick={() => setWordCount(wc)}
-                        className={`selectable-option ${wordCount === wc ? "active" : ""}`}
-                      >
-                        <span className="font-medium text-[13px]">{wc.toLocaleString()} words</span>
-                      </button>
-                    ))}
+                    <select
+                      value={isCustomWordCount ? "custom" : wordCount}
+                      onChange={(e) => {
+                        if (e.target.value === "custom") {
+                          setIsCustomWordCount(true);
+                        } else {
+                          setIsCustomWordCount(false);
+                          setWordCount(parseInt(e.target.value));
+                        }
+                      }}
+                      className="w-full px-4 py-3 rounded-lg border outline-none transition-colors focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent"
+                      style={{ background: "var(--bg-tertiary)", borderColor: "var(--border)", color: "var(--text-primary)" }}
+                    >
+                      {[500, 750, 1000, 1500, 2000, 3000].map((wc) => (
+                        <option key={wc} value={wc}>{wc.toLocaleString()} words</option>
+                      ))}
+                      <option value="custom">Custom...</option>
+                    </select>
+
+                    {isCustomWordCount && (
+                      <input
+                        type="number"
+                        min="1"
+                        pattern="\d*"
+                        placeholder="Enter exact word count"
+                        value={wordCount}
+                        onChange={(e) => {
+                          const val = e.target.value.replace(/\D/g, "");
+                          setWordCount(val ? parseInt(val) : "");
+                        }}
+                        onKeyDown={(e) => {
+                          if (["e", "E", "+", "-", "."].includes(e.key)) {
+                            e.preventDefault();
+                          }
+                        }}
+                        className="w-full px-4 py-3 rounded-lg border outline-none transition-colors focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent"
+                        style={{ background: "var(--bg-tertiary)", borderColor: "var(--border)", color: "var(--text-primary)" }}
+                      />
+                    )}
                   </div>
                 </div>
               </div>
 
-              <button
-                onClick={handleGenerateScaffold}
-                disabled={!thesis.trim() || loadingScaffold}
-                className="primary-btn mt-2 w-full text-[14px]"
-              >
-                {loadingScaffold ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} strokeWidth={1.5} />}
-                {loadingScaffold ? "Generating..." : "Generate Scaffold"}
-              </button>
+              <div style={{ marginTop: "32px", marginBottom: "16px" }}>
+                <button
+                  onClick={handleGenerateScaffold}
+                  disabled={!thesis.trim() || loadingScaffold}
+                  className="primary-btn w-full text-[14px]"
+                >
+                  {loadingScaffold ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} strokeWidth={1.5} />}
+                  {loadingScaffold ? "Generating..." : "Generate Scaffold"}
+                </button>
+              </div>
 
               {sections.length > 0 && (
                 <div className="space-y-3">

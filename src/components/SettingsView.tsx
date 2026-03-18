@@ -188,7 +188,7 @@ export default function SettingsView() {
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="max-w-xl mx-auto px-6 py-6 space-y-8">
+        <div className="w-full max-w-screen-xl mx-auto px-8 md:px-12 py-6 space-y-8">
 
           {/* ── APPEARANCE ──────────────── */}
           {tab === "appearance" && (
