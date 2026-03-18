@@ -58,8 +58,22 @@ function HomeInner() {
     ? "Checkout cancelled."
     : null;
 
-  const [sidebarWidth, setSidebarWidth] = useState(240);
+  const [sidebarWidth, setSidebarWidth] = useState(260);
   const [agentWidth, setAgentWidth] = useState(300);
+
+  // Responsive sidebar collapse on smaller screens
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 1024) {
+        if (useAppStore.getState().sidebarOpen) useAppStore.getState().toggleSidebar();
+        if (useAppStore.getState().agentPanelOpen) useAppStore.getState().toggleAgentPanel();
+      }
+    };
+    window.addEventListener("resize", handleResize);
+    // Initial check
+    handleResize();
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   useEffect(() => {
     if (checkoutState === "success") {
@@ -227,7 +241,7 @@ function HomeInner() {
                 const startX = e.clientX;
                 const startWidth = sidebarWidth;
                 const onMouseMove = (moveEvent: MouseEvent) => {
-                  const newWidth = Math.max(25, Math.min(window.innerWidth * 0.5, startWidth + (moveEvent.clientX - startX)));
+                  const newWidth = Math.max(260, Math.min(window.innerWidth * 0.5, startWidth + (moveEvent.clientX - startX)));
                   setSidebarWidth(newWidth);
                   // Optionally sync to CSS var if other components rely on it
                   document.documentElement.style.setProperty('--sidebar-width', `${newWidth}px`);
@@ -276,7 +290,7 @@ function HomeInner() {
                 const startX = e.clientX;
                 const startWidth = agentWidth;
                 const onMouseMove = (moveEvent: MouseEvent) => {
-                  const newWidth = Math.max(25, Math.min(window.innerWidth * 0.5, startWidth - (moveEvent.clientX - startX)));
+                  const newWidth = Math.max(300, Math.min(window.innerWidth * 0.5, startWidth - (moveEvent.clientX - startX)));
                   setAgentWidth(newWidth);
                   document.documentElement.style.setProperty('--agent-panel-width', `${newWidth}px`);
                 };

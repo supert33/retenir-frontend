@@ -315,7 +315,7 @@ export default function Dashboard() {
       </div>
 
       {/* ── Page body ────────────────────────────────────────── */}
-      <div style={{ maxWidth: "900px", margin: "0 auto", padding: "40px 96px 80px" }}>
+      <div style={{ maxWidth: "1000px", margin: "0 auto", padding: "64px 8vw 120px" }}>
 
         {/* Page title */}
         <h1
@@ -338,7 +338,7 @@ export default function Dashboard() {
         </p>
 
         {/* ── Stat row ─────────────────────────────────────── */}
-        <div style={{ display: "flex", gap: "8px", marginBottom: "32px", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: "16px", marginBottom: "48px", flexWrap: "wrap" }}>
           {[
             { icon: Zap, value: billing?.is_unlimited ? "∞" : (billing?.credits_remaining ?? "—"), label: "credits" },
             { icon: FileText, value: notes.length, label: "notes" },
@@ -370,10 +370,10 @@ export default function Dashboard() {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              gap: "16px",
-              marginBottom: "32px",
-              padding: "12px 16px",
-              borderRadius: "4px",
+              gap: "24px",
+              marginBottom: "48px",
+              padding: "16px 20px",
+              borderRadius: "6px",
               background: "var(--bg-secondary)",
               border: "1px solid var(--border)",
             }}
@@ -417,9 +417,9 @@ export default function Dashboard() {
         {autopilotEnabled && autopilotPlan && (
           <div
             style={{
-              marginBottom: "32px",
-              padding: "16px",
-              borderRadius: "6px",
+              marginBottom: "48px",
+              padding: "20px",
+              borderRadius: "8px",
               background: "var(--bg-secondary)",
               border: "1px solid var(--border-accent)",
             }}
@@ -499,9 +499,9 @@ export default function Dashboard() {
         {!autopilotEnabled && (
           <div
             style={{
-              marginBottom: "24px",
-              padding: "10px 14px",
-              borderRadius: "4px",
+              marginBottom: "48px",
+              padding: "16px 20px",
+              borderRadius: "6px",
               background: "var(--bg-secondary)",
               border: "1px solid var(--border)",
               display: "flex",

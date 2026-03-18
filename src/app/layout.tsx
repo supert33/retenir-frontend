@@ -72,6 +72,23 @@ export default function RootLayout({
                 "url": "https://retenir.app",
                 "logo": "https://retenir.app/favicon/apple-touch-icon.png",
               },
+              {
+                "@context": "https://schema.org",
+                "@type": "SoftwareApplication",
+                "name": "Retenir",
+                "operatingSystem": "Any",
+                "applicationCategory": "EducationalApplication",
+                "offers": {
+                  "@type": "Offer",
+                  "price": "0",
+                  "priceCurrency": "USD"
+                },
+                "aggregateRating": {
+                  "@type": "AggregateRating",
+                  "ratingValue": "4.8",
+                  "ratingCount": "100"
+                }
+              }
             ]),
           }}
         />

@@ -30,7 +30,14 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Public routes that don't need auth
-  const isPublic = pathname === "/landing" || pathname === "/login" || pathname === "/signup" || pathname.startsWith("/auth/callback");
+  const isPublic = 
+    pathname === "/landing" || 
+    pathname === "/login" || 
+    pathname === "/signup" || 
+    pathname.startsWith("/auth/callback") ||
+    pathname === "/sitemap.xml" ||
+    pathname === "/robots.txt" ||
+    pathname === "/favicon/site.webmanifest";
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
