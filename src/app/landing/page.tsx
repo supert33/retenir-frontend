@@ -705,7 +705,7 @@ export default function LandingPage() {
             </div>
 
             <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(30px, 5vw, 50px)', fontWeight: 800, letterSpacing: '-0.035em', marginBottom: '14px', lineHeight: 1.1 }}>
-              Be first. Get 1 month free.
+              Be first 100 to get 1 month free.
             </h2>
             
             <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '15px', color: 'rgba(255,255,255,0.45)', lineHeight: 1.6, marginBottom: '48px' }}>
