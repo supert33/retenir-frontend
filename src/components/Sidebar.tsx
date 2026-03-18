@@ -859,7 +859,6 @@ function FolderTreeItem(props: any) {
           onMouseEnter={e => { if (!draggingNoteId && !draggingFolderPath && dragOverFolder !== node.path) e.currentTarget.style.background = "var(--bg-hover)"; }}
           onMouseLeave={e => { if (dragOverFolder !== node.path) e.currentTarget.style.background = "transparent"; }}
         >
-          {open ? <ChevronDown size={11} style={{ flexShrink: 0 }} /> : <ChevronRight size={11} style={{ flexShrink: 0 }} />}
           {open
             ? <FolderOpen size={14} strokeWidth={1.5} style={{ color: "var(--text-muted)", flexShrink: 0 }} />
             : <FolderClosed size={14} strokeWidth={1.5} style={{ color: "var(--text-muted)", flexShrink: 0 }} />

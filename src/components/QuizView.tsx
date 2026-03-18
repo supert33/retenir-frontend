@@ -659,7 +659,7 @@ function QuestionCard({
 }) {
   return (
     <div
-      className="p-6 md:p-8 rounded-xl shadow-sm border mb-8 transition-all relative"
+      className="p-6 md:p-8 rounded-xl shadow-sm border mb-24 transition-all relative"
       style={{
         background: "var(--bg-secondary)",
         borderColor: question.revealed ? "var(--accent)" : "var(--border)",
