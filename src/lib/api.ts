@@ -430,7 +430,7 @@ export function exportVaultUrl(): string {
 }
 
 // Authenticated file download: fetches with Authorization header, returns a blob object URL
-export async function downloadWithAuth(path: string, fallbackFilename = 'download'): Promise<void> {
+export async function downloadWithAuth(path: string, fallbackFilename = 'download', forceFallback = false): Promise<void> {
   const headers = await getHeaders();
   const res = await fetch(`${API_BASE}${path}`, { headers });
   if (!res.ok) {
@@ -438,9 +438,14 @@ export async function downloadWithAuth(path: string, fallbackFilename = 'downloa
     throw new Error(`Download failed (${res.status}): ${text}`);
   }
   const blob = await res.blob();
-  const disposition = res.headers.get('Content-Disposition') ?? '';
-  const match = disposition.match(/filename\*?=["']?([^;"'\n]+)["']?/i);
-  const filename = match?.[1]?.trim() || fallbackFilename;
+  let filename = fallbackFilename;
+  if (!forceFallback) {
+    const disposition = res.headers.get('Content-Disposition') ?? '';
+    const match = disposition.match(/filename\*?=["']?([^;"'\n]+)["']?/i);
+    if (match?.[1]) {
+      filename = match[1].trim();
+    }
+  }
   const blobUrl = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = blobUrl;
@@ -479,7 +484,7 @@ export function exportAnkiUrl(quizId: string): string {
   return `${API_BASE}/api/v1/quiz/${quizId}/export/anki`;
 }
 export async function downloadAnki(quizId: string): Promise<void> {
-  return downloadWithAuth(`/api/v1/quiz/${encodeURIComponent(quizId)}/export/anki`, `quiz-${quizId}.apkg`);
+  return downloadWithAuth(`/api/v1/quiz/${encodeURIComponent(quizId)}/export/anki`, `quiz-${quizId}.tsv`, true);
 }
 
 // Recall

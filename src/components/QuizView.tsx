@@ -615,7 +615,7 @@ export default function QuizView() {
                     style={{ display: 'inline-block', marginTop: 12, padding: '8px 16px', borderRadius: 6,
                              border: '1px solid var(--border)', background: 'var(--bg-tertiary)',
                              color: 'var(--text-secondary)', fontSize: 13, cursor: 'pointer' }}>
-                    Export to Anki
+                    Export to Anki (.tsv)
                   </button>
                 </>
               )}
