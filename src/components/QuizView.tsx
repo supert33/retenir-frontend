@@ -392,7 +392,8 @@ export default function QuizView() {
                 <h3 className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>New Quiz</h3>
               </div>
 
-              <div style={{ display: 'flex', gap: 6, marginBottom: 12, flexWrap: 'wrap' }}>
+              <div className="flex flex-col gap-3 mb-8">
+                <p className="micro-label">Quiz Mode</p>
                 {([
                   { id: 'standard', label: 'Standard', desc: 'All types' },
                   { id: 'exam_sim', label: 'Exam Sim', desc: 'Timed, no hints' },
@@ -400,12 +401,9 @@ export default function QuizView() {
                   { id: 'daily_review', label: 'Daily Review', desc: 'Due today' },
                 ] as const).map(m => (
                   <button key={m.id} onClick={() => setQuizMode(m.id)}
-                    style={{ padding: '6px 12px', borderRadius: 20, border: `1px solid ${quizMode === m.id ? 'var(--accent)' : 'var(--border)'}`,
-                             background: quizMode === m.id ? 'var(--accent-subtle)' : 'var(--bg-tertiary)',
-                             color: quizMode === m.id ? 'var(--accent)' : 'var(--text-secondary)',
-                             fontSize: 12, fontWeight: quizMode === m.id ? 600 : 400, cursor: 'pointer' }}
+                    className={`selectable-option ${quizMode === m.id ? "active" : ""}`}
                     title={m.desc}>
-                    {m.label}
+                    <span className="font-medium text-[13px]">{m.label}</span>
                   </button>
                 ))}
               </div>
@@ -413,7 +411,7 @@ export default function QuizView() {
               {notes.length === 0 ? (
                 <p className="text-[13px] text-center" style={{ color: "var(--text-muted)" }}>No notes yet. Create some notes first.</p>
               ) : (
-                <div className="space-y-1 mb-4">
+                <div className="flex flex-col gap-3 mb-8">
                   {selectedNoteIds.length > 0 && (
                     <p className="text-[12px] mb-2" style={{ color: "var(--accent)", fontWeight: 600 }}>
                       {selectedNoteIds.length} {selectedNoteIds.length === 1 ? 'note' : 'notes'} selected
@@ -425,36 +423,25 @@ export default function QuizView() {
                       onClick={() => setSelectedNoteIds(prev =>
                         prev.includes(n.id) ? prev.filter(id => id !== n.id) : [...prev, n.id]
                       )}
-                      className="w-full flex items-center justify-between px-3 py-2.5 border text-left text-[13px] transition-colors"
-                      style={{
-                        background: selectedNoteIds.includes(n.id) ? "var(--accent-subtle)" : "var(--bg-secondary)",
-                        borderColor: selectedNoteIds.includes(n.id) ? "var(--accent)" : "var(--border)",
-                        color: "var(--text-primary)",
-                        borderRadius: "var(--radius)",
-                      }}
+                      className={`selectable-option ${selectedNoteIds.includes(n.id) ? "active" : ""}`}
                     >
-                      <span className="truncate">{n.title || "Untitled"}</span>
-                      {selectedNoteIds.includes(n.id) && <CheckCircle2 size={14} strokeWidth={1.5} style={{ color: "var(--accent)" }} />}
+                      <span className="truncate flex-1">{n.title || "Untitled"}</span>
+                      {selectedNoteIds.includes(n.id) && <CheckCircle2 size={16} strokeWidth={1.5} />}
                     </button>
                   ))}
                 </div>
               )}
 
               {/* Question count selector */}
-              <div className="flex items-center gap-2 mb-4">
-                <span className="text-[12px] font-medium" style={{ color: "var(--text-secondary)" }}>Questions:</span>
+              <div className="flex flex-col gap-3 mb-8">
+                <span className="micro-label">Questions</span>
                 {QUESTION_COUNT_OPTIONS.map((count) => (
                   <button
                     key={count}
                     onClick={() => setQuestionCount(count)}
-                    className="px-2.5 py-1 text-[12px] font-medium rounded transition-colors"
-                    style={{
-                      background: questionCount === count ? "var(--accent)" : "var(--bg-secondary)",
-                      color: questionCount === count ? "white" : "var(--text-secondary)",
-                      border: `1px solid ${questionCount === count ? "var(--accent)" : "var(--border)"}`,
-                    }}
+                    className={`selectable-option ${questionCount === count ? "active" : ""}`}
                   >
-                    {count}
+                    <span className="font-medium text-[13px]">{count}</span>
                   </button>
                 ))}
               </div>
@@ -462,8 +449,7 @@ export default function QuizView() {
               <button
                 onClick={generateQuiz}
                 disabled={selectedNoteIds.length === 0 || loading}
-                className="w-full flex items-center justify-center gap-2 py-2.5 text-[13px] font-semibold disabled:opacity-40 transition-colors"
-                style={{ background: "var(--accent)", color: "white", borderRadius: "var(--radius)" }}
+                className="primary-btn w-full mt-2 text-[14px]"
               >
                 {loading ? <Loader2 size={15} strokeWidth={1.5} className="animate-spin" /> : <GraduationCap size={15} strokeWidth={1.5} />}
                 {loading ? "Generating..." : `Generate ${questionCount} Questions`}
@@ -747,7 +733,7 @@ function MultipleChoiceInput({
   onChange: (opt: string) => void;
 }) {
   return (
-    <div className="space-y-2">
+    <div className="flex flex-col gap-3">
       {options.map((opt, i) => {
         const isSelected = selectedOption === opt;
         const isCorrect = revealed && opt.toLowerCase() === correctAnswer.toLowerCase();
@@ -758,24 +744,21 @@ function MultipleChoiceInput({
             key={i}
             onClick={() => !revealed && onChange(opt)}
             disabled={revealed}
-            className="w-full text-left px-3 py-2.5 text-[13px] border rounded transition-all flex items-center gap-2"
+            className={`selectable-option ${isSelected && !revealed ? "active" : ""} ${revealed ? "!cursor-default" : ""}`}
             style={{
-              background: isCorrect ? "var(--success-subtle)" : isWrong ? "var(--error-subtle)" : isSelected ? "var(--accent-subtle)" : "var(--bg-tertiary)",
-              borderColor: isCorrect ? "var(--success)" : isWrong ? "var(--error)" : isSelected ? "var(--accent)" : "var(--border)",
-              color: "var(--text-primary)",
-              borderRadius: "var(--radius)",
-              cursor: revealed ? "default" : "pointer",
+              background: isCorrect ? "var(--success-subtle)" : isWrong ? "var(--error-subtle)" : undefined,
+              borderColor: isCorrect ? "var(--success)" : isWrong ? "var(--error)" : undefined,
             }}
           >
             <span
-              className="flex-shrink-0 w-5 h-5 flex items-center justify-center text-[10px] font-bold rounded-full"
+              className="flex-shrink-0 w-6 h-6 flex items-center justify-center text-[11px] font-bold rounded-full"
               style={{ background: isSelected ? "var(--accent)" : "var(--border)", color: isSelected ? "white" : "var(--text-muted)" }}
             >
               {String.fromCharCode(65 + i)}
             </span>
-            <span className="flex-1">{opt}</span>
-            {isCorrect && <Check size={14} strokeWidth={2} style={{ color: "var(--success)", flexShrink: 0 }} />}
-            {isWrong && <X size={14} strokeWidth={2} style={{ color: "var(--error)", flexShrink: 0 }} />}
+            <span className="flex-1 text-[14px]">{opt}</span>
+            {isCorrect && <Check size={16} strokeWidth={2} style={{ color: "var(--success)", flexShrink: 0 }} />}
+            {isWrong && <X size={16} strokeWidth={2} style={{ color: "var(--error)", flexShrink: 0 }} />}
           </button>
         );
       })}
@@ -799,7 +782,7 @@ function TrueFalseInput({
   const isWrongAnswer = (opt: string) => revealed && selectedOption?.toLowerCase() === opt.toLowerCase() && !isCorrectAnswer(opt);
 
   return (
-    <div className="flex gap-3">
+    <div className="flex gap-4">
       {["True", "False"].map((opt) => {
         const isSelected = selectedOption?.toLowerCase() === opt.toLowerCase();
         const isCorrect = isCorrectAnswer(opt);
@@ -810,18 +793,15 @@ function TrueFalseInput({
             key={opt}
             onClick={() => !revealed && onChange(opt)}
             disabled={revealed}
-            className="flex-1 py-3 text-[14px] font-semibold border rounded transition-all flex items-center justify-center gap-2"
+            className={`selectable-option flex-1 justify-center ${isSelected && !revealed ? "active" : ""} ${revealed ? "!cursor-default" : ""}`}
             style={{
-              background: isCorrect ? "var(--success-subtle)" : isWrong ? "var(--error-subtle)" : isSelected ? "var(--accent-subtle)" : "var(--bg-tertiary)",
-              borderColor: isCorrect ? "var(--success)" : isWrong ? "var(--error)" : isSelected ? "var(--accent)" : "var(--border)",
-              color: isSelected ? "var(--accent)" : "var(--text-primary)",
-              borderRadius: "var(--radius)",
-              cursor: revealed ? "default" : "pointer",
+              background: isCorrect ? "var(--success-subtle)" : isWrong ? "var(--error-subtle)" : undefined,
+              borderColor: isCorrect ? "var(--success)" : isWrong ? "var(--error)" : undefined,
             }}
           >
-            {isCorrect && <Check size={15} strokeWidth={2} style={{ color: "var(--success)" }} />}
-            {isWrong && <X size={15} strokeWidth={2} style={{ color: "var(--error)" }} />}
-            {opt}
+            {isCorrect && <Check size={16} strokeWidth={2} style={{ color: "var(--success)" }} />}
+            {isWrong && <X size={16} strokeWidth={2} style={{ color: "var(--error)" }} />}
+            <span className="font-semibold text-[15px]">{opt}</span>
           </button>
         );
       })}

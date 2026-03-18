@@ -274,20 +274,17 @@ export default function SettingsView() {
                   </div>
                 </div>
                 <div>
-                  <p className="text-[13px] mb-2" style={{ color: "var(--text-primary)" }}>Default Note Format</p>
-                  <div className="space-y-2">
+                  <p className="micro-label">Default Note Format</p>
+                  <div className="flex flex-col gap-3">
                     {NOTE_FORMATS.map((f) => (
                       <button key={f.id} onClick={() => updateSettings({ noteFormat: f.id })}
-                        className="w-full flex items-center justify-between px-3 py-2.5 rounded text-left"
-                        style={{
-                          background: settings.noteFormat === f.id ? "var(--accent-subtle)" : "var(--bg-tertiary)",
-                          border: settings.noteFormat === f.id ? "1px solid var(--accent)" : "1px solid var(--border)",
-                        }}>
-                        <div>
-                          <p className="text-[13px]" style={{ color: settings.noteFormat === f.id ? "var(--accent)" : "var(--text-primary)" }}>{f.name}</p>
-                          <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>{f.desc}</p>
+                        className={`selectable-option ${settings.noteFormat === f.id ? "active" : ""}`}
+                      >
+                        <div className="flex-1">
+                          <p className="font-semibold text-[13px]">{f.name}</p>
+                          <p className="text-[11px] opacity-80">{f.desc}</p>
                         </div>
-                        {settings.noteFormat === f.id && <Check size={14} style={{ color: "var(--accent)" }} />}
+                        {settings.noteFormat === f.id && <Check size={16} strokeWidth={2} />}
                       </button>
                     ))}
                   </div>

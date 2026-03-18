@@ -203,7 +203,7 @@ function HomeInner() {
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden" style={{ background: "var(--bg-primary)" }}>
+    <div className="flex h-screen w-screen overflow-hidden app-shell" style={{ background: "var(--bg-primary)" }}>
       <GlobalDropzone />
       <AnimatePresence>
         {checkoutMsg && (
@@ -223,12 +223,13 @@ function HomeInner() {
 
       <AnimatePresence initial={false}>
         {sidebarOpen && (
-          <motion.aside
+          <motion.div
             initial={{ width: 0, opacity: 0 }}
             animate={{ width: sidebarWidth, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
             className="flex-shrink-0 relative overflow-hidden flex"
+            style={{ maxWidth: "300px" }}
           >
             <div className="flex-1 w-full relative min-w-0" style={{ width: sidebarWidth }}>
               <Sidebar />
@@ -241,7 +242,7 @@ function HomeInner() {
                 const startX = e.clientX;
                 const startWidth = sidebarWidth;
                 const onMouseMove = (moveEvent: MouseEvent) => {
-                  const newWidth = Math.max(260, Math.min(window.innerWidth * 0.5, startWidth + (moveEvent.clientX - startX)));
+                  const newWidth = Math.max(260, Math.min(300, startWidth + (moveEvent.clientX - startX)));
                   setSidebarWidth(newWidth);
                   // Optionally sync to CSS var if other components rely on it
                   document.documentElement.style.setProperty('--sidebar-width', `${newWidth}px`);
@@ -254,11 +255,11 @@ function HomeInner() {
                 document.addEventListener('mouseup', onMouseUp);
               }}
             />
-          </motion.aside>
+          </motion.div>
         )}
       </AnimatePresence>
 
-      <main className="flex-1 flex flex-col overflow-hidden min-w-0 relative">
+      <main className="flex-1 flex flex-col overflow-hidden min-w-0 relative p-8">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeView}

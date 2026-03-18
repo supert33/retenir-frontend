@@ -343,7 +343,7 @@ export default function AgentPanel() {
   const ModeIcon = currentMode.icon;
 
   return (
-    <div className="h-full flex flex-col relative" style={{ background: "var(--bg-secondary)", borderLeft: "1px solid var(--border)" }}>
+    <div className="h-full flex flex-col relative p-4" style={{ background: "var(--bg-secondary)", borderLeft: "1px solid var(--border)" }}>
 
       {/* ── Header ─────────────────────────────────────── */}
       <div className="flex items-center justify-between px-3 h-12 flex-shrink-0" style={{ borderBottom: "1px solid var(--border)" }}>
@@ -771,14 +771,12 @@ export default function AgentPanel() {
                     Describe a study goal. The agent plans and<br />executes across all your tools automatically.
                   </p>
                 </div>
-                <div className="space-y-1.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Examples</p>
+                <div className="flex flex-col gap-3">
+                  <p className="micro-label">Examples</p>
                   {EXAMPLE_TASKS.map((t) => (
                     <button key={t} onClick={() => setTaskInput(t)}
-                      className="w-full text-left px-3 py-2 rounded text-[11px] transition-colors"
-                      style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}
-                      onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--border-accent)"; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--border)"; }}>
+                      className="selectable-option text-[12px]"
+                    >
                       "{t}"
                     </button>
                   ))}

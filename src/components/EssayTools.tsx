@@ -352,42 +352,30 @@ Respond ONLY with valid JSON:
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: "var(--text-muted)" }}>Essay Type</label>
-                  <div className="space-y-1">
+                  <label className="micro-label">Essay Type</label>
+                  <div className="flex flex-col gap-3">
                     {ESSAY_TYPES.map((type) => (
                       <button
                         key={type.id}
                         onClick={() => setEssayType(type.id)}
-                        className="w-full flex items-center gap-2 px-3 py-2 text-left text-[12px] rounded transition-colors"
-                        style={{
-                          background: essayType === type.id ? "var(--accent-subtle)" : "var(--bg-secondary)",
-                          border: `1px solid ${essayType === type.id ? "var(--accent)" : "var(--border)"}`,
-                          color: essayType === type.id ? "var(--accent)" : "var(--text-secondary)",
-                          borderRadius: "var(--radius)",
-                        }}
+                        className={`selectable-option ${essayType === type.id ? "active" : ""}`}
                       >
-                        <span className="font-medium">{type.label}</span>
+                        <span className="font-medium text-[13px]">{type.label}</span>
                       </button>
                     ))}
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: "var(--text-muted)" }}>Target Word Count</label>
-                  <div className="space-y-1">
+                  <label className="micro-label">Target Word Count</label>
+                  <div className="flex flex-col gap-3">
                     {[500, 750, 1000, 1500, 2000, 3000].map((wc) => (
                       <button
                         key={wc}
                         onClick={() => setWordCount(wc)}
-                        className="w-full px-3 py-2 text-left text-[12px] rounded transition-colors"
-                        style={{
-                          background: wordCount === wc ? "var(--accent-subtle)" : "var(--bg-secondary)",
-                          border: `1px solid ${wordCount === wc ? "var(--accent)" : "var(--border)"}`,
-                          color: wordCount === wc ? "var(--accent)" : "var(--text-secondary)",
-                          borderRadius: "var(--radius)",
-                        }}
+                        className={`selectable-option ${wordCount === wc ? "active" : ""}`}
                       >
-                        {wc.toLocaleString()} words
+                        <span className="font-medium text-[13px]">{wc.toLocaleString()} words</span>
                       </button>
                     ))}
                   </div>
@@ -397,10 +385,9 @@ Respond ONLY with valid JSON:
               <button
                 onClick={handleGenerateScaffold}
                 disabled={!thesis.trim() || loadingScaffold}
-                className="flex items-center gap-2 px-4 py-2.5 text-[13px] font-semibold rounded disabled:opacity-40"
-                style={{ background: "var(--accent)", color: "white" }}
+                className="primary-btn mt-2 w-full text-[14px]"
               >
-                {loadingScaffold ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} strokeWidth={1.5} />}
+                {loadingScaffold ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} strokeWidth={1.5} />}
                 {loadingScaffold ? "Generating..." : "Generate Scaffold"}
               </button>
 

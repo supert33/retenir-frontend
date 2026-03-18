@@ -279,11 +279,11 @@ export default function Sidebar() {
     || (user?.plan_tier ? user.plan_tier.charAt(0).toUpperCase() + user.plan_tier.slice(1) : "Free");
 
   return (
-    <div className="h-full flex flex-col" style={{ background: "var(--bg-secondary)", borderRight: "1px solid var(--border)" }}>
+    <div className="h-full flex flex-col p-4" style={{ background: "var(--bg-secondary)", borderRight: "1px solid var(--border)" }}>
 
       {/* ── Workspace header ──────────────── */}
-      <div ref={accountRef} className="relative">
-        <div className={`flex items-center gap-2 px-3 ${compact ? "py-2" : "py-2.5"} flex-shrink-0`}>
+      <div ref={accountRef} className="relative mb-2">
+        <div className={`flex items-center gap-2 px-2 ${compact ? "py-2" : "py-2.5"} flex-shrink-0`}>
           <button
             onClick={() => setAccountOpen((o) => !o)}
             className="flex items-center gap-2 flex-1 min-w-0 rounded-md transition-colors px-1.5 py-1"
@@ -369,7 +369,7 @@ export default function Sidebar() {
       </div>
 
       {/* ── Search ───────────────────────── */}
-      <div className="px-2 mb-1">
+      <div className="px-2 mb-3">
         <button
           onClick={() => setSearchOpen((o) => !o)}
           className="w-full flex items-center gap-2 px-2.5 py-[6px] text-[13px] rounded-md transition-colors"
@@ -396,7 +396,7 @@ export default function Sidebar() {
       </div>
 
       {/* ── Navigation ───────────────────── */}
-      <nav className="px-2 space-y-px">
+      <nav className="px-2 flex flex-col gap-2">
         {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
           const active = activeView === id;
           return (
