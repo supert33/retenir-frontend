@@ -19,6 +19,7 @@ import Onboarding from "@/components/Onboarding";
 import GlobalDropzone from "@/components/GlobalDropzone";
 import EssayTools from "@/components/EssayTools";
 import type { BillingStatus, UserProfile } from "@/lib/types";
+import { motion, AnimatePresence } from "motion/react";
 
 export default function Home() {
   return (
@@ -56,6 +57,9 @@ function HomeInner() {
     : checkoutState === "cancel"
     ? "Checkout cancelled."
     : null;
+
+  const [sidebarWidth, setSidebarWidth] = useState(240);
+  const [agentWidth, setAgentWidth] = useState(300);
 
   useEffect(() => {
     if (checkoutState === "success") {
@@ -187,30 +191,109 @@ function HomeInner() {
   return (
     <div className="flex h-screen w-screen overflow-hidden" style={{ background: "var(--bg-primary)" }}>
       <GlobalDropzone />
-      {checkoutMsg && (
-        <div
-          className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-lg text-sm font-medium shadow-lg animate-in fade-in slide-in-from-top-2"
-          style={{ background: "var(--accent)", color: "#fff" }}
-        >
-          {checkoutMsg}
-          <button className="ml-4 opacity-70 hover:opacity-100" onClick={() => setDismissedCheckoutState(checkoutState)}>✕</button>
-        </div>
-      )}
-      {sidebarOpen && (
-        <aside className="transition-panel flex-shrink-0" style={{ width: "var(--sidebar-width)" }}>
-          <Sidebar />
-        </aside>
-      )}
+      <AnimatePresence>
+        {checkoutMsg && (
+          <motion.div
+            initial={{ opacity: 0, y: -20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-xl text-sm font-medium shadow-lg"
+            style={{ background: "var(--accent)", color: "#fff" }}
+          >
+            {checkoutMsg}
+            <button className="ml-4 opacity-70 hover:opacity-100" onClick={() => setDismissedCheckoutState(checkoutState)}>✕</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      <main className="flex-1 flex flex-col overflow-hidden min-w-0 fade-in">
-        {renderMainContent()}
+      <AnimatePresence initial={false}>
+        {sidebarOpen && (
+          <motion.aside
+            initial={{ width: 0, opacity: 0 }}
+            animate={{ width: sidebarWidth, opacity: 1 }}
+            exit={{ width: 0, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            className="flex-shrink-0 relative overflow-hidden flex"
+          >
+            <div className="flex-1 w-full relative min-w-0" style={{ width: sidebarWidth }}>
+              <Sidebar />
+            </div>
+            {/* Resizer */}
+            <div
+              className="absolute right-0 top-0 bottom-0 w-2 cursor-col-resize z-50 hover:bg-[var(--accent)] hover:opacity-50 transition-colors"
+               onMouseDown={(e: React.MouseEvent) => {
+                e.preventDefault();
+                const startX = e.clientX;
+                const startWidth = sidebarWidth;
+                const onMouseMove = (moveEvent: MouseEvent) => {
+                  const newWidth = Math.max(25, Math.min(window.innerWidth * 0.5, startWidth + (moveEvent.clientX - startX)));
+                  setSidebarWidth(newWidth);
+                  // Optionally sync to CSS var if other components rely on it
+                  document.documentElement.style.setProperty('--sidebar-width', `${newWidth}px`);
+                };
+                const onMouseUp = () => {
+                  document.removeEventListener('mousemove', onMouseMove);
+                  document.removeEventListener('mouseup', onMouseUp);
+                };
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
+              }}
+            />
+          </motion.aside>
+        )}
+      </AnimatePresence>
+
+      <main className="flex-1 flex flex-col overflow-hidden min-w-0 relative">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeView}
+            initial={{ opacity: 0, scale: 0.99 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.99 }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            className="flex flex-col h-full w-full"
+          >
+            {renderMainContent()}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
-      {agentPanelOpen && (
-        <aside className="transition-panel flex-shrink-0" style={{ width: "var(--agent-panel-width)" }}>
-          <AgentPanel />
-        </aside>
-      )}
+      <AnimatePresence initial={false}>
+        {agentPanelOpen && (
+          <motion.aside
+            initial={{ width: 0, opacity: 0 }}
+            animate={{ width: agentWidth, opacity: 1 }}
+            exit={{ width: 0, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            className="flex-shrink-0 relative overflow-hidden flex"
+          >
+            {/* Resizer for right panel (left edge) */}
+            <div
+              className="absolute left-0 top-0 bottom-0 w-2 cursor-col-resize z-50 hover:bg-[var(--accent)] hover:opacity-50 transition-colors"
+               onMouseDown={(e: React.MouseEvent) => {
+                e.preventDefault();
+                const startX = e.clientX;
+                const startWidth = agentWidth;
+                const onMouseMove = (moveEvent: MouseEvent) => {
+                  const newWidth = Math.max(25, Math.min(window.innerWidth * 0.5, startWidth - (moveEvent.clientX - startX)));
+                  setAgentWidth(newWidth);
+                  document.documentElement.style.setProperty('--agent-panel-width', `${newWidth}px`);
+                };
+                const onMouseUp = () => {
+                  document.removeEventListener('mousemove', onMouseMove);
+                  document.removeEventListener('mouseup', onMouseUp);
+                };
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
+              }}
+            />
+            <div className="flex-1 w-full relative min-w-0" style={{ width: agentWidth }}>
+              <AgentPanel />
+            </div>
+          </motion.aside>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

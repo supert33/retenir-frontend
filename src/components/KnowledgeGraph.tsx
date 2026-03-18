@@ -57,6 +57,7 @@ export default function KnowledgeGraph() {
   const mouseRef = useRef({ x: 0, y: 0 });
   const panRef = useRef({ x: 0, y: 0 });
   const dragRef = useRef({ active: false, startX: 0, startY: 0, startPanX: 0, startPanY: 0, hasMoved: false });
+  const [edgeFilter, setEdgeFilter] = useState<"all" | "explicit">("all");
 
   useEffect(() => {
     fetchGraphSnapshot()
@@ -111,7 +112,10 @@ export default function KnowledgeGraph() {
 
     const tick = () => {
       const nodes = nodesRef.current;
-      const edges = edgesRef.current;
+      const activeEdges = edgeFilter === "explicit" 
+        ? edgesRef.current.filter((e) => e.type !== "related")
+        : edgesRef.current;
+      
       const w = canvas.width;
       const h = canvas.height;
 
@@ -121,7 +125,7 @@ export default function KnowledgeGraph() {
           const dx = nodes[j].x - nodes[i].x;
           const dy = nodes[j].y - nodes[i].y;
           const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-          const repulsion = 3000 / (dist * dist);
+          const repulsion = 5000 / (dist * dist);
           nodes[i].vx -= (dx / dist) * repulsion;
           nodes[i].vy -= (dy / dist) * repulsion;
           nodes[j].vx += (dx / dist) * repulsion;
@@ -130,15 +134,15 @@ export default function KnowledgeGraph() {
       }
 
       // Edge attraction (scaled by confidence)
-      for (const edge of edges) {
+      for (const edge of activeEdges) {
         const source = nodes.find((n) => n.id === edge.source);
         const target = nodes.find((n) => n.id === edge.target);
         if (!source || !target) continue;
         const dx = target.x - source.x;
         const dy = target.y - source.y;
         const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-        const strength = 0.005 * (edge.confidence ?? 0.5) * 2;
-        const attraction = (dist - 120) * strength;
+        const strength = 0.001 * (edge.confidence ?? 0.5);
+        const attraction = (dist - 180) * strength;
         source.vx += (dx / dist) * attraction;
         source.vy += (dy / dist) * attraction;
         target.vx -= (dx / dist) * attraction;
@@ -170,7 +174,7 @@ export default function KnowledgeGraph() {
       const my = (mouseRef.current.y - pan.y) / zoom;
 
       // Draw edges
-      for (const edge of edges) {
+      for (const edge of activeEdges) {
         const source = nodes.find((n) => n.id === edge.source);
         const target = nodes.find((n) => n.id === edge.target);
         if (!source || !target) continue;
@@ -260,7 +264,7 @@ export default function KnowledgeGraph() {
       cancelAnimationFrame(animRef.current);
       window.removeEventListener("resize", resize);
     };
-  }, [zoom, selectedNode, snapshot]);
+  }, [zoom, selectedNode, snapshot, edgeFilter]);
 
   const handleWheel = useCallback((e: React.WheelEvent<HTMLCanvasElement>) => {
     e.preventDefault();
@@ -357,6 +361,14 @@ export default function KnowledgeGraph() {
           </span>
         </div>
         <div className="flex items-center gap-1">
+          <select 
+            value={edgeFilter} 
+            onChange={(e) => setEdgeFilter(e.target.value as "all" | "explicit")}
+            className="mr-3 px-2 py-1 rounded text-[11px] bg-[var(--bg-tertiary)] border border-[var(--border)] text-[var(--text-secondary)] outline-none cursor-pointer"
+          >
+            <option value="all">All Links</option>
+            <option value="explicit">Explicit Only</option>
+          </select>
           <span className="text-[10px] mr-1" style={{ color: "var(--text-muted)" }}>Scroll to zoom · drag to pan</span>
           <button onClick={() => setZoom((z) => Math.max(0.2, z - 0.2))}
             className="p-1.5 rounded hover:bg-[var(--bg-tertiary)]" style={{ color: "var(--text-muted)" }}>

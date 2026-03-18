@@ -118,6 +118,7 @@ export default function Sidebar() {
   const [movingNote, setMovingNote] = useState<{ noteId: string; noteFolder?: string } | null>(null);
   const [moveNewFolder, setMoveNewFolder] = useState("");
   const [draggingNoteId, setDraggingNoteId] = useState<string | null>(null);
+  const [draggingFolderPath, setDraggingFolderPath] = useState<string | null>(null);
   const [dragOverFolder, setDragOverFolder] = useState<string | null>(null);
   const [dragOverRoot, setDragOverRoot] = useState(false);
   const ctxRef = useRef<HTMLDivElement>(null);
@@ -136,7 +137,7 @@ export default function Sidebar() {
       }
     };
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setAccountOpen(false); setCtxMenu(null); setNoteCtxMenu(null); setRenamingFolder(null); setMovingNote(null); setDraggingNoteId(null); setDragOverFolder(null); setDragOverRoot(false); }
+      if (e.key === "Escape") { setAccountOpen(false); setCtxMenu(null); setNoteCtxMenu(null); setRenamingFolder(null); setMovingNote(null); setDraggingNoteId(null); setDraggingFolderPath(null); setDragOverFolder(null); setDragOverRoot(false); }
     };
     document.addEventListener("mousedown", handleClick);
     document.addEventListener("keydown", handleKey);
@@ -240,7 +241,25 @@ export default function Sidebar() {
     setNoteCtxMenu(null);
   };
 
-  const clearDrag = () => { setDraggingNoteId(null); setDragOverFolder(null); setDragOverRoot(false); };
+  const handleMoveFolder = (oldPath: string, targetPath: string | null) => {
+    const folderName = oldPath.split("/").pop();
+    if (!folderName) return;
+    const newPath = targetPath ? `${targetPath}/${folderName}` : folderName;
+    if (oldPath === newPath || newPath.startsWith(`${oldPath}/`)) return;
+
+    const affected = notes.filter((n) => n.folder === oldPath || n.folder?.startsWith(`${oldPath}/`));
+    for (const note of affected) {
+      const updatedFolder = note.folder === oldPath 
+        ? newPath 
+        : note.folder?.replace(`${oldPath}/`, `${newPath}/`);
+        
+      updateNote(note.id, { folder: updatedFolder });
+      saveNote({ ...note, folder: updatedFolder }).catch(() => { });
+    }
+    setDraggingFolderPath(null);
+  };
+
+  const clearDrag = () => { setDraggingNoteId(null); setDraggingFolderPath(null); setDragOverFolder(null); setDragOverRoot(false); };
 
   const workspaceNotes = activeWorkspaceId
     ? notes.filter((n) => n.workspace_id === activeWorkspaceId)
@@ -490,7 +509,10 @@ export default function Sidebar() {
             setDragOverFolder={setDragOverFolder}
             setDragOverRoot={setDragOverRoot}
             draggingNoteId={draggingNoteId}
+            draggingFolderPath={draggingFolderPath}
+            setDraggingFolderPath={setDraggingFolderPath}
             handleMoveNote={handleMoveNote}
+            handleMoveFolder={handleMoveFolder}
             clearDrag={clearDrag}
             setCtxMenu={setCtxMenu}
             setActiveNoteId={setActiveNoteId}
@@ -509,12 +531,12 @@ export default function Sidebar() {
         <div
           onDragOver={(e) => { e.preventDefault(); setDragOverRoot(true); setDragOverFolder(null); }}
           onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragOverRoot(false); }}
-          onDrop={(e) => { e.preventDefault(); if (draggingNoteId) handleMoveNote(draggingNoteId, null); clearDrag(); }}
+          onDrop={(e) => { e.preventDefault(); if (draggingNoteId) handleMoveNote(draggingNoteId, null); else if (draggingFolderPath) handleMoveFolder(draggingFolderPath, null); clearDrag(); }}
           className="flex-1 pb-16" // Added flex-1 and pb-16 to make the drop target fill out the height and give extra padding at the bottom
           style={{
             borderRadius: "4px",
-            outline: dragOverRoot && draggingNoteId ? "1px dashed var(--border-accent)" : "none",
-            minHeight: dragOverRoot && draggingNoteId ? "32px" : "100%", // Also ensure empty height is 100% of flex container
+            outline: dragOverRoot && (draggingNoteId || draggingFolderPath) ? "1px dashed var(--border-accent)" : "none",
+            minHeight: dragOverRoot && (draggingNoteId || draggingFolderPath) ? "32px" : "100%", // Also ensure empty height is 100% of flex container
           }}
         >
           {root.map((note) => (
@@ -790,7 +812,7 @@ export default function Sidebar() {
 }
 
 function FolderTreeItem(props: any) {
-  const { node, depth, expandedFolders, toggleFolder, compact, renamingFolder, setRenamingFolder, renameValue, setRenameValue, handleFolderRename, dragOverFolder, setDragOverFolder, setDragOverRoot, draggingNoteId, handleMoveNote, clearDrag, setCtxMenu, setActiveNoteId, setActiveView, setNoteCtxMenu, setDraggingNoteId, newFolderInput, setNewFolderInput, newFolderName, setNewFolderName, handleNewFolder } = props;
+  const { node, depth, expandedFolders, toggleFolder, compact, renamingFolder, setRenamingFolder, renameValue, setRenameValue, handleFolderRename, dragOverFolder, setDragOverFolder, setDragOverRoot, draggingNoteId, draggingFolderPath, setDraggingFolderPath, handleMoveNote, handleMoveFolder, clearDrag, setCtxMenu, setActiveNoteId, setActiveView, setNoteCtxMenu, setDraggingNoteId, newFolderInput, setNewFolderInput, newFolderName, setNewFolderName, handleNewFolder } = props;
   const open = expandedFolders.includes(node.path);
   const isRenaming = renamingFolder === node.path;
   const indent = depth * 12;
@@ -817,19 +839,24 @@ function FolderTreeItem(props: any) {
         </div>
       ) : (
         <button
+          draggable
+          onDragStart={(e) => { e.stopPropagation(); setDraggingFolderPath(node.path); }}
+          onDragEnd={clearDrag}
           onClick={() => toggleFolder(node.path)}
           onContextMenu={(e) => { e.preventDefault(); setCtxMenu({ name: node.path, x: e.clientX, y: e.clientY }); }}
           onDragOver={(e) => { e.preventDefault(); setDragOverFolder(node.path); setDragOverRoot(false); }}
           onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragOverFolder(null); }}
-          onDrop={(e) => { e.preventDefault(); if (draggingNoteId) handleMoveNote(draggingNoteId, node.path); clearDrag(); }}
+          onDrop={(e) => { e.preventDefault(); if (draggingNoteId) handleMoveNote(draggingNoteId, node.path); else if (draggingFolderPath && draggingFolderPath !== node.path && !node.path.startsWith(`${draggingFolderPath}/`)) handleMoveFolder(draggingFolderPath, node.path); clearDrag(); }}
           className={`w-full flex items-center gap-1.5 pr-2.5 ${compact ? "py-[3px]" : "py-[5px]"} text-[13px] rounded-md transition-colors`}
           style={{
             paddingLeft: 10 + indent,
             color: "var(--text-secondary)",
             background: dragOverFolder === node.path ? "var(--accent-subtle)" : "transparent",
             outline: dragOverFolder === node.path ? "1px solid var(--accent)" : "none",
+            opacity: draggingFolderPath === node.path ? 0.4 : 1,
+            cursor: "grab",
           }}
-          onMouseEnter={e => { if (!draggingNoteId && dragOverFolder !== node.path) e.currentTarget.style.background = "var(--bg-hover)"; }}
+          onMouseEnter={e => { if (!draggingNoteId && !draggingFolderPath && dragOverFolder !== node.path) e.currentTarget.style.background = "var(--bg-hover)"; }}
           onMouseLeave={e => { if (dragOverFolder !== node.path) e.currentTarget.style.background = "transparent"; }}
         >
           {open ? <ChevronDown size={11} style={{ flexShrink: 0 }} /> : <ChevronRight size={11} style={{ flexShrink: 0 }} />}
