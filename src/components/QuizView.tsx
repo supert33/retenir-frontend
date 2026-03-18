@@ -529,41 +529,60 @@ export default function QuizView() {
 
           {/* Questions */}
           {questions.length > 0 && (
-            <div className="space-y-4">
-              {questions.map((q, i) => (
-                <QuestionCard
-                  key={q.id}
-                  question={q}
-                  index={i}
-                  onUpdate={(patch) => {
-                    const updated = [...questions];
-                    updated[i] = { ...updated[i], ...patch };
-                    setQuestions(updated);
-                  }}
-                />
-              ))}
+            <div className="mt-6">
+              {/* Top Title Only */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b" style={{ borderColor: 'var(--border)' }}>
+                <h3 className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>
+                  {activeQuiz ? (activeQuiz.title || "Active Quiz") : "Quiz Session"}
+                </h3>
+              </div>
 
-              <div className="flex items-center gap-2">
+              {/* Questions Gallery */}
+              <div className="flex flex-col gap-10">
+                {questions.map((q, i) => (
+                  <QuestionCard
+                    key={q.id}
+                    question={q}
+                    index={i}
+                    onUpdate={(patch) => {
+                      const updated = [...questions];
+                      updated[i] = { ...updated[i], ...patch };
+                      setQuestions(updated);
+                    }}
+                  />
+                ))}
+              </div>
+
+              {/* Action Buttons Box (At the bottom) */}
+              <div className="mt-12 flex flex-col sm:flex-row items-center gap-4 pt-6" style={{ borderTop: "1px solid var(--border)" }}>
                 <button
                   onClick={submitQuiz}
                   disabled={loading}
-                  className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-semibold rounded"
-                  style={{ background: "var(--accent)", color: "white", opacity: loading ? 0.6 : 1 }}
+                  className="flex items-center justify-center gap-2 px-6 py-3 text-[14px] font-bold rounded-lg transition-transform hover:-translate-y-0.5 shadow-sm w-full sm:w-auto"
+                  style={{ background: "var(--accent)", color: "white", opacity: loading ? 0.7 : 1 }}
                 >
-                  {loading ? <Loader2 size={14} className="animate-spin" /> : <Target size={14} strokeWidth={1.5} />}
+                  {loading ? <Loader2 size={18} className="animate-spin" /> : <Target size={18} strokeWidth={2.5} />}
                   Submit Quiz
                 </button>
-                {activeQuiz && !savedQuizzes.some(s => s.id === activeQuiz.id) && (
+                
+                {/* Save Option rendered unconditionally if there's an activeQuiz */}
+                {activeQuiz && (
                   <button
-                    onClick={handleSaveQuiz}
-                    disabled={loading}
-                    className="flex items-center gap-1.5 px-3 py-2 text-[12px] font-medium transition-colors"
-                    style={{ color: "var(--text-primary)", background: "var(--bg-tertiary)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}
+                    onClick={!savedQuizzes.some(s => s.id === activeQuiz.id) ? handleSaveQuiz : undefined}
+                    disabled={loading || savedQuizzes.some(s => s.id === activeQuiz.id)}
+                    className="flex items-center justify-center gap-2 px-6 py-3 text-[14px] font-semibold transition-all hover:bg-[var(--bg-hover)] rounded-lg w-full sm:w-auto"
+                    style={{ 
+                      color: savedQuizzes.some(s => s.id === activeQuiz.id) ? "var(--text-muted)" : "var(--text-primary)", 
+                      background: "var(--bg-secondary)", 
+                      border: "1px solid var(--border)",
+                      opacity: savedQuizzes.some(s => s.id === activeQuiz.id) ? 0.6 : 1
+                    }}
                   >
-                    {loading ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} strokeWidth={1.5} />}
-                    Save Quiz
+                    {loading ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} strokeWidth={2} />}
+                    {savedQuizzes.some(s => s.id === activeQuiz.id) ? "Saved" : "Save Quiz"}
                   </button>
                 )}
+                
                 <button
                   onClick={() => {
                     setQuestions([]);
@@ -572,25 +591,33 @@ export default function QuizView() {
                     setQuizAnalysis(null);
                     lastQuizIdRef.current = null;
                   }}
-                  className="flex items-center gap-1.5 px-3 py-2 text-[12px] font-medium transition-colors"
-                  style={{ color: "var(--text-secondary)", background: "var(--bg-secondary)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}
+                  className="flex items-center justify-center gap-2 px-6 py-3 text-[14px] font-medium transition-colors hover:bg-[var(--error-subtle)] hover:text-[var(--error)] rounded-lg w-full sm:w-auto sm:ml-auto"
+                  style={{ color: "var(--text-secondary)", background: "transparent", border: "1px solid var(--border)" }}
                 >
-                  <RotateCcw size={13} strokeWidth={1.5} />
-                  New Quiz
+                  <RotateCcw size={16} strokeWidth={2} />
+                  New Quiz Setup
                 </button>
               </div>
 
               {quizAnalysis && (
                 <>
                   <QuizAnalysisCard analysis={quizAnalysis} />
-                  <a
-                    href={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/v1/quiz/${activeQuiz?.id}/export/anki`}
-                    target="_blank" rel="noopener noreferrer"
+                  <button
+                    onClick={async () => {
+                      if (!activeQuiz) return;
+                      try {
+                        const { exportAnkiUrl } = await import('@/lib/api');
+                        const url = await exportAnkiUrl(activeQuiz.id);
+                        window.open(url, '_blank');
+                      } catch (err) {
+                        console.error("Failed to export Anki deck:", err);
+                      }
+                    }}
                     style={{ display: 'inline-block', marginTop: 12, padding: '8px 16px', borderRadius: 6,
                              border: '1px solid var(--border)', background: 'var(--bg-tertiary)',
                              color: 'var(--text-secondary)', fontSize: 13, textDecoration: 'none' }}>
                     Export to Anki
-                  </a>
+                  </button>
                 </>
               )}
             </div>

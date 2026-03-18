@@ -425,8 +425,10 @@ export async function executeStudyPackPipeline(noteId: string, options?: { confi
 }
 
 // Vault export URL helper
-export function exportVaultUrl(): string {
-  return `${API_BASE}/api/v1/vault/export`;
+export async function exportVaultUrl(): Promise<string> {
+  const token = await getAuthToken();
+  const base = `${API_BASE}/api/v1/vault/export`;
+  return token ? `${base}?token=${token}` : base;
 }
 
 // Web clip
@@ -450,11 +452,15 @@ export async function listNoteVersions(noteId: string) {
 export async function restoreNoteVersion(noteId: string, versionId: string) {
   return request<{ restored: boolean; note: any }>(`/api/v1/notes/${noteId}/versions/${versionId}/restore`, { method: 'POST' });
 }
-export function exportNoteUrl(noteId: string): string {
-  return `${API_BASE}/api/v1/notes/${noteId}/export/pdf`;
+export async function exportNoteUrl(noteId: string): Promise<string> {
+  const token = await getAuthToken();
+  const base = `${API_BASE}/api/v1/notes/${noteId}/export/pdf`;
+  return token ? `${base}?token=${token}` : base;
 }
-export function exportAnkiUrl(quizId: string): string {
-  return `${API_BASE}/api/v1/quiz/${quizId}/export/anki`;
+export async function exportAnkiUrl(quizId: string): Promise<string> {
+  const token = await getAuthToken();
+  const base = `${API_BASE}/api/v1/quiz/${quizId}/export/anki`;
+  return token ? `${base}?token=${token}` : base;
 }
 
 // Recall
@@ -477,8 +483,10 @@ export async function createExam(subject: string, exam_date: string, notes?: str
 export async function listExams() {
   return request<{ exams: any[] }>('/api/v1/exams');
 }
-export function exportIcsUrl(): string {
-  return `${API_BASE}/api/v1/study-sessions/export/ics`;
+export async function exportIcsUrl(): Promise<string> {
+  const token = await getAuthToken();
+  const base = `${API_BASE}/api/v1/study-sessions/export/ics`;
+  return token ? `${base}?token=${token}` : base;
 }
 
 // Graph
