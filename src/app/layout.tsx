@@ -10,8 +10,33 @@ import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://retenir.app'),
   title: "Retenir — Study Smarter",
   description: "The agentic study operating system",
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    title: "Retenir — Study Smarter",
+    description: "The agentic study operating system",
+    url: 'https://retenir.app',
+    siteName: 'Retenir',
+    images: [
+      {
+        url: '/favicon/apple-touch-icon.png',
+        width: 180,
+        height: 180,
+      },
+    ],
+    locale: 'en_US',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: "Retenir — Study Smarter",
+    description: "The agentic study operating system",
+    images: ['/favicon/apple-touch-icon.png'],
+  },
   icons: {
     icon: [
       { url: '/favicon/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
@@ -29,6 +54,28 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify([
+              {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                "name": "Retenir",
+                "url": "https://retenir.app",
+              },
+              {
+                "@context": "https://schema.org",
+                "@type": "Organization",
+                "name": "Retenir",
+                "url": "https://retenir.app",
+                "logo": "https://retenir.app/favicon/apple-touch-icon.png",
+              },
+            ]),
+          }}
+        />
+      </head>
       <body>
         {children}
         <Analytics />
