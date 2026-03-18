@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { useAppStore } from "@/lib/store";
-import { updateStudySessionApi, createStudySessionApi, exportIcsUrl, createExam, listExams, evaluateRecall, runPremortem, getAuthHeaders } from "@/lib/api";
+import { updateStudySessionApi, createStudySessionApi, exportIcsUrl, createExam, listExams, evaluateRecall, runPremortem } from "@/lib/api";
 import {
   Calendar,
   PanelLeft,
@@ -292,16 +292,9 @@ export default function StudyPlanner() {
           <button
             onClick={async () => {
               try {
-                const url = exportIcsUrl();
-                const headers = await getAuthHeaders();
-                const res = await fetch(url, { headers });
-                if (!res.ok) {
-                  alert("Failed to export ICS: " + res.statusText);
-                  return;
-                }
-                const blob = await res.blob();
+                const url = await exportIcsUrl();
                 const link = document.createElement('a');
-                link.href = window.URL.createObjectURL(blob);
+                link.href = url;
                 link.download = 'retenir-schedule.ics';
                 document.body.appendChild(link);
                 link.click();
