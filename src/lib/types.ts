@@ -12,6 +12,7 @@ export interface UserProfile {
   credits_remaining: number;
   credits_monthly: number;
   onboarding_complete: boolean;
+  tos_accepted_at?: string;
 }
 
 export interface Workspace {

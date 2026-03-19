@@ -68,6 +68,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
   const [subjects, setSubjects] = useState<string[]>([]);
   const [style, setStyle] = useState<string>("");
   const [firstAction, setFirstAction] = useState<string>("");
+  const [tosAccepted, setTosAccepted] = useState(false);
   const user = useAppStore((s) => s.user);
   const setActiveView = useAppStore((s) => s.setActiveView);
   const displayName = user?.display_name || "there";
@@ -78,7 +79,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
 
   const recommendedAction = FIRST_ACTIONS.find((action) => action.styles.some((candidate) => candidate === style))?.id || "editor";
   const selectedAction = firstAction || recommendedAction;
-  const canNext = step === 0 ? subjects.length > 0 : step === 1 ? !!style : step === 2 ? !!selectedAction : true;
+  const canNext = step === 0 ? subjects.length > 0 && tosAccepted : step === 1 ? !!style : step === 2 ? !!selectedAction : true;
 
   const handleComplete = () => {
     updateStudentProfile({
@@ -136,6 +137,27 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                   </button>
                 );
               })}
+            </div>
+
+            <div className="mt-8 flex items-start gap-3 p-4 rounded-xl" style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)" }}>
+              <button 
+                onClick={() => setTosAccepted(!tosAccepted)}
+                className="w-5 h-5 mt-0.5 rounded border flex items-center justify-center transition-colors flex-shrink-0"
+                style={{ 
+                  background: tosAccepted ? "var(--accent)" : "transparent",
+                  borderColor: tosAccepted ? "var(--accent)" : "var(--border)"
+                }}
+              >
+                {tosAccepted && <Check size={14} strokeWidth={3} style={{ color: "var(--bg-primary)" }} />}
+              </button>
+              <div className="flex-1">
+                <p className="text-[13px] font-medium" style={{ color: "var(--text-primary)" }}>
+                  I agree to the <a href="/terms" target="_blank" className="underline hover:opacity-80" style={{ color: "var(--accent)" }}>Terms of Service</a> & Privacy Policy
+                </p>
+                <p className="text-[11px] mt-1" style={{ color: "var(--text-muted)" }}>
+                  You must agree to these terms to use Retenir.
+                </p>
+              </div>
             </div>
           </div>
         )}
