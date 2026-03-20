@@ -53,7 +53,7 @@ export default function LandingPage() {
   // ━━━ WAITLIST STATE ━━━
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
-  const [waitlistStatus, setWaitlistStatus] = useState<'idle' | 'loading' | 'success' | 'existing' | 'error'>('idle');
+  const [waitlistStatus, setWaitlistStatus] = useState<'idle' | 'loading' | 'success' | 'existing' | 'full' | 'higher_tier' | 'fake_email' | 'error'>('idle');
 
   const handleWaitlistSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -77,8 +77,37 @@ export default function LandingPage() {
         body: JSON.stringify({ email, name: name || undefined }),
       });
 
-      if (res.status === 409 || (res.ok && res.statusText === 'duplicate')) {
-        setWaitlistStatus('existing');
+      // Try to parse JSON detail for nuanced error handling
+      let detail = '';
+      try {
+        const json = await res.clone().json();
+        detail = (json?.detail || json?.message || '').toString().toLowerCase();
+      } catch { /* ignore parse errors */ }
+
+      // 409 — duplicate registration
+      if (res.status === 409) {
+        // Check if the user already has a higher tier than what we're offering
+        if (detail.includes('higher') || detail.includes('tier') || detail.includes('premium') || detail.includes('subscri') || detail.includes('paid')) {
+          setWaitlistStatus('higher_tier');
+        } else {
+          setWaitlistStatus('existing');
+        }
+        return;
+      }
+
+      // 410 / 507 / custom — all spots taken
+      if (res.status === 410 || res.status === 507 || detail.includes('full') || detail.includes('no spot') || detail.includes('limit') || detail.includes('closed')) {
+        setWaitlistStatus('full');
+        return;
+      }
+
+      // 422 / 400 — fake or disposable email
+      if (res.status === 422 || res.status === 400) {
+        if (detail.includes('disposable') || detail.includes('fake') || detail.includes('invalid') || detail.includes('temporary') || detail.includes('email')) {
+          setWaitlistStatus('fake_email');
+        } else {
+          setWaitlistStatus('error');
+        }
         return;
       }
 
@@ -285,7 +314,7 @@ export default function LandingPage() {
               Sign in
             </button>
             <button onClick={() => { document.getElementById('waitlist')?.scrollIntoView({ behavior: 'smooth' }) }} className="nav-btn-solid">
-              Join Waitlist
+              Get Core Free →
             </button>
           </div>
         </nav>
@@ -375,7 +404,7 @@ export default function LandingPage() {
                 className="hero-btn-primary" 
                 style={{ width: isMobile ? '100%' : 'auto' }}
               >
-                Join the waitlist →
+                Get Core Free — First 10 Only →
               </button>
               <button 
                 onClick={() => router.push('/login')} 
@@ -562,7 +591,7 @@ export default function LandingPage() {
                 Invest in your grades.
               </h2>
               <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '14px', color: 'rgba(255,255,255,0.42)', marginTop: '12px' }}>
-                Join the waitlist — get 1 month Student plan + 800 bonus credits free at launch.
+                First 10 signups get the Core plan free — forever. No credit card needed.
               </p>
             </div>
 
@@ -602,10 +631,13 @@ export default function LandingPage() {
               </div>
 
               {/* PLAN 2: Core */}
-              <div style={{ background: '#0A0A0A', border: '2px solid rgba(255,255,255,0.07)', padding: '28px 22px', borderRadius: 0, position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+              <div style={{ background: 'rgba(34,197,94,0.04)', border: '2px solid #22C55E', boxShadow: '4px 4px 0px rgba(34,197,94,0.2)', padding: '28px 22px', borderRadius: 0, position: 'relative', display: 'flex', flexDirection: 'column' }}>
+                <div style={{ position: 'absolute', top: '14px', right: '14px', background: '#000', color: '#FFE500', border: '2px solid #FFE500', fontFamily: "'Space Mono', monospace", fontSize: '9px', fontWeight: 700, padding: '3px 10px', letterSpacing: '0.1em' }}>
+                  FIRST 10 FREE
+                </div>
                 <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)', marginBottom: '14px' }}>Core</div>
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '46px', fontWeight: 700, lineHeight: 1 }}>$18<span style={{ fontSize: '18px', color: 'rgba(255,255,255,0.4)' }}>/mo</span></div>
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', color: 'rgba(255,255,255,0.28)', marginBottom: '22px', marginTop: '4px' }}>1500 credits / month</div>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '46px', fontWeight: 700, lineHeight: 1, color: '#22C55E' }}>$0<span style={{ fontSize: '18px', color: 'rgba(255,255,255,0.4)', textDecoration: 'line-through', marginLeft: '6px' }}>$18</span><span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.4)', marginLeft: '4px' }}>/mo</span></div>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', color: 'rgba(255,255,255,0.28)', marginBottom: '22px', marginTop: '4px' }}>1500 credits / month · free forever (spots left)</div>
                 <div style={{ flex: 1, marginBottom: '22px' }}>
                   {[ "Everything in Free", "Unlimited workspaces", "Knowledge graph", "Priority processing" ].map((feat, i) => (
                     <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', marginBottom: '9px' }}>
@@ -614,10 +646,16 @@ export default function LandingPage() {
                     </div>
                   ))}
                 </div>
-                {/* Blur Overlay */}
-                <div style={{ position: 'absolute', inset: 0, zIndex: 2, backdropFilter: 'blur(3px)', background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '8px' }}>
-                  <div style={{ border: '2px solid rgba(255,255,255,0.15)', color: 'rgba(255,255,255,0.35)', fontFamily: "'Space Mono', monospace", fontSize: '10px', fontWeight: 700, padding: '5px 16px', letterSpacing: '0.1em', background: '#000' }}>COMING SOON</div>
-                </div>
+                <button
+                  onClick={() => document.getElementById('waitlist')?.scrollIntoView({ behavior: 'smooth' })}
+                  style={{ width: '100%', padding: '11px', background: '#22C55E', color: '#000', border: '2px solid #22C55E', fontFamily: "'Space Grotesk', sans-serif", fontSize: '13px', fontWeight: 700, borderRadius: 0, boxShadow: '3px 3px 0px rgba(34,197,94,0.3)', cursor: 'pointer', marginTop: 'auto', transition: 'transform 0.1s, box-shadow 0.1s' }}
+                  onMouseEnter={(e) => { e.currentTarget.style.transform = 'translate(-1px,-1px)'; e.currentTarget.style.boxShadow = '4px 4px 0px rgba(34,197,94,0.3)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.transform = 'translate(0,0)'; e.currentTarget.style.boxShadow = '3px 3px 0px rgba(34,197,94,0.3)'; }}
+                  onMouseDown={(e) => { e.currentTarget.style.transform = 'translate(1px,1px)'; e.currentTarget.style.boxShadow = '1px 1px 0px rgba(34,197,94,0.3)'; }}
+                  onMouseUp={(e) => { e.currentTarget.style.transform = 'translate(-1px,-1px)'; e.currentTarget.style.boxShadow = '4px 4px 0px rgba(34,197,94,0.3)'; }}
+                >
+                  Claim free spot →
+                </button>
               </div>
 
               {/* PLAN 3: Student */}
@@ -639,7 +677,6 @@ export default function LandingPage() {
                 {/* Blur Overlay */}
                 <div style={{ position: 'absolute', inset: 0, zIndex: 2, backdropFilter: 'blur(3px)', background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '8px' }}>
                    <div style={{ border: '2px solid #7C5CFC', color: '#7C5CFC', background: '#000', fontFamily: "'Space Mono', monospace", fontSize: '10px', fontWeight: 700, padding: '5px 16px' }}>COMING SOON</div>
-                   <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', color: 'rgba(255,255,255,0.45)', marginTop: '6px' }}>waitlist gets this FREE</div>
                 </div>
               </div>
 
@@ -701,41 +738,73 @@ export default function LandingPage() {
               boxShadow: '2px 2px 0px #000',
               transform: 'rotate(-1deg)'
             }}>
-              LIMITED OFFER
+              FIRST 10 ONLY
             </div>
 
             <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(30px, 5vw, 50px)', fontWeight: 800, letterSpacing: '-0.035em', marginBottom: '14px', lineHeight: 1.1 }}>
-              Be first 100 to get 1 month free.
+              First 10 get Core — <span style={{ color: '#22C55E' }}>1 month free.</span>
             </h2>
             
             <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '15px', color: 'rgba(255,255,255,0.45)', lineHeight: 1.6, marginBottom: '48px' }}>
-              Join now — get 1 month of Student plan (5000 credits) + 800 bonus credits when Pro launches. No credit card ever.
+              Sign up now and get the Core plan (1500 credits/mo) free for your first month. No credit card. Ever. Only 10 spots.
             </p>
 
             <div style={{ maxWidth: '420px', margin: '0 auto', width: '100%' }}>
-              {(waitlistStatus === 'success' || waitlistStatus === 'existing') ? (
-                <div style={{ textAlign: 'center' }}>
-                  <div style={{
-                    width: '64px',
-                    height: '64px',
-                    margin: '0 auto 20px',
-                    border: `2px solid ${waitlistStatus === 'success' ? '#22C55E' : '#7C5CFC'}`,
-                    boxShadow: `3px 3px 0px ${waitlistStatus === 'success' ? '#22C55E' : '#7C5CFC'}`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    animation: 'popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)'
-                  }}>
-                    <span style={{ fontSize: '28px', color: waitlistStatus === 'success' ? '#22C55E' : '#7C5CFC' }}>
-                      {waitlistStatus === 'success' ? '✓' : '✦'}
-                    </span>
+              {waitlistStatus === 'success' ? (
+                <div style={{ textAlign: 'center', animation: 'popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)' }}>
+                  <div style={{ width: '64px', height: '64px', margin: '0 auto 20px', border: '2px solid #22C55E', boxShadow: '3px 3px 0px #22C55E', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <span style={{ fontSize: '28px', color: '#22C55E' }}>✓</span>
                   </div>
-                  <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '22px', fontWeight: 800, marginBottom: '10px' }}>
-                    {waitlistStatus === 'success' ? "You're on the list! 🎉" : "Already on the list ✨"}
-                  </h3>
+                  <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '22px', fontWeight: 800, marginBottom: '10px' }}>Spot claimed! 🎉</h3>
                   <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '14px', color: 'rgba(255,255,255,0.48)' }}>
-                    {waitlistStatus === 'success' ? "You'll get 1 month Student + 800 credits when Pro launches." : "We'll notify you at launch. You're good."}
+                    If you're in the first 10, your Core plan is free for the first month — check your email!
                   </p>
+                </div>
+              ) : waitlistStatus === 'existing' ? (
+                <div style={{ textAlign: 'center', animation: 'popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)' }}>
+                  <div style={{ width: '64px', height: '64px', margin: '0 auto 20px', border: '2px solid #7C5CFC', boxShadow: '3px 3px 0px #7C5CFC', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <span style={{ fontSize: '28px', color: '#7C5CFC' }}>✦</span>
+                  </div>
+                  <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '22px', fontWeight: 800, marginBottom: '10px' }}>Already registered ✨</h3>
+                  <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '14px', color: 'rgba(255,255,255,0.48)' }}>
+                    You're already in the list. We'll reach out when your spot is ready!
+                  </p>
+                </div>
+              ) : waitlistStatus === 'higher_tier' ? (
+                <div style={{ textAlign: 'center', animation: 'popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)' }}>
+                  <div style={{ width: '64px', height: '64px', margin: '0 auto 20px', border: '2px solid #FFE500', boxShadow: '3px 3px 0px #FFE500', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <span style={{ fontSize: '28px', color: '#FFE500' }}>★</span>
+                  </div>
+                  <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '22px', fontWeight: 800, marginBottom: '10px' }}>You're already on a better plan 😎</h3>
+                  <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '14px', color: 'rgba(255,255,255,0.48)' }}>
+                    Looks like your account already has a higher-tier subscription — this offer only applies to new Core users.
+                  </p>
+                </div>
+              ) : waitlistStatus === 'full' ? (
+                <div style={{ textAlign: 'center', animation: 'popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)' }}>
+                  <div style={{ width: '64px', height: '64px', margin: '0 auto 20px', border: '2px solid #EF4444', boxShadow: '3px 3px 0px #EF4444', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <span style={{ fontSize: '28px', color: '#EF4444' }}>✕</span>
+                  </div>
+                  <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '22px', fontWeight: 800, marginBottom: '10px' }}>Ohh, you were too late 😔</h3>
+                  <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '14px', color: 'rgba(255,255,255,0.48)' }}>
+                    All 10 free spots have been claimed. Sign up normally and you'll still get all the Free plan features!
+                  </p>
+                  <button onClick={() => window.location.href = '/signup'} style={{ marginTop: '18px', padding: '11px 24px', background: 'transparent', color: 'rgba(255,255,255,0.6)', border: '2px solid rgba(255,255,255,0.15)', fontFamily: "'Space Grotesk', sans-serif", fontSize: '13px', fontWeight: 700, borderRadius: 0, cursor: 'pointer' }}>
+                    Sign up for free anyway →
+                  </button>
+                </div>
+              ) : waitlistStatus === 'fake_email' ? (
+                <div style={{ textAlign: 'center', animation: 'popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)' }}>
+                  <div style={{ width: '64px', height: '64px', margin: '0 auto 20px', border: '2px solid #F97316', boxShadow: '3px 3px 0px #F97316', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <span style={{ fontSize: '28px', color: '#F97316' }}>⚠</span>
+                  </div>
+                  <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '22px', fontWeight: 800, marginBottom: '10px' }}>That email doesn't look real 🤨</h3>
+                  <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '14px', color: 'rgba(255,255,255,0.48)', marginBottom: '16px' }}>
+                    Looks like a temporary or disposable address. Use your real email — we won't spam you, promise.
+                  </p>
+                  <button onClick={() => { setWaitlistStatus('idle'); setEmail(''); }} style={{ padding: '11px 24px', background: '#F97316', color: '#000', border: '2px solid #F97316', fontFamily: "'Space Grotesk', sans-serif", fontSize: '13px', fontWeight: 700, borderRadius: 0, cursor: 'pointer' }}>
+                    Try a different email →
+                  </button>
                 </div>
               ) : (
                 <form onSubmit={handleWaitlistSubmit} style={{ width: '100%' }}>
@@ -752,7 +821,7 @@ export default function LandingPage() {
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
-                      if (waitlistStatus === 'error') setWaitlistStatus('idle');
+                      if (waitlistStatus !== 'idle' && waitlistStatus !== 'loading') setWaitlistStatus('idle');
                     }}
                     placeholder="your@email.com"
                     className={`waitlist-input ${waitlistStatus === 'error' ? 'error' : ''}`}
@@ -793,10 +862,10 @@ export default function LandingPage() {
                     {waitlistStatus === 'loading' ? (
                       <>
                         <div style={{ width: '16px', height: '16px', border: '2px solid rgba(255,255,255,0.3)', borderTopColor: 'white', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }}></div>
-                        Joining...
+                        Claiming...
                       </>
                     ) : (
-                      'Join Waitlist →'
+                      'Claim Free Core Spot →'
                     )}
                   </button>
                 </form>

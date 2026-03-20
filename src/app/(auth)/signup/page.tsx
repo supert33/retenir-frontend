@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase";
+import { isDisposableEmail } from "@/lib/disposable-domains";
 import { Eye, EyeOff, ArrowLeft, Loader2 } from "lucide-react";
 
 const ACCENT = "#7C5CFC";
@@ -26,6 +27,13 @@ export default function SignupPage() {
     e.preventDefault();
     setError("");
     if (password.length < 8) { setError("Password must be at least 8 characters"); return; }
+
+    // Client-side: block disposable/temporary domains instantly
+    if (isDisposableEmail(email)) {
+      setError("Temporary or disposable email addresses aren't allowed. Please use your real email.");
+      return;
+    }
+
     setLoading(true);
     try {
       const supabase = createClient();
@@ -37,7 +45,20 @@ export default function SignupPage() {
           emailRedirectTo: `${window.location.origin}/auth/callback`,
         },
       });
-      if (err) { setError(err.message); return; }
+      if (err) {
+        // Map the Edge Function hook error to a friendly message
+        const msg = err.message ?? '';
+        if (
+          msg.toLowerCase().includes('disposable') ||
+          msg.toLowerCase().includes('temporary') ||
+          msg.toLowerCase().includes('real email')
+        ) {
+          setError("Temporary or disposable email addresses aren't allowed. Please use your real email.");
+        } else {
+          setError(err.message);
+        }
+        return;
+      }
       if (data.user && (!data.user.identities || data.user.identities.length === 0)) {
         setError("An account with this email already exists. Try signing in.");
         return;
