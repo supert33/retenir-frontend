@@ -1,4 +1,4 @@
-import { executeStudyPackPipeline } from "@/lib/api";
+import { executeStudyPackPipeline, saveArtifact } from "@/lib/api";
 import type { PipelineStep, StudySession } from "@/lib/types";
 
 type StudyPackRunnerDeps = {
@@ -47,6 +47,20 @@ export async function runStudyPackPipeline(deps: StudyPackRunnerDeps) {
   }
 
   if (quiz) {
+    try {
+      await saveArtifact({
+        type: "quiz",
+        title: quiz.title || "Study Pack Quiz",
+        content: {
+          questions: quiz.questions || [],
+          source_note_ids: [deps.noteId],
+        },
+        source_task: null
+      });
+    } catch (e) {
+      console.error("Failed to save study pack quiz artifact", e);
+    }
+
     deps.pushAgentMessage({
       id: crypto.randomUUID(),
       type: "success",

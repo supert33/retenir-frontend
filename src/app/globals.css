@@ -401,6 +401,7 @@ body {
 .markdown-preview .wmde-markdown th,
 .markdown-preview .wmde-markdown blockquote {
   color: var(--text-primary);
+  white-space: pre-wrap;
 }
 
 .markdown-preview .wmde-markdown ul,

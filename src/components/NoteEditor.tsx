@@ -1019,6 +1019,7 @@ export default function NoteEditor() {
                 style={{
                   backgroundColor: "transparent",
                   color: "var(--text-primary)",
+                  whiteSpace: "pre-wrap",
                 }}
                 remarkPlugins={[remarkMath]}
                 rehypePlugins={[rehypeKatex]}
