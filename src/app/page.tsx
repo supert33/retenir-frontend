@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAppStore } from "@/lib/store";
 import { createClient } from "@/lib/supabase";
-import { checkHealth, getBillingStatus, fetchDrawings, fetchNotes, fetchStudySessions } from "@/lib/api";
+import { checkHealth, getBillingStatus, fetchDrawings, fetchNotes, fetchStudySessions, updateProfile } from "@/lib/api";
 import Sidebar from "@/components/Sidebar";
 import AgentPanel from "@/components/AgentPanel";
 import Dashboard from "@/components/Dashboard";
@@ -98,16 +98,26 @@ function HomeInner() {
     supabase.auth.getUser().then(({ data }) => {
       if (data.user) {
         const meta = data.user.user_metadata;
+        const name = meta?.display_name || meta?.full_name || data.user.email?.split("@")[0] || "Student";
+        const avatar = meta?.avatar_url;
+
         setUser({
           id: data.user.id,
           email: data.user.email || "",
-          display_name: meta?.display_name || meta?.full_name || data.user.email?.split("@")[0] || "Student",
-          avatar_url: meta?.avatar_url,
+          display_name: name,
+          avatar_url: avatar,
           plan_tier: "free",
           credits_remaining: 0,
           credits_monthly: 0,
           onboarding_complete: meta?.onboarding_complete ?? false,
         });
+
+        // Sync profile to backend on login/app-load
+        updateProfile({
+          display_name: name,
+          avatar_url: avatar
+        }).catch(() => {});
+
         if (!meta?.onboarding_complete) setShowOnboarding(true);
       }
       setAuthReady(true);
