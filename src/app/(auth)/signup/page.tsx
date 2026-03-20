@@ -60,7 +60,11 @@ export default function SignupPage() {
         return;
       }
       if (data.user && (!data.user.identities || data.user.identities.length === 0)) {
-        setError("An account with this email already exists. Try signing in.");
+        if (isDisposableEmail(email)) {
+          setError("Temporary or disposable email addresses aren't allowed. Please use your real email.");
+        } else {
+          setError("An account with this email already exists. Try signing in.");
+        }
         return;
       }
       setEmailSent(true);
