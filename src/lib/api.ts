@@ -2,7 +2,7 @@
 
 import { createBrowserClient } from "@supabase/ssr";
 
-import type { Drawing, GraphSnapshot, Note, PipelineExecutionResult, Quiz, QuizAnalysis, StudySession, Document, ArtifactRecord } from "./types";
+import type { UserProfile, Drawing, GraphSnapshot, Note, PipelineExecutionResult, Quiz, QuizAnalysis, StudySession, Document, ArtifactRecord } from "./types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
@@ -197,6 +197,10 @@ export async function getBillingStatus() {
 
 export async function getBillingUsage() {
   return request<{ usage: { action: string; credits_used: number; created_at: string }[] }>("/api/v1/billing/usage");
+}
+
+export async function getProfile() {
+  return request<UserProfile>("/api/v1/profile");
 }
 
 export async function updateProfile(patch: Record<string, unknown>) {

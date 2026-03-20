@@ -767,7 +767,7 @@ export default function LandingPage() {
                   </div>
                   <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '22px', fontWeight: 800, marginBottom: '10px' }}>Already registered ✨</h3>
                   <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '14px', color: 'rgba(255,255,255,0.48)' }}>
-                    You're already in the list. We'll reach out when your spot is ready!
+                    You're already in the list. Sign in to your account to check your tier and spot status.
                   </p>
                 </div>
               ) : waitlistStatus === 'higher_tier' ? (

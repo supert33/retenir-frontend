@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAppStore } from "@/lib/store";
 import { createClient } from "@/lib/supabase";
-import { checkHealth, getBillingStatus, fetchDrawings, fetchNotes, fetchStudySessions, updateProfile } from "@/lib/api";
+import { checkHealth, getBillingStatus, fetchDrawings, fetchNotes, fetchStudySessions, getProfile } from "@/lib/api";
 import Sidebar from "@/components/Sidebar";
 import AgentPanel from "@/components/AgentPanel";
 import Dashboard from "@/components/Dashboard";
@@ -113,10 +113,7 @@ function HomeInner() {
         });
 
         // Sync profile to backend on login/app-load
-        updateProfile({
-          display_name: name,
-          avatar_url: avatar
-        }).catch(() => {});
+        getProfile().catch(() => {});
 
         if (!meta?.onboarding_complete) setShowOnboarding(true);
       }
