@@ -671,7 +671,21 @@ function renderQuestionInput(q: any, userAnswer: string, setAnswer: (a: string) 
       </div>
     );
   }
-  return null; // fall through to existing rendering
+  return (
+    <textarea
+      value={userAnswer}
+      onChange={e => setAnswer(e.target.value)}
+      disabled={submitted}
+      placeholder="Type your answer here..."
+      className="w-full p-4 bg-gray-50 rounded-lg outline-none resize-y border border-gray-200 transition-colors focus:ring-2 focus:ring-[var(--accent)]"
+      style={{
+        background: "var(--bg-tertiary)",
+        color: "var(--text-primary)",
+        borderColor: "var(--border)",
+        minHeight: 96,
+      }}
+    />
+  );
 }
 
 function QuestionCard({
