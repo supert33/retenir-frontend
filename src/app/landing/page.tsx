@@ -933,8 +933,8 @@ export default function LandingPage() {
               Built by a student, for students 🇨🇦
             </div>
             <div style={{ display: 'flex', gap: '20px' }}>
-              {["Privacy", "Terms", "Contact"].map((link, i) => (
-                <a key={i} href="#" style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '12px', color: 'rgba(255,255,255,0.22)', textDecoration: 'none', transition: 'color 0.15s' }}
+              {["Privacy", "Terms", "Cookies", "Contact"].map((link, i) => (
+                <a key={i} href={link === 'Cookies' ? '/cookies' : '#'} style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '12px', color: 'rgba(255,255,255,0.22)', textDecoration: 'none', transition: 'color 0.15s' }}
                    onMouseEnter={(e) => e.currentTarget.style.color = 'rgba(255,255,255,0.5)'}
                    onMouseLeave={(e) => e.currentTarget.style.color = 'rgba(255,255,255,0.22)'}>
                   {link}

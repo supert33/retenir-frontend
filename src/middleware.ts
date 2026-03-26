@@ -34,6 +34,7 @@ export async function middleware(request: NextRequest) {
     pathname === "/landing" || 
     pathname === "/login" || 
     pathname === "/signup" || 
+    pathname === "/cookies" ||
     pathname.startsWith("/auth/callback") ||
     pathname === "/sitemap.xml" ||
     pathname === "/robots.txt" ||
