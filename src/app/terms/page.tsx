@@ -43,7 +43,7 @@ export default function TermsOfService() {
             </div>
             <p>
               By accessing or using Retenir, you agree to be bound by these Terms of Service. If you disagree with any part of these terms, you may not access the service. 
-              You must be at least 13 years of age to use Retenir. If you are under 18, you represent that you have your parent or guardian's permission to use the service.
+              You must be at least 13 years of age to use Retenir. If you are under 18, you represent that you have your parent or guardian&apos;s permission to use the service.
             </p>
           </section>
 
@@ -122,7 +122,7 @@ export default function TermsOfService() {
               <h2 className="text-xl font-semibold" style={{ color: "var(--text-primary)" }}>6. Limitation of Liability</h2>
             </div>
             <p>
-              Retenir is provided on an "AS IS" and "AS AVAILABLE" basis. We disclaim all warranties, express or implied, regarding the service's reliability, accuracy, or suitability for any specific academic or professional outcome.
+              Retenir is provided on an &quot;AS IS&quot; and &quot;AS AVAILABLE&quot; basis. We disclaim all warranties, express or implied, regarding the service&apos;s reliability, accuracy, or suitability for any specific academic or professional outcome.
               To the maximum extent permitted by law, Retenir shall not be liable for any indirect, incidental, or consequential damages resulting from your use of the service.
             </p>
           </section>

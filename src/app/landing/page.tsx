@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import React, { useEffect, useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
@@ -544,7 +545,7 @@ export default function LandingPage() {
               </div>
               <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 'clamp(32px, 5vw, 56px)', fontWeight: 800, letterSpacing: '-0.035em', marginBottom: '8px', lineHeight: 1.1 }}>
                 Everything you need.<br/>
-                <span style={{ color: 'rgba(255,255,255,0.35)', fontWeight: 400 }}> Nothing you don't.</span>
+                <span style={{ color: 'rgba(255,255,255,0.35)', fontWeight: 400 }}> Nothing you don&apos;t.</span>
               </h2>
             </div>
 
@@ -757,7 +758,7 @@ export default function LandingPage() {
                   </div>
                   <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '22px', fontWeight: 800, marginBottom: '10px' }}>Spot claimed! 🎉</h3>
                   <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '14px', color: 'rgba(255,255,255,0.48)' }}>
-                    If you're in the first 10, your Core plan is free for the first month — check your email!
+                    If you&apos;re in the first 10, your Core plan is free for the first month — check your email!
                   </p>
                 </div>
               ) : waitlistStatus === 'existing' ? (
@@ -767,7 +768,7 @@ export default function LandingPage() {
                   </div>
                   <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '22px', fontWeight: 800, marginBottom: '10px' }}>Already registered ✨</h3>
                   <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '14px', color: 'rgba(255,255,255,0.48)' }}>
-                    You're already in the list. Sign in to your account to check your tier and spot status.
+                    You&apos;re already in the list. Sign in to your account to check your tier and spot status.
                   </p>
                 </div>
               ) : waitlistStatus === 'higher_tier' ? (
@@ -775,7 +776,7 @@ export default function LandingPage() {
                   <div style={{ width: '64px', height: '64px', margin: '0 auto 20px', border: '2px solid #FFE500', boxShadow: '3px 3px 0px #FFE500', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <span style={{ fontSize: '28px', color: '#FFE500' }}>★</span>
                   </div>
-                  <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '22px', fontWeight: 800, marginBottom: '10px' }}>You're already on a better plan 😎</h3>
+                  <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '22px', fontWeight: 800, marginBottom: '10px' }}>You&apos;re already on a better plan 😎</h3>
                   <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '14px', color: 'rgba(255,255,255,0.48)' }}>
                     Looks like your account already has a higher-tier subscription — this offer only applies to new Core users.
                   </p>
@@ -787,7 +788,7 @@ export default function LandingPage() {
                   </div>
                   <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '22px', fontWeight: 800, marginBottom: '10px' }}>Ohh, you were too late 😔</h3>
                   <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '14px', color: 'rgba(255,255,255,0.48)' }}>
-                    All 10 free spots have been claimed. Sign up normally and you'll still get all the Free plan features!
+                    All 10 free spots have been claimed. Sign up normally and you&apos;ll still get all the Free plan features!
                   </p>
                   <button onClick={() => window.location.href = '/signup'} style={{ marginTop: '18px', padding: '11px 24px', background: 'transparent', color: 'rgba(255,255,255,0.6)', border: '2px solid rgba(255,255,255,0.15)', fontFamily: "'Space Grotesk', sans-serif", fontSize: '13px', fontWeight: 700, borderRadius: 0, cursor: 'pointer' }}>
                     Sign up for free anyway →
@@ -798,9 +799,9 @@ export default function LandingPage() {
                   <div style={{ width: '64px', height: '64px', margin: '0 auto 20px', border: '2px solid #F97316', boxShadow: '3px 3px 0px #F97316', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <span style={{ fontSize: '28px', color: '#F97316' }}>⚠</span>
                   </div>
-                  <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '22px', fontWeight: 800, marginBottom: '10px' }}>That email doesn't look real 🤨</h3>
+                  <h3 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '22px', fontWeight: 800, marginBottom: '10px' }}>That email doesn&apos;t look real 🤨</h3>
                   <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '14px', color: 'rgba(255,255,255,0.48)', marginBottom: '16px' }}>
-                    Looks like a temporary or disposable address. Use your real email — we won't spam you, promise.
+                    Looks like a temporary or disposable address. Use your real email — we won&apos;t spam you, promise.
                   </p>
                   <button onClick={() => { setWaitlistStatus('idle'); setEmail(''); }} style={{ padding: '11px 24px', background: '#F97316', color: '#000', border: '2px solid #F97316', fontFamily: "'Space Grotesk', sans-serif", fontSize: '13px', fontWeight: 700, borderRadius: 0, cursor: 'pointer' }}>
                     Try a different email →
@@ -933,13 +934,33 @@ export default function LandingPage() {
               Built by a student, for students 🇨🇦
             </div>
             <div style={{ display: 'flex', gap: '20px' }}>
-              {["Privacy", "Terms", "Cookies", "Contact"].map((link, i) => (
-                <a key={i} href={link === 'Cookies' ? '/cookies' : '#'} style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '12px', color: 'rgba(255,255,255,0.22)', textDecoration: 'none', transition: 'color 0.15s' }}
-                   onMouseEnter={(e) => e.currentTarget.style.color = 'rgba(255,255,255,0.5)'}
-                   onMouseLeave={(e) => e.currentTarget.style.color = 'rgba(255,255,255,0.22)'}>
-                  {link}
-                </a>
-              ))}
+              {["Privacy", "Terms", "Cookies", "Contact"].map((link, i) => {
+                let href = "#";
+                if (link === "Privacy") href = "/privacy";
+                if (link === "Terms") href = "/terms";
+                if (link === "Cookies") href = "/cookies";
+                if (link === "Contact") href = "mailto:support@retenir.app";
+                
+                const linkStyle = { fontFamily: "'Space Grotesk', sans-serif", fontSize: '12px', color: 'rgba(255,255,255,0.22)', textDecoration: 'none', transition: 'color 0.15s' };
+                
+                if (link === "Contact") {
+                  return (
+                    <a key={i} href={href} style={linkStyle}
+                       onMouseEnter={(e) => e.currentTarget.style.color = 'rgba(255,255,255,0.5)'}
+                       onMouseLeave={(e) => e.currentTarget.style.color = 'rgba(255,255,255,0.22)'}>
+                      {link}
+                    </a>
+                  );
+                }
+                
+                return (
+                  <Link key={i} href={href} style={linkStyle}
+                     onMouseEnter={(e: any) => e.currentTarget.style.color = 'rgba(255,255,255,0.5)'}
+                     onMouseLeave={(e: any) => e.currentTarget.style.color = 'rgba(255,255,255,0.22)'}>
+                    {link}
+                  </Link>
+                );
+              })}
             </div>
           </div>
           <div style={{

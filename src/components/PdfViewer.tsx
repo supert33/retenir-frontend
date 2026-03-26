@@ -10,6 +10,7 @@ export default function PdfViewer({ documentId }: { documentId: string }) {
   
   useEffect(() => {
     if (documentId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoading(true);
       getDocumentUrl(documentId).then(setUrl).finally(() => setLoading(false));
     }

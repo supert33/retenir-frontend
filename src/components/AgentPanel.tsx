@@ -261,9 +261,9 @@ export default function AgentPanel() {
     if (!agentRun.taskId) return;
     const taskId = agentRun.taskId;
     const currentPlan = planOverride ?? agentRun.plan;
-    let statuses: Record<number, StepStatus> = Object.fromEntries(currentPlan.map((s) => [s.step, "pending" as StepStatus]));
-    let results: Record<number, Record<string, unknown>> = {};
-    let parallelSet = new Set<number>();
+    const statuses: Record<number, StepStatus> = Object.fromEntries(currentPlan.map((s) => [s.step, "pending" as StepStatus]));
+    const results: Record<number, Record<string, unknown>> = {};
+    const parallelSet = new Set<number>();
 
     setAgentRun((prev) => ({
       ...prev, phase: "running", plan: currentPlan,
@@ -778,7 +778,7 @@ export default function AgentPanel() {
                     <button key={t} onClick={() => setTaskInput(t)}
                       className="selectable-option text-[12px]"
                     >
-                      "{t}"
+                      &quot;{t}&quot;
                     </button>
                   ))}
                 </div>

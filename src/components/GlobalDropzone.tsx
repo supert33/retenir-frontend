@@ -74,7 +74,7 @@ export default function GlobalDropzone() {
     await saveNote(note).catch(() => {});
 
     return { noteId };
-  }, [addNote, pushAgentMessage]);
+  }, [addNote, pushAgentMessage, addDocument]);
 
   const handleFiles = useCallback(async (files: File[]) => {
     // Process all files in parallel

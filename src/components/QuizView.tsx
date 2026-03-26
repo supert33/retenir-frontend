@@ -939,7 +939,7 @@ function QuizAnalysisCard({ analysis }: { analysis: QuizAnalysis }) {
       {bloomEntries.length > 0 && (
         <div className="mt-3 space-y-1">
           <p className="text-[10px] uppercase tracking-[0.08em] font-semibold mb-2" style={{ color: "var(--text-muted)" }}>
-            Bloom's Breakdown
+            Bloom&apos;s Breakdown
           </p>
           {bloomEntries.map(([label, value]) => (
             <div key={label} className="flex items-center gap-2 text-[11px]">

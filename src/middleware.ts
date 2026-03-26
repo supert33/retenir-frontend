@@ -35,10 +35,18 @@ export async function middleware(request: NextRequest) {
     pathname === "/login" || 
     pathname === "/signup" || 
     pathname === "/cookies" ||
+    pathname === "/privacy" ||
+    pathname === "/terms" ||
     pathname.startsWith("/auth/callback") ||
     pathname === "/sitemap.xml" ||
     pathname === "/robots.txt" ||
     pathname === "/favicon/site.webmanifest";
+
+  // Routes that logged-in users shouldn't revisit
+  const isAuthPage = 
+    pathname === "/landing" || 
+    pathname === "/login" || 
+    pathname === "/signup";
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
@@ -46,7 +54,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (user && isPublic && !pathname.startsWith("/auth/callback")) {
+  if (user && isAuthPage) {
     const url = request.nextUrl.clone();
     url.pathname = "/";
     return NextResponse.redirect(url);

@@ -226,7 +226,7 @@ export default function LectureCapture() {
         text: 'Marked as important — agent will weight this section higher',
         timestamp: new Date().toISOString() });
     }
-  }, []);
+  }, [pushAgentMessage]);
 
   useEffect(() => {
     return () => stopRecording();
