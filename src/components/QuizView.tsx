@@ -21,6 +21,7 @@ import {
 
 import { listArtifacts, deleteArtifact, saveArtifact } from "@/lib/api";
 import type { Quiz, QuizAnalysis, ArtifactRecord } from "@/lib/types";
+import MarkdownRenderer from "@/components/MarkdownRenderer";
 
 interface Question {
   id: string;
@@ -722,9 +723,9 @@ function QuestionCard({
         </span>
         <div className="flex-1 mt-0.5">
           {question.type !== 'fill_blank' && (
-            <p className="text-lg font-medium leading-relaxed" style={{ color: "var(--text-primary)" }}>
-              {question.text}
-            </p>
+            <div className="text-lg font-medium leading-relaxed" style={{ color: "var(--text-primary)" }}>
+              <MarkdownRenderer content={question.text} />
+            </div>
           )}
         </div>
       </div>
@@ -769,8 +770,8 @@ function QuestionCard({
           className="mt-6 mb-4 px-5 py-4 text-sm leading-relaxed border-l-4"
           style={{ background: "var(--accent-subtle)", color: "var(--text-secondary)", borderRadius: "var(--radius)", borderColor: "var(--accent)" }}
         >
-          <p className="font-semibold mb-1" style={{ color: "var(--text-primary)" }}>Correct Answer: {question.answer}</p>
-          {question.explanation && <p className="text-sm mt-2 opacity-90">{question.explanation}</p>}
+          <div className="font-semibold mb-1" style={{ color: "var(--text-primary)" }}>Correct Answer: <MarkdownRenderer content={question.answer} style={{ display: "inline-block" }} /></div>
+          {question.explanation && <div className="text-sm mt-2 opacity-90"><MarkdownRenderer content={question.explanation} /></div>}
         </div>
       )}
 
@@ -860,7 +861,7 @@ function MultipleChoiceInput({
             >
               {String.fromCharCode(65 + i)}
             </span>
-            <span className="flex-1 text-[14px]">{opt}</span>
+            <div className="flex-1 text-[14px]"><MarkdownRenderer content={opt} /></div>
             {isCorrect && <Check size={16} strokeWidth={2} style={{ color: "var(--success)", flexShrink: 0 }} />}
             {isWrong && <X size={16} strokeWidth={2} style={{ color: "var(--error)", flexShrink: 0 }} />}
           </button>

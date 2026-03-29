@@ -4,11 +4,7 @@ import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import MDEditor from "@uiw/react-md-editor";
 import "@uiw/react-md-editor/markdown-editor.css";
 import "@uiw/react-markdown-preview/markdown.css";
-import remarkMath from "remark-math";
-import rehypeKatex from "rehype-katex";
-import "katex/dist/katex.css";
-import "katex/dist/contrib/mhchem.mjs";
-import mermaid from "mermaid";
+import MarkdownRenderer from "@/components/MarkdownRenderer";
 import { useAppStore } from "@/lib/store";
 import { convertDrawingToNoteApi, deleteDrawingApi, generateDrawingQuizApi, generateSmartNotes, saveDrawingApi, updateNoteApi, deleteNoteApi, chatCompletion, clipWebpage, listNoteVersions, restoreNoteVersion, uploadDocument, analyzeDocument } from "@/lib/api";
 import { runStudyPackPipeline } from "@/lib/studyPack";
@@ -93,35 +89,7 @@ const AI_ACTIONS: Array<{ type: AiActionType; label: string; prompt: string }> =
   },
 ];
 
-const extractText = (node: any): string => {
-  if (typeof node === "string" || typeof node === "number") return String(node);
-  if (Array.isArray(node)) return node.map(extractText).join("");
-  if (node && node.props && node.props.children) return extractText(node.props.children);
-  return "";
-};
 
-const MermaidPreview = ({ code }: { code: string }) => {
-  const [svgStr, setSvgStr] = useState("");
-  const theme = useAppStore((s) => s.settings.theme);
-
-  useEffect(() => {
-    mermaid.initialize({ 
-      startOnLoad: false, 
-      theme: theme === "light" ? "dark" : "default" 
-    });
-    const renderChart = async () => {
-      try {
-        const id = `mermaid-${crypto.randomUUID()}`;
-        const { svg } = await mermaid.render(id, code);
-        setSvgStr(svg);
-      } catch (err) {
-        setSvgStr(`<pre class="text-red-500">${String(err)}</pre>`);
-      }
-    };
-    renderChart();
-  }, [code, theme]);
-  return <div dangerouslySetInnerHTML={{ __html: svgStr }} />;
-};
 
 export default function NoteEditor() {
   const activeNoteId = useAppStore((s) => s.activeNoteId);
@@ -1014,23 +982,12 @@ export default function NoteEditor() {
                 minHeight: "60vh",
               }}
             >
-              <MDEditor.Markdown
-                source={content || "_No content to preview yet._"}
+              <MarkdownRenderer
+                content={content || "_No content to preview yet._"}
                 style={{
                   backgroundColor: "transparent",
                   color: "var(--text-primary)",
                   whiteSpace: "pre-wrap",
-                }}
-                remarkPlugins={[remarkMath]}
-                rehypePlugins={[rehypeKatex]}
-                components={{
-                  code: ({ inline, className, children, ...props }: any) => {
-                    const match = /language-(\w+)/.exec(className || "");
-                    if (!inline && match && match[1] === "mermaid") {
-                      return <MermaidPreview code={extractText(children).replace(/\n$/, "")} />;
-                    }
-                    return <code className={className} {...props}>{children}</code>;
-                  }
                 }}
               />
             </div>
