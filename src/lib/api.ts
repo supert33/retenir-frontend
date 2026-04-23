@@ -485,10 +485,10 @@ export function exportNoteUrl(noteId: string): string {
   return `${API_BASE}/api/v1/notes/${noteId}/export/pdf`;
 }
 export function exportAnkiUrl(quizId: string): string {
-  return `${API_BASE}/api/v1/quiz/${quizId}/export/anki`;
+  return `${API_BASE}/api/v1/quiz/${encodeURIComponent(quizId)}/export/anki`;
 }
 export async function downloadAnki(quizId: string): Promise<void> {
-  return downloadWithAuth(`/api/v1/quiz/${encodeURIComponent(quizId)}/export/anki`, `quiz-${quizId}.tsv`, true);
+  return downloadWithAuth(exportAnkiUrl(quizId), `quiz-${quizId}.tsv`, true);
 }
 
 // Recall
