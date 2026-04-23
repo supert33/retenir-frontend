@@ -1,5 +1,5 @@
 @import "tailwindcss";
-
+@import "./magic-ui.css";
 @custom-variant dark (&:is(.dark *));
 
 /* ── Theme: Obsidian Dark (default) ─────────────────── */
@@ -131,7 +131,12 @@
 
 html, body {
   height: 100%;
+}
+
+/* Only hide overflow on the dashboard shell, not on landing/auth pages */
+.app-shell {
   overflow: hidden;
+  height: 100%;
 }
 
 body {

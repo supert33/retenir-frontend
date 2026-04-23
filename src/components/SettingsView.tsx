@@ -42,7 +42,7 @@ const FONT_SIZES = [13, 14, 15, 16, 17, 18];
 
 type Tab = "appearance" | "editor" | "account" | "billing" | "integrations" | "privacy";
 
-const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
+const TABS: { id: Tab; label: string; icon: React.ComponentType<{ size?: number; strokeWidth?: number; style?: React.CSSProperties; color?: string }> }[] = [
   { id: "appearance", label: "Appearance", icon: Palette },
   { id: "editor", label: "Editor", icon: Type },
   { id: "account", label: "Account", icon: User },
