@@ -302,8 +302,8 @@ export default function NoteEditor() {
       scene_json: {
         elements: [],
         appState: {
-          viewBackgroundColor: "#0A0A0A",
-          theme: "dark",
+          viewBackgroundColor: "#FAFAF8",
+          theme: "light",
         },
         files: {},
       },
@@ -670,8 +670,8 @@ export default function NoteEditor() {
       <div className="h-full flex items-center justify-center" style={{ background: "var(--bg-primary)" }}>
         <div className="text-center">
           <FileText size={40} strokeWidth={1} className="mx-auto mb-4" style={{ color: "var(--border-accent)" }} />
-          <p className="text-[13px] mb-1" style={{ color: "var(--text-secondary)" }}>No note selected</p>
-          <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+          <p className="text-base mb-1" style={{ color: "var(--text-secondary)" }}>No note selected</p>
+          <p className="text-base" style={{ color: "var(--text-muted)" }}>
             Select a note from the sidebar or create a new one
           </p>
         </div>
@@ -690,13 +690,13 @@ export default function NoteEditor() {
             </button>
           )}
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-medium" style={{ color: saved ? "var(--text-muted)" : "var(--warning)" }}>
+            <span className="text-base font-medium" style={{ color: saved ? "var(--text-muted)" : "var(--warning)" }}>
               {saved ? "Saved" : "Unsaved"}
             </span>
             {settings.showWordCount && (
               <>
-                <span className="text-[11px]" style={{ color: "var(--border-accent)" }}>·</span>
-                <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+                <span className="text-base" style={{ color: "var(--border-accent)" }}>·</span>
+                <span className="text-base" style={{ color: "var(--text-muted)" }}>
                   {wordCount} {wordCount === 1 ? "word" : "words"}
                 </span>
               </>
@@ -707,7 +707,7 @@ export default function NoteEditor() {
           <button
             onClick={handleSmartNote}
             disabled={generating}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium transition-colors"
+            className="flex items-center gap-1.5 px-2.5 py-1 text-base font-medium transition-colors"
             style={{ background: generating ? "var(--bg-tertiary)" : "var(--accent-subtle)", color: "var(--accent)", borderRadius: "var(--radius)" }}
           >
             {generating ? <Loader2 size={13} strokeWidth={1.5} className="animate-spin" /> : <Wand2 size={13} strokeWidth={1.5} />}
@@ -716,7 +716,7 @@ export default function NoteEditor() {
           <button
             onClick={handleBuildStudyPack}
             disabled={buildingStudyPack}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium transition-colors"
+            className="flex items-center gap-1.5 px-2.5 py-1 text-base font-medium transition-colors"
             style={{ background: buildingStudyPack ? "var(--bg-tertiary)" : "var(--accent-subtle)", color: "var(--accent)", borderRadius: "var(--radius)" }}
           >
             {buildingStudyPack ? <Loader2 size={13} strokeWidth={1.5} className="animate-spin" /> : <GraduationCap size={13} strokeWidth={1.5} />}
@@ -725,7 +725,7 @@ export default function NoteEditor() {
           <div className="flex items-center overflow-hidden" style={{ border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
             <button
               onClick={() => setEditorMode("edit")}
-              className="px-2.5 py-1 text-[11px] font-medium"
+              className="px-2.5 py-1 text-base font-medium"
               style={{
                 background: editorMode === "edit" ? "var(--accent-subtle)" : "transparent",
                 color: editorMode === "edit" ? "var(--accent)" : "var(--text-secondary)",
@@ -735,7 +735,7 @@ export default function NoteEditor() {
             </button>
             <button
               onClick={() => setEditorMode("preview")}
-              className="px-2.5 py-1 text-[11px] font-medium"
+              className="px-2.5 py-1 text-base font-medium"
               style={{
                 background: editorMode === "preview" ? "var(--accent-subtle)" : "transparent",
                 color: editorMode === "preview" ? "var(--accent)" : "var(--text-secondary)",
@@ -746,28 +746,28 @@ export default function NoteEditor() {
           </div>
           <button
             onClick={() => void createDrawingForNote()}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium transition-colors"
+            className="flex items-center gap-1.5 px-2.5 py-1 text-base font-medium transition-colors"
             style={{ background: "var(--accent-subtle)", color: "var(--accent)", borderRadius: "var(--radius)" }}
           >
             <PenTool size={13} strokeWidth={1.5} /> Draw
           </button>
           <button
             onClick={() => setShowPdfModal(true)}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium transition-colors"
+            className="flex items-center gap-1.5 px-2.5 py-1 text-base font-medium transition-colors"
             style={{ background: "var(--accent-subtle)", color: "var(--accent)", borderRadius: "var(--radius)" }}
           >
             <FileText size={13} strokeWidth={1.5} /> Embed PDF
           </button>
           <button
             onClick={() => setShowClipModal(true)}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium transition-colors"
+            className="flex items-center gap-1.5 px-2.5 py-1 text-base font-medium transition-colors"
             style={{ background: "var(--accent-subtle)", color: "var(--accent)", borderRadius: "var(--radius)" }}
           >
             <Globe size={13} strokeWidth={1.5} /> Clip Web
           </button>
           <button
             onClick={() => void openHistoryModal()}
-            className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium transition-colors"
+            className="flex items-center gap-1.5 px-2.5 py-1 text-base font-medium transition-colors"
             style={{ background: "var(--accent-subtle)", color: "var(--accent)", borderRadius: "var(--radius)" }}
           >
             <History size={13} strokeWidth={1.5} /> History
@@ -777,7 +777,7 @@ export default function NoteEditor() {
             <button
               onClick={() => setShowTemplates(s => !s)}
               title="Note Templates"
-              className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1 text-base font-medium transition-colors"
                 style={{
                   background: 'transparent',
                   border: '1px solid var(--border)',
@@ -790,7 +790,7 @@ export default function NoteEditor() {
             {showTemplates && (
               <div style={{ position: 'absolute', top: '100%', left: 0, zIndex: 100,
                             background: 'var(--bg-secondary)', border: '1px solid var(--border)',
-                            borderRadius: 8, padding: 8, minWidth: 160, boxShadow: '0 4px 16px rgba(0,0,0,0.2)' }}>
+                            borderRadius: 8, padding: 8, minWidth: 160, boxShadow: '0 4px 16px rgba(0,0,0,0.06)' }}>
                 {Object.keys(NOTE_TEMPLATES).map(key => (
                   <div key={key} onClick={() => insertTemplate(key)}
                     style={{ padding: '6px 10px', cursor: 'pointer', borderRadius: 4, fontSize: 13,
@@ -807,7 +807,7 @@ export default function NoteEditor() {
           <div className="relative">
             <button
               onClick={() => setShowExportMenu((v) => !v)}
-              className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1 text-base font-medium transition-colors"
               style={{ background: "var(--accent-subtle)", color: "var(--accent)", borderRadius: "var(--radius)" }}
             >
               <Download size={13} strokeWidth={1.5} /> Export
@@ -819,7 +819,7 @@ export default function NoteEditor() {
               >
                 <button
                   onClick={() => handleExport("md")}
-                  className="w-full text-left px-3 py-2 text-[12px] transition-colors flex items-center gap-2"
+                  className="w-full text-left px-3 py-2 text-base transition-colors flex items-center gap-2"
                   style={{ color: "var(--text-primary)" }}
                   onMouseEnter={(e) => { e.currentTarget.style.background = "var(--bg-tertiary)"; }}
                   onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
@@ -828,7 +828,7 @@ export default function NoteEditor() {
                 </button>
                 <button
                   onClick={() => handleExport("json")}
-                  className="w-full text-left px-3 py-2 text-[12px] transition-colors flex items-center gap-2"
+                  className="w-full text-left px-3 py-2 text-base transition-colors flex items-center gap-2"
                   style={{ color: "var(--text-primary)" }}
                   onMouseEnter={(e) => { e.currentTarget.style.background = "var(--bg-tertiary)"; }}
                   onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
@@ -915,7 +915,7 @@ export default function NoteEditor() {
                   title={a.label}
                   onClick={() => void handleAiAction(a.type)}
                   disabled={aiLoading !== null}
-                  className="flex items-center gap-1 px-2 py-1 rounded transition-colors text-[10px] font-medium"
+                  className="flex items-center gap-1 px-2 py-1 rounded transition-colors text-micro font-display font-bold font-medium"
                   style={{
                     color: aiLoading === a.type ? "var(--accent)" : "var(--text-secondary)",
                     background: aiLoading === a.type ? "var(--accent-subtle)" : "transparent",
@@ -935,7 +935,7 @@ export default function NoteEditor() {
           </div>
         )}
 
-        <div className="w-full max-w-screen-xl mx-auto flex flex-col h-full" style={{ padding: "48px 48px 120px" }}>
+        <div className="w-full max-w-[1128px] mx-auto flex flex-col h-full" style={{ padding: "48px 48px 120px" }}>
           {/* Title */}
           <input
             type="text"
@@ -996,16 +996,16 @@ export default function NoteEditor() {
           <div className="mt-8 space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--text-muted)" }}>
+                <p className="text-base font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--text-muted)" }}>
                   Drawings
                 </p>
-                <p className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
+                <p className="text-base" style={{ color: "var(--text-secondary)" }}>
                   Type /draw and press Enter, or use the Draw button.
                 </p>
               </div>
               <button
                 onClick={() => void createDrawingForNote()}
-                className="flex items-center gap-1.5 px-3 py-2 rounded text-[12px] font-medium"
+                className="flex items-center gap-1.5 px-4 py-2 premium-hover rounded text-base font-medium"
                 style={{ background: "var(--bg-secondary)", color: "var(--text-primary)", border: "1px solid var(--border)" }}
               >
                 <Shapes size={14} strokeWidth={1.5} />
@@ -1015,29 +1015,29 @@ export default function NoteEditor() {
 
             {noteDrawings.length === 0 && (
               <div className="px-4 py-4 rounded-lg" style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)" }}>
-                <p className="text-[12px] font-medium" style={{ color: "var(--text-primary)" }}>No diagrams linked yet</p>
-                <p className="text-[12px] mt-1" style={{ color: "var(--text-secondary)" }}>
+                <p className="text-base font-medium" style={{ color: "var(--text-primary)" }}>No diagrams linked yet</p>
+                <p className="text-base mt-1" style={{ color: "var(--text-secondary)" }}>
                   Add a labelled diagram, mind map, flowchart, or timeline directly to this note.
                 </p>
               </div>
             )}
 
             {noteDrawings.map((drawing) => (
-              <div key={drawing.id} className="p-3 rounded-lg" style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)" }}>
+              <div key={drawing.id} className="p-4 rounded-lg premium-hover" style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)" }}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[13px] font-medium truncate" style={{ color: "var(--text-primary)" }}>
+                    <p className="text-base font-medium truncate" style={{ color: "var(--text-primary)" }}>
                       {drawing.title}
                     </p>
-                    <p className="text-[11px] mt-1" style={{ color: "var(--text-muted)" }}>
+                    <p className="text-base mt-1" style={{ color: "var(--text-muted)" }}>
                       {(drawing.detected_type || "freeform").replace("_", " ")} · {drawing.related_note_ids.length} related notes
                     </p>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
-                    <button onClick={() => setEditingDrawingId(drawing.id)} className="text-[11px] font-medium" style={{ color: "var(--accent)" }}>Open</button>
-                    <button onClick={() => void handleGenerateDrawingQuiz(drawing.id)} className="text-[11px] font-medium" style={{ color: "var(--accent)" }}>Quiz</button>
-                    <button onClick={() => void handleConvertDrawingToNote(drawing.id)} className="text-[11px] font-medium" style={{ color: "var(--accent)" }}>Convert</button>
-                    <button onClick={() => void handleDeleteDrawing(drawing.id)} className="text-[11px] font-medium" style={{ color: "var(--error)" }}>Remove</button>
+                    <button onClick={() => setEditingDrawingId(drawing.id)} className="text-base font-medium" style={{ color: "var(--accent)" }}>Open</button>
+                    <button onClick={() => void handleGenerateDrawingQuiz(drawing.id)} className="text-base font-medium" style={{ color: "var(--accent)" }}>Quiz</button>
+                    <button onClick={() => void handleConvertDrawingToNote(drawing.id)} className="text-base font-medium" style={{ color: "var(--accent)" }}>Convert</button>
+                    <button onClick={() => void handleDeleteDrawing(drawing.id)} className="text-base font-medium" style={{ color: "var(--error)" }}>Remove</button>
                   </div>
                 </div>
                 {drawing.svg_cache ? (
@@ -1051,19 +1051,19 @@ export default function NoteEditor() {
                 ) : (
                   <button
                     onClick={() => setEditingDrawingId(drawing.id)}
-                    className="w-full mt-3 px-4 py-6 rounded-lg text-[12px]"
+                    className="w-full mt-3 px-4 py-6 rounded-lg text-base"
                     style={{ background: "var(--bg-tertiary)", border: "1px dashed var(--border-accent)", color: "var(--text-muted)" }}
                   >
                     Open canvas to start drawing
                   </button>
                 )}
                 {drawing.enhanced_description ? (
-                  <div className="mt-3 flex items-start gap-2 text-[12px]" style={{ color: "var(--text-secondary)" }}>
+                  <div className="mt-3 flex items-start gap-2 text-base" style={{ color: "var(--text-secondary)" }}>
                     <Sparkles size={13} strokeWidth={1.5} className="mt-0.5 flex-shrink-0" style={{ color: "var(--accent)" }} />
                     <p>{drawing.enhanced_description}</p>
                   </div>
                 ) : drawing.description ? (
-                  <div className="mt-3 flex items-start gap-2 text-[12px]" style={{ color: "var(--text-secondary)" }}>
+                  <div className="mt-3 flex items-start gap-2 text-base" style={{ color: "var(--text-secondary)" }}>
                     <Sparkles size={13} strokeWidth={1.5} className="mt-0.5 flex-shrink-0" style={{ color: "var(--accent)" }} />
                     <p>{drawing.description}</p>
                   </div>
@@ -1073,11 +1073,11 @@ export default function NoteEditor() {
                   <div className="mt-3">
                     <div className="flex items-center gap-1.5 mb-1.5">
                       <CircleAlert size={12} style={{ color: "var(--warning)" }} />
-                      <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Missing Concepts</span>
+                      <span className="text-micro font-display font-bold font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Missing Concepts</span>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {drawing.missing_concepts.map((concept, i) => (
-                        <span key={i} className="px-2 py-0.5 rounded text-[10px]" style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}>
+                        <span key={i} className="px-2 py-0.5 rounded text-micro font-display font-bold" style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}>
                           {concept}
                         </span>
                       ))}
@@ -1089,11 +1089,11 @@ export default function NoteEditor() {
                   <div className="mt-3">
                     <div className="flex items-center gap-1.5 mb-1.5">
                       <Lightbulb size={12} style={{ color: "var(--accent)" }} />
-                      <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Study Tips</span>
+                      <span className="text-micro font-display font-bold font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Study Tips</span>
                     </div>
                     <ul className="space-y-1">
                       {drawing.study_tips.map((tip, i) => (
-                        <li key={i} className="text-[11px] leading-relaxed flex items-start gap-2" style={{ color: "var(--text-secondary)" }}>
+                        <li key={i} className="text-base leading-relaxed flex items-start gap-2" style={{ color: "var(--text-secondary)" }}>
                           <span className="mt-1.5 w-1 h-1 rounded-full flex-shrink-0" style={{ background: "var(--accent)" }} />
                           {tip}
                         </li>
@@ -1107,7 +1107,7 @@ export default function NoteEditor() {
             {/* Render Embedded PDFs */}
             {embeddedPdfIds.length > 0 && (
               <div className="mt-8">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] mb-2" style={{ color: "var(--text-muted)" }}>
+                <p className="text-base font-semibold uppercase tracking-[0.08em] mb-2" style={{ color: "var(--text-muted)" }}>
                   Embedded Documents
                 </p>
                 {embeddedPdfIds.map(pdfId => (
@@ -1150,7 +1150,7 @@ export default function NoteEditor() {
                            }
                          }}
                          disabled={analyzingPdfId === pdfId}
-                         className="px-3 py-1.5 rounded text-[11px] font-medium shadow-md flex items-center gap-1.5"
+                         className="px-3 py-1.5 rounded text-base font-medium shadow-md flex items-center gap-1.5"
                          style={{ background: "var(--accent)", color: "white" }}
                        >
                          {analyzingPdfId === pdfId ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
@@ -1160,7 +1160,7 @@ export default function NoteEditor() {
                          onClick={() => {
                            setContent(prev => prev.replace(new RegExp(`\\[\\[pdf:${pdfId}\\]\\]\\s*`, "g"), ""));
                          }}
-                         className="px-3 py-1.5 rounded text-[11px] font-medium shadow-md flex items-center gap-1.5"
+                         className="px-3 py-1.5 rounded text-base font-medium shadow-md flex items-center gap-1.5"
                          style={{ background: "var(--error)", color: "white" }}
                        >
                          <Trash2 size={12} /> Remove
@@ -1200,7 +1200,7 @@ export default function NoteEditor() {
               <span key={t} className="backlink-pill">{t}</span>
             ))
           ) : (
-            <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>Tags will be auto-generated</span>
+            <span className="text-base" style={{ color: "var(--text-muted)" }}>Tags will be auto-generated</span>
           )}
         </div>
       </div>
@@ -1214,12 +1214,12 @@ export default function NoteEditor() {
       )}
 
       {showClipModal && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ background: "var(--bg-elevated)", border: "1px solid var(--border-accent)", borderRadius: 12, padding: 24, width: 440, boxShadow: "0 8px 32px rgba(0,0,0,0.3)" }}>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.15)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ background: "var(--bg-elevated)", border: "1px solid var(--border-accent)", borderRadius: 12, padding: 24, width: 440, boxShadow: "0 8px 32px rgba(0,0,0,0.08)" }}>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Globe size={16} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
-                <span className="text-[14px] font-semibold" style={{ color: "var(--text-primary)" }}>Clip Webpage</span>
+                <span className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>Clip Webpage</span>
               </div>
               <button onClick={() => { setShowClipModal(false); setClipUrl(""); }} style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--text-muted)" }}>
                 <X size={16} strokeWidth={1.5} />
@@ -1232,21 +1232,21 @@ export default function NoteEditor() {
               value={clipUrl}
               onChange={(e) => setClipUrl(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") void handleWebClip(); if (e.key === "Escape") { setShowClipModal(false); setClipUrl(""); } }}
-              className="w-full px-3 py-2 text-[13px] outline-none mb-4"
+              className="w-full px-3 py-2 text-base outline-none mb-4"
               style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-primary)", borderRadius: "var(--radius)" }}
             />
             <div className="flex gap-3">
               <button
                 onClick={() => void handleWebClip()}
                 disabled={clipping || !clipUrl.trim()}
-                className="flex-1 py-2 text-[13px] font-semibold rounded disabled:opacity-40"
+                className="flex-1 py-2 text-base font-semibold rounded disabled:opacity-40"
                 style={{ background: "var(--accent)", color: "white" }}
               >
                 {clipping ? "Clipping..." : "Clip & Append to Note"}
               </button>
               <button
                 onClick={() => { setShowClipModal(false); setClipUrl(""); }}
-                className="px-4 py-2 text-[13px] font-medium rounded"
+                className="px-4 py-2 text-base font-medium rounded"
                 style={{ background: "var(--bg-tertiary)", color: "var(--text-secondary)", border: "1px solid var(--border)" }}
               >
                 Cancel
@@ -1257,12 +1257,12 @@ export default function NoteEditor() {
       )}
 
       {showPdfModal && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ background: "var(--bg-elevated)", border: "1px solid var(--border-accent)", borderRadius: 12, padding: 24, width: 440, boxShadow: "0 8px 32px rgba(0,0,0,0.3)" }}>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.15)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ background: "var(--bg-elevated)", border: "1px solid var(--border-accent)", borderRadius: 12, padding: 24, width: 440, boxShadow: "0 8px 32px rgba(0,0,0,0.08)" }}>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <FileText size={16} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
-                <span className="text-[14px] font-semibold" style={{ color: "var(--text-primary)" }}>Embed PDF</span>
+                <span className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>Embed PDF</span>
               </div>
               <button onClick={() => setShowPdfModal(false)} style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--text-muted)" }}>
                 <X size={16} strokeWidth={1.5} />
@@ -1271,7 +1271,7 @@ export default function NoteEditor() {
             
             <div className="max-h-60 overflow-y-auto mb-4 border rounded p-2" style={{ borderColor: 'var(--border)' }}>
               {documents.filter(d => d.content_type?.includes('pdf')).length === 0 ? (
-                <p className="text-[12px] text-center py-4" style={{ color: "var(--text-muted)" }}>No PDFs uploaded yet. Upload one below.</p>
+                <p className="text-base text-center py-4" style={{ color: "var(--text-muted)" }}>No PDFs uploaded yet. Upload one below.</p>
               ) : (
                 <div className="flex flex-col gap-2">
                   {documents.filter(d => d.content_type?.includes('pdf')).map(doc => (
@@ -1281,11 +1281,11 @@ export default function NoteEditor() {
                         insertTextAtCursor(`[[pdf:${doc.id}]]\n`);
                         setShowPdfModal(false);
                       }}
-                      className="text-left px-3 py-2 text-[12px] rounded hover:bg-[var(--bg-tertiary)] flex items-center justify-between cursor-pointer"
+                      className="text-left px-3 py-2 text-base rounded hover:bg-[var(--bg-tertiary)] flex items-center justify-between cursor-pointer"
                       style={{ color: "var(--text-primary)", border: "1px solid var(--border)" }}
                     >
                       <span className="truncate flex-1 font-semibold">{doc.filename}</span>
-                      <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>{new Date(doc.created_at).toLocaleDateString()}</span>
+                      <span className="text-micro font-display font-bold" style={{ color: "var(--text-muted)" }}>{new Date(doc.created_at).toLocaleDateString()}</span>
                     </button>
                   ))}
                 </div>
@@ -1293,7 +1293,7 @@ export default function NoteEditor() {
             </div>
 
             <div className="pt-2 border-t flex flex-col items-center" style={{ borderColor: 'var(--border)' }}>
-              <label className="w-full text-center py-2 text-[13px] font-semibold rounded cursor-pointer transition-opacity text-white" style={{ background: "var(--accent)", opacity: pdfUploading ? 0.6 : 1 }}>
+              <label className="w-full text-center py-2 text-base font-semibold rounded cursor-pointer transition-opacity text-white" style={{ background: "var(--accent)", opacity: pdfUploading ? 0.6 : 1 }}>
                 {pdfUploading ? "Uploading..." : "Upload New PDF"}
                 <input 
                   type="file" 
@@ -1332,38 +1332,38 @@ export default function NoteEditor() {
       )}
 
       {showHistoryModal && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ background: "var(--bg-elevated)", border: "1px solid var(--border-accent)", borderRadius: 12, padding: 24, width: 520, maxHeight: "75vh", overflowY: "auto", boxShadow: "0 8px 32px rgba(0,0,0,0.3)" }}>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.15)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ background: "var(--bg-elevated)", border: "1px solid var(--border-accent)", borderRadius: 12, padding: 24, width: 520, maxHeight: "75vh", overflowY: "auto", boxShadow: "0 8px 32px rgba(0,0,0,0.08)" }}>
             <div className="flex items-center justify-between mb-4">
               <div>
-                <div className="text-[14px] font-semibold" style={{ color: "var(--text-primary)" }}>Version History</div>
-                <div className="text-[11px] mt-0.5" style={{ color: "var(--text-muted)" }}>Restore a previous snapshot of this note.</div>
+                <div className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>Version History</div>
+                <div className="text-base mt-0.5" style={{ color: "var(--text-muted)" }}>Restore a previous snapshot of this note.</div>
               </div>
               <button onClick={() => setShowHistoryModal(false)} style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--text-muted)" }}>
                 <X size={16} strokeWidth={1.5} />
               </button>
             </div>
             {loadingHistory ? (
-              <p className="text-[12px]" style={{ color: "var(--text-muted)" }}>Loading history...</p>
+              <p className="text-base" style={{ color: "var(--text-muted)" }}>Loading history...</p>
             ) : noteVersions.length === 0 ? (
-              <p className="text-[12px]" style={{ color: "var(--text-muted)" }}>No saved versions yet.</p>
+              <p className="text-base" style={{ color: "var(--text-muted)" }}>No saved versions yet.</p>
             ) : (
               <div className="flex flex-col gap-2">
                 {noteVersions.map((version) => (
                   <div key={version.id} className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg"
                     style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)" }}>
                     <div>
-                      <div className="text-[12px] font-medium" style={{ color: "var(--text-primary)" }}>
+                      <div className="text-base font-medium" style={{ color: "var(--text-primary)" }}>
                         {new Date(version.created_at).toLocaleString()}
                       </div>
-                      <div className="text-[11px] mt-0.5" style={{ color: "var(--text-muted)" }}>
+                      <div className="text-base mt-0.5" style={{ color: "var(--text-muted)" }}>
                         Snapshot {version.id.slice(0, 8)}
                       </div>
                     </div>
                     <button
                       onClick={() => void handleRestoreVersion(version.id)}
                       disabled={restoringVersionId === version.id}
-                      className="px-3 py-1.5 rounded text-[11px] font-medium"
+                      className="px-3 py-1.5 rounded text-base font-medium"
                       style={{ background: "var(--accent-subtle)", color: "var(--accent)", opacity: restoringVersionId === version.id ? 0.6 : 1 }}
                     >
                       {restoringVersionId === version.id ? "Restoring..." : "Restore"}

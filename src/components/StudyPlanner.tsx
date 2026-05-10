@@ -272,22 +272,20 @@ export default function StudyPlanner() {
             </button>
           )}
           <Calendar size={16} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
-          <span className="text-[13px] font-semibold">Study Planner</span>
+          <span className="text-base font-semibold">Study Planner</span>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-1 px-2.5 py-1 rounded text-[12px] font-medium"
-            style={{ background: "var(--accent-subtle)", color: "var(--accent)", border: "1px solid var(--border)" }}
+            className="btn-primary py-1.5 px-3 text-xs"
           >
-            <Plus size={13} strokeWidth={1.5} /> Add Session
+            <Plus size={14} strokeWidth={2} /> Add Session
           </button>
           <button
             onClick={() => setShowExamPanel(true)}
-            className="flex items-center gap-1 px-2.5 py-1 rounded text-[12px] font-medium"
-            style={{ background: "var(--bg-secondary)", color: "var(--text-secondary)", border: "1px solid var(--border)" }}
+            className="btn-secondary py-1.5 px-3 text-xs"
           >
-            <Flag size={13} strokeWidth={1.5} /> Exams
+            <Flag size={14} strokeWidth={2} /> Exams
           </button>
           <button
             onClick={async () => {
@@ -297,27 +295,29 @@ export default function StudyPlanner() {
                 alert('Failed to export ICS');
               }
             }}
-            style={{
-              padding: '6px 12px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--bg-tertiary)',
-              color: 'var(--text-secondary)', fontSize: 12, textDecoration: 'none', display: 'inline-block'
-            }}>
-            📅 Export ICS
+            className="btn-secondary py-1.5 px-3 text-xs"
+          >
+            <Calendar size={14} strokeWidth={2} className="text-[var(--text-muted)]" /> Export ICS
           </button>
-          <button onClick={() => setWeekOffset((w) => w - 1)}
-            className="p-1 rounded hover:bg-[var(--bg-tertiary)]" style={{ color: "var(--text-muted)" }}>
-            <ChevronLeft size={16} strokeWidth={1.5} />
-          </button>
-          <button onClick={() => setWeekOffset(0)}
-            className="px-2 py-0.5 rounded text-[12px]"
-            style={{ color: weekOffset === 0 ? "var(--accent)" : "var(--text-secondary)", background: weekOffset === 0 ? "var(--accent-subtle)" : "transparent" }}>
-            This Week
-          </button>
-          <button onClick={() => setWeekOffset((w) => w + 1)}
-            className="p-1 rounded hover:bg-[var(--bg-tertiary)]" style={{ color: "var(--text-muted)" }}>
-            <ChevronRight size={16} strokeWidth={1.5} />
-          </button>
+          
+          <div className="flex items-center gap-1 bg-[var(--bg-secondary)] border border-[var(--border)] rounded-md p-0.5 ml-2">
+            <button onClick={() => setWeekOffset((w) => w - 1)}
+              className="p-1 rounded hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] transition-colors">
+              <ChevronLeft size={16} strokeWidth={1.5} />
+            </button>
+            <button onClick={() => setWeekOffset(0)}
+              className="px-2 py-1 rounded text-xs font-semibold transition-colors"
+              style={{ color: weekOffset === 0 ? "var(--accent)" : "var(--text-secondary)", background: weekOffset === 0 ? "var(--accent-subtle)" : "transparent" }}>
+              This Week
+            </button>
+            <button onClick={() => setWeekOffset((w) => w + 1)}
+              className="p-1 rounded hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] transition-colors">
+              <ChevronRight size={16} strokeWidth={1.5} />
+            </button>
+          </div>
+          
           {!agentPanelOpen && (
-            <button onClick={toggleAgentPanel} className="p-1 rounded hover:bg-[var(--bg-tertiary)]" style={{ color: "var(--text-muted)" }}>
+            <button onClick={toggleAgentPanel} className="p-1 rounded hover:bg-[var(--bg-tertiary)] ml-2 text-[var(--text-muted)] transition-colors">
               <PanelRight size={16} strokeWidth={1.5} />
             </button>
           )}
@@ -325,16 +325,16 @@ export default function StudyPlanner() {
       </div>
 
       {/* Stats bar */}
-      <div className="flex items-center gap-6 px-4 py-2.5" style={{ borderBottom: "1px solid var(--border)", background: "var(--bg-secondary)" }}>
+      <div className="flex items-center gap-6 px-4 py-3" style={{ borderBottom: "1px solid var(--border)", background: "var(--bg-secondary)" }}>
         <div className="flex items-center gap-2">
           <Clock size={12} strokeWidth={1.5} style={{ color: "var(--text-muted)" }} />
-          <span className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
+          <span className="text-base" style={{ color: "var(--text-secondary)" }}>
             {Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m planned
           </span>
         </div>
         <div className="flex items-center gap-2">
           <Target size={12} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
-          <span className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
+          <span className="text-base" style={{ color: "var(--text-secondary)" }}>
             {Math.floor(completedMinutes / 60)}h {completedMinutes % 60}m done
           </span>
         </div>
@@ -342,7 +342,7 @@ export default function StudyPlanner() {
         <div className="flex-1" />
         <div className="flex items-center gap-3">
           {Object.entries(METHOD_COLORS).map(([method, color]) => (
-            <div key={method} className="flex items-center gap-1 text-[10px]" style={{ color: "var(--text-muted)" }}>
+            <div key={method} className="flex items-center gap-1 text-micro font-display font-bold" style={{ color: "var(--text-muted)" }}>
               <div className="w-2.5 h-2.5 rounded-sm" style={{ background: color }} />
               {method}
             </div>
@@ -360,15 +360,15 @@ export default function StudyPlanner() {
         <div className="min-w-[700px]">
           {/* Day headers */}
           <div className="grid grid-cols-8 sticky top-0 z-10" style={{ background: "var(--bg-secondary)", borderBottom: "1px solid var(--border)" }}>
-            <div className="p-2 text-[11px]" style={{ color: "var(--text-muted)" }} />
+            <div className="p-2 text-base" style={{ color: "var(--text-muted)" }} />
             {weekDates.map((date, i) => {
               const isToday = date.toDateString() === new Date().toDateString();
               return (
                 <div key={i} className="p-2 text-center">
-                  <p className="text-[11px] font-medium" style={{ color: isToday ? "var(--accent)" : "var(--text-muted)" }}>
+                  <p className="text-base font-medium" style={{ color: isToday ? "var(--accent)" : "var(--text-muted)" }}>
                     {DAYS[i]}
                   </p>
-                  <p className={`text-[13px] font-semibold mt-0.5 ${isToday ? "w-6 h-6 rounded-full mx-auto flex items-center justify-center" : ""}`}
+                  <p className={`text-base font-semibold mt-0.5 ${isToday ? "w-6 h-6 rounded-full mx-auto flex items-center justify-center" : ""}`}
                     style={{
                       color: isToday ? "white" : "var(--text-secondary)",
                       background: isToday ? "var(--accent)" : "transparent",
@@ -384,7 +384,7 @@ export default function StudyPlanner() {
           {HOURS.map((hour) => (
             <div key={hour} className="grid grid-cols-8" style={{ borderBottom: "1px solid var(--border-subtle)" }}>
               <div className="p-2 text-right pr-3">
-                <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>
+                <span className="text-micro font-display font-bold" style={{ color: "var(--text-muted)" }}>
                   {hour > 12 ? `${hour - 12}pm` : hour === 12 ? "12pm" : `${hour}am`}
                 </span>
               </div>
@@ -398,7 +398,7 @@ export default function StudyPlanner() {
                         <div key={session.id}>
                           <button
                             onClick={() => toggleComplete(session.id)}
-                            className="w-full text-left px-2 py-1.5 rounded text-[11px] transition-all hover:brightness-110 mb-0.5 last:mb-0"
+                            className="w-full text-left px-2 py-1.5 rounded text-base transition-all hover:brightness-110 mb-0.5 last:mb-0"
                             style={{
                               background: METHOD_COLORS[session.method] || "var(--accent)",
                               opacity: session.completed ? 0.35 : DIFFICULTY_OPACITY[session.difficulty],
@@ -454,8 +454,8 @@ export default function StudyPlanner() {
 
           {weekSessions.length === 0 && (
             <div className="p-10 text-center" style={{ color: "var(--text-muted)" }}>
-              <p className="text-[13px] font-medium mb-1">No study sessions for this week</p>
-              <p className="text-[11px]">
+              <p className="text-base font-medium mb-1">No study sessions for this week</p>
+              <p className="text-base">
                 Generate a study pack from a note, or click{" "}
                 <button
                   onClick={() => setShowAddModal(true)}
@@ -473,63 +473,56 @@ export default function StudyPlanner() {
 
       {/* Add Session Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: "rgba(0,0,0,0.7)" }}>
-          <div
-            className="w-full max-w-md p-6 rounded-xl"
-            style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)" }}
-          >
-            <div className="flex items-center justify-between mb-5">
-              <h2 className="text-[15px] font-semibold" style={{ color: "var(--text-primary)" }}>Add Study Session</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm">
+          <div className="w-full max-w-md surface-elevated p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">Add Study Session</h2>
               <button onClick={() => { setShowAddModal(false); setForm(DEFAULT_FORM); }}
-                className="p-1 rounded" style={{ color: "var(--text-muted)" }}>
-                <X size={16} strokeWidth={1.5} />
+                className="p-1.5 rounded-md hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] transition-colors">
+                <X size={16} strokeWidth={2} />
               </button>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1" style={{ color: "var(--text-muted)" }}>Subject</label>
+                <label className="micro-label">Subject</label>
                 <input
                   type="text"
                   value={form.subject}
                   onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}
                   placeholder="e.g. Chemistry"
-                  className="w-full px-3 py-2 text-[13px] outline-none"
-                  style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-primary)", borderRadius: "var(--radius)" }}
+                  className="w-full focus-ring"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1" style={{ color: "var(--text-muted)" }}>Topic</label>
+                <label className="micro-label">Topic</label>
                 <input
                   type="text"
                   value={form.topic}
                   onChange={(e) => setForm((f) => ({ ...f, topic: e.target.value }))}
                   placeholder="e.g. Krebs Cycle"
-                  className="w-full px-3 py-2 text-[13px] outline-none"
-                  style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-primary)", borderRadius: "var(--radius)" }}
+                  className="w-full focus-ring"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1" style={{ color: "var(--text-muted)" }}>Day</label>
+                  <label className="micro-label">Day</label>
                   <select
                     value={form.day_of_week}
                     onChange={(e) => setForm((f) => ({ ...f, day_of_week: Number(e.target.value) }))}
-                    className="w-full px-3 py-2 text-[13px] outline-none"
-                    style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-primary)", borderRadius: "var(--radius)" }}
+                    className="w-full focus-ring"
                   >
                     {DAYS.map((d, i) => <option key={i} value={i}>{d}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1" style={{ color: "var(--text-muted)" }}>Time</label>
+                  <label className="micro-label">Time</label>
                   <select
                     value={form.hour}
                     onChange={(e) => setForm((f) => ({ ...f, hour: Number(e.target.value) }))}
-                    className="w-full px-3 py-2 text-[13px] outline-none"
-                    style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-primary)", borderRadius: "var(--radius)" }}
+                    className="w-full focus-ring"
                   >
                     {HOURS.map((h) => (
                       <option key={h} value={h}>
@@ -540,14 +533,13 @@ export default function StudyPlanner() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1" style={{ color: "var(--text-muted)" }}>Method</label>
+                  <label className="micro-label">Method</label>
                   <select
                     value={form.method}
                     onChange={(e) => setForm((f) => ({ ...f, method: e.target.value as NewSessionForm["method"] }))}
-                    className="w-full px-3 py-2 text-[13px] outline-none"
-                    style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-primary)", borderRadius: "var(--radius)" }}
+                    className="w-full focus-ring"
                   >
                     <option value="review">Review</option>
                     <option value="quiz">Quiz</option>
@@ -556,23 +548,21 @@ export default function StudyPlanner() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1" style={{ color: "var(--text-muted)" }}>Duration</label>
+                  <label className="micro-label">Duration</label>
                   <select
                     value={form.duration_minutes}
                     onChange={(e) => setForm((f) => ({ ...f, duration_minutes: Number(e.target.value) }))}
-                    className="w-full px-3 py-2 text-[13px] outline-none"
-                    style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-primary)", borderRadius: "var(--radius)" }}
+                    className="w-full focus-ring"
                   >
-                    {[15, 25, 30, 45, 60, 90, 120].map((m) => <option key={m} value={m}>{m}min</option>)}
+                    {[15, 25, 30, 45, 60, 90, 120].map((m) => <option key={m} value={m}>{m}m</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1" style={{ color: "var(--text-muted)" }}>Difficulty</label>
+                  <label className="micro-label">Difficulty</label>
                   <select
                     value={form.difficulty}
                     onChange={(e) => setForm((f) => ({ ...f, difficulty: e.target.value as NewSessionForm["difficulty"] }))}
-                    className="w-full px-3 py-2 text-[13px] outline-none"
-                    style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-primary)", borderRadius: "var(--radius)" }}
+                    className="w-full focus-ring"
                   >
                     <option value="easy">Easy</option>
                     <option value="medium">Medium</option>
@@ -582,19 +572,17 @@ export default function StudyPlanner() {
               </div>
             </div>
 
-            <div className="flex gap-3 mt-6">
+            <div className="flex gap-3 mt-8">
               <button
                 onClick={handleAddSession}
                 disabled={saving || !form.subject.trim() || !form.topic.trim()}
-                className="flex-1 py-2.5 text-[13px] font-semibold rounded disabled:opacity-40 transition-colors"
-                style={{ background: "var(--accent)", color: "white" }}
+                className="btn-primary flex-1"
               >
                 {saving ? "Adding..." : "Add Session"}
               </button>
               <button
                 onClick={() => { setShowAddModal(false); setForm(DEFAULT_FORM); }}
-                className="px-4 py-2.5 text-[13px] font-medium rounded"
-                style={{ background: "var(--bg-tertiary)", color: "var(--text-secondary)", border: "1px solid var(--border)" }}
+                className="btn-secondary"
               >
                 Cancel
               </button>
@@ -605,85 +593,85 @@ export default function StudyPlanner() {
 
       {/* Exam dates panel */}
       {showExamPanel && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <div style={{ background: "var(--bg-elevated)", border: "1px solid var(--border-accent)", borderRadius: 12, padding: 24, width: 480, maxHeight: "80vh", overflowY: "auto", boxShadow: "0 8px 32px rgba(0,0,0,0.3)" }}>
-            <div className="flex items-center justify-between mb-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm">
+          <div className="w-full max-w-md surface-elevated p-6 max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-2">
-                <Flag size={16} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
-                <span className="text-[14px] font-semibold" style={{ color: "var(--text-primary)" }}>Exam Dates</span>
+                <div className="w-8 h-8 rounded-lg bg-[var(--accent-subtle)] text-[var(--accent)] flex items-center justify-center">
+                  <Flag size={16} strokeWidth={2} />
+                </div>
+                <h2 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">Exam Dates</h2>
               </div>
-              <button onClick={() => setShowExamPanel(false)} style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--text-muted)" }}>
-                <X size={16} strokeWidth={1.5} />
+              <button onClick={() => setShowExamPanel(false)} className="p-1.5 rounded-md hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] transition-colors">
+                <X size={16} strokeWidth={2} />
               </button>
             </div>
 
             {/* Upcoming exams list */}
             {exams.length > 0 ? (
-              <div className="mb-5 flex flex-col gap-2">
+              <div className="mb-8 flex flex-col gap-3">
                 {[...exams].sort((a, b) => a.exam_date.localeCompare(b.exam_date)).map((exam) => (
-                  <div key={exam.id} className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg"
-                    style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)" }}>
-                    <div>
-                      <div className="text-[13px] font-medium" style={{ color: "var(--text-primary)" }}>{exam.subject}</div>
-                      {exam.notes && <div className="text-[11px] mt-0.5" style={{ color: "var(--text-muted)" }}>{exam.notes}</div>}
-                      <div className="text-[11px] mt-1" style={{ color: "var(--text-muted)" }}>
-                        {Math.max(0, Math.ceil((new Date(`${exam.exam_date}T00:00:00`).getTime() - Date.now()) / 86400000))} day(s) remaining
+                  <div key={exam.id} className="flex items-center justify-between gap-4 p-4 rounded-xl surface-card group transition-all hover:border-[var(--border-accent)]">
+                    <div className="min-w-0">
+                      <div className="text-[13px] font-semibold text-[var(--text-primary)] truncate">{exam.subject}</div>
+                      {exam.notes && <div className="text-[11px] mt-0.5 text-[var(--text-muted)] truncate">{exam.notes}</div>}
+                      <div className="text-[11px] font-medium mt-1.5 text-[var(--accent)] bg-[var(--accent-subtle)] px-2 py-0.5 rounded-full inline-block">
+                        {Math.max(0, Math.ceil((new Date(`${exam.exam_date}T00:00:00`).getTime() - Date.now()) / 86400000))} day(s) left
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-col items-end gap-2 shrink-0">
+                      <div className="text-[12px] font-bold tabular-nums text-[var(--text-secondary)]">
+                        {new Date(exam.exam_date + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                      </div>
                       <button
                         onClick={() => void handlePremortem(exam)}
                         disabled={runningPremortemFor === exam.id}
-                        className="px-2.5 py-1 rounded text-[11px] font-medium"
-                        style={{ background: "var(--accent-subtle)", color: "var(--accent)", opacity: runningPremortemFor === exam.id ? 0.6 : 1 }}
+                        className="text-[11px] font-semibold text-[var(--accent)] hover:underline opacity-0 group-hover:opacity-100 transition-opacity"
                       >
-                        {runningPremortemFor === exam.id ? "Running..." : "Pre-mortem"}
+                        {runningPremortemFor === exam.id ? "Running..." : "Run Pre-mortem"}
                       </button>
-                      <div className="text-[12px] font-semibold tabular-nums" style={{ color: "var(--accent)" }}>
-                        {new Date(exam.exam_date + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-                      </div>
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-[12px] mb-5" style={{ color: "var(--text-muted)" }}>No exams added yet.</p>
+              <div className="text-center py-8 mb-4 border border-dashed border-[var(--border)] rounded-xl">
+                <p className="text-[13px] text-[var(--text-muted)]">No exams scheduled yet.</p>
+              </div>
             )}
 
             {/* Add exam form */}
-            <div className="flex flex-col gap-3 pt-4" style={{ borderTop: "1px solid var(--border)" }}>
-              <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Add Exam</span>
-              <input
-                type="text"
-                placeholder="Subject (e.g. Calculus II)"
-                value={examSubject}
-                onChange={(e) => setExamSubject(e.target.value)}
-                className="w-full px-3 py-2 text-[13px] outline-none"
-                style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-primary)", borderRadius: "var(--radius)" }}
-              />
-              <input
-                type="date"
-                value={examDate}
-                onChange={(e) => setExamDate(e.target.value)}
-                className="w-full px-3 py-2 text-[13px] outline-none"
-                style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-primary)", borderRadius: "var(--radius)" }}
-              />
-              <input
-                type="text"
-                placeholder="Notes (optional)"
-                value={examNotes}
-                onChange={(e) => setExamNotes(e.target.value)}
-                className="w-full px-3 py-2 text-[13px] outline-none"
-                style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-primary)", borderRadius: "var(--radius)" }}
-              />
-              <button
-                onClick={() => void handleAddExam()}
-                disabled={addingExam || !examSubject.trim() || !examDate}
-                className="py-2 text-[13px] font-semibold rounded disabled:opacity-40"
-                style={{ background: "var(--accent)", color: "white" }}
-              >
-                {addingExam ? "Saving..." : "Add Exam Date"}
-              </button>
+            <div className="flex flex-col gap-4 pt-6 border-t border-[var(--border-subtle)]">
+              <span className="text-[13px] font-bold text-[var(--text-primary)]">Add New Exam</span>
+              <div className="grid gap-3">
+                <input
+                  type="text"
+                  placeholder="Subject (e.g. Calculus II)"
+                  value={examSubject}
+                  onChange={(e) => setExamSubject(e.target.value)}
+                  className="w-full focus-ring"
+                />
+                <input
+                  type="date"
+                  value={examDate}
+                  onChange={(e) => setExamDate(e.target.value)}
+                  className="w-full focus-ring"
+                />
+                <input
+                  type="text"
+                  placeholder="Notes (optional)"
+                  value={examNotes}
+                  onChange={(e) => setExamNotes(e.target.value)}
+                  className="w-full focus-ring"
+                />
+                <button
+                  onClick={() => void handleAddExam()}
+                  disabled={addingExam || !examSubject.trim() || !examDate}
+                  className="btn-primary mt-2"
+                >
+                  {addingExam ? "Saving..." : "Add Exam"}
+                </button>
+              </div>
             </div>
           </div>
         </div>

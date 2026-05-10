@@ -9,6 +9,7 @@ interface Plan {
   strike?: string;
   credits: string;
   color: string;
+  colorLight: string;
   badge: string | null;
   stats: { value: string; type: string }[];
   detailTitle: string;
@@ -25,6 +26,7 @@ export function PricingCards() {
       price: "$0",
       credits: "150 credits / month",
       color: "#22C55E",
+      colorLight: "#E8F8F0",
       badge: null,
       stats: [
         { value: "150", type: "Credits" },
@@ -45,7 +47,8 @@ export function PricingCards() {
       price: "$0",
       strike: "$18",
       credits: "1500 credits / month",
-      color: "#FFE500",
+      color: "#F59E0B",
+      colorLight: "#FFF8E1",
       badge: "FIRST 10 FREE",
       stats: [
         { value: "1.5K", type: "Credits" },
@@ -57,7 +60,7 @@ export function PricingCards() {
         "20+ hours of live lecture transcription",
         "Unlimited study spaces & knowledge graphs",
         "SM-2 spaced repetition — never forget again",
-        "RAG chat: ask questions, get cited answers",
+        "Chat with your notes: ask questions, get cited answers",
       ],
     },
     {
@@ -66,6 +69,7 @@ export function PricingCards() {
       price: "$28",
       credits: "5000 credits / month",
       color: "#7C5CFC",
+      colorLight: "#F0EDFF",
       badge: "MOST POPULAR",
       stats: [
         { value: "5000", type: "Credits/mo" },
@@ -85,7 +89,8 @@ export function PricingCards() {
       name: "Unlimited",
       price: "$45",
       credits: "No cap",
-      color: "#fff",
+      color: "#1a1a1a",
+      colorLight: "#F0F0F0",
       badge: null,
       stats: [
         { value: "∞", type: "Uncapped" },
@@ -109,7 +114,7 @@ export function PricingCards() {
       `}</style>
 
       {/* Horizontal carousel */}
-      <div style={{ position: 'relative', width: '100%', maxWidth: '1100px', margin: '0 auto' }}>
+      <div style={{ position: 'relative', width: '100%', maxWidth: 'var(--max-width)', margin: '0 auto' }}>
         <div
           id="pricing-carousel"
           data-lenis-prevent
@@ -117,9 +122,9 @@ export function PricingCards() {
             display: 'flex',
             flexWrap: 'nowrap',
             overflowX: 'auto',
-            gap: '14px',
+            gap: 'var(--space-4)',
             width: '100%',
-            paddingBottom: '12px',
+            paddingBottom: 'var(--space-3)',
             scrollSnapType: 'x mandatory',
             scrollBehavior: 'smooth',
             scrollbarWidth: 'none',
@@ -129,15 +134,14 @@ export function PricingCards() {
           {plans.map((plan) => (
             <div
               key={plan.id}
-              className="tilt-card"
               onClick={() => setSelectedPlan(plan)}
               style={{
                 flex: '0 0 auto',
-                width: 'min(85vw, 250px)',
+                width: 'min(85vw, 260px)',
                 scrollSnapAlign: 'center',
                 position: 'relative',
-                background: 'rgba(255, 255, 255, 0.03)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: '#fff',
+                border: '1.5px solid rgba(0, 0, 0, 0.06)',
                 borderRadius: '16px',
                 overflow: 'hidden',
                 display: 'flex',
@@ -146,56 +150,132 @@ export function PricingCards() {
                 transition: 'transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease',
               }}
               onMouseOver={(e) => {
-                e.currentTarget.style.transform = 'translateY(-6px)';
+                e.currentTarget.style.transform = 'translateY(-4px)';
                 e.currentTarget.style.borderColor = `${plan.color}44`;
-                e.currentTarget.style.boxShadow = `0 12px 40px rgba(0,0,0,0.3)`;
+                e.currentTarget.style.boxShadow = `0 12px 40px rgba(0,0,0,0.08)`;
               }}
               onMouseOut={(e) => {
                 e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)';
+                e.currentTarget.style.borderColor = 'rgba(0,0,0,0.06)';
                 e.currentTarget.style.boxShadow = 'none';
               }}
             >
               {plan.badge && (
-                <div style={{ position: 'absolute', top: '12px', right: '12px', background: '#000', color: plan.color, border: `1px solid ${plan.color}`, fontFamily: "'Space Mono', monospace", fontSize: '8px', fontWeight: 700, padding: '2px 8px', letterSpacing: '0.1em', zIndex: 10 }}>
+                <div style={{
+                  position: 'absolute',
+                  top: 'var(--space-3)',
+                  right: 'var(--space-3)',
+                  background: plan.colorLight,
+                  color: plan.color,
+                  fontFamily: 'var(--font-ui)',
+                  fontSize: '9px',
+                  fontWeight: 700,
+                  padding: '2px 8px',
+                  borderRadius: '4px',
+                  letterSpacing: '0.08em',
+                  zIndex: 10,
+                }}>
                   {plan.badge}
                 </div>
               )}
 
-              <div style={{ padding: '20px 18px', display: 'flex', flexDirection: 'column', gap: '12px', color: 'white', position: 'relative', zIndex: 3 }}>
+              <div style={{
+                padding: 'var(--space-6) var(--space-5)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 'var(--space-3)',
+                position: 'relative',
+                zIndex: 3,
+              }}>
 
-                {/* Grid header */}
-                <div style={{ width: '100%', height: '70px', borderRadius: '10px', background: '#0A0A0A', position: 'relative', overflow: 'hidden' }}>
-                  <div style={{ position: 'absolute', inset: 0, backgroundImage: 'linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)', backgroundSize: '16px 16px' }}></div>
-                  <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '40px', color: 'rgba(255,255,255,0.04)', fontWeight: 900 }}>{plan.name.substring(0, 2).toUpperCase()}</div>
-                  </div>
-                </div>
+                {/* Color accent strip */}
+                <div style={{
+                  width: '100%',
+                  height: '4px',
+                  borderRadius: '2px',
+                  background: plan.color,
+                  marginBottom: 'var(--space-2)',
+                }} />
 
                 {/* Plan name + price */}
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '10px', textTransform: 'uppercase', color: 'rgba(255,255,255,0.35)', marginBottom: '6px', letterSpacing: '0.15em' }}>{plan.name}</div>
-                  <h2 style={{ fontFamily: "'Space Mono', monospace", fontSize: '34px', fontWeight: 700, lineHeight: 1, color: plan.id === 'core' ? '#22C55E' : '#fff' }}>
+                  <div style={{
+                    fontFamily: 'var(--font-ui)',
+                    fontSize: 'var(--text-size-xs)',
+                    textTransform: 'uppercase',
+                    color: '#aaa',
+                    marginBottom: 'var(--space-2)',
+                    letterSpacing: '0.15em',
+                    fontWeight: 600,
+                  }}>{plan.name}</div>
+                  <h2 style={{
+                    fontFamily: 'var(--font-brand)',
+                    fontSize: 'var(--text-size-4xl)',
+                    fontWeight: 700,
+                    lineHeight: 1,
+                    color: plan.id === 'core' ? '#22C55E' : '#1a1a1a',
+                  }}>
                     {plan.price}
-                    {plan.strike && <span style={{ fontSize: '14px', color: 'rgba(255,255,255,0.25)', textDecoration: 'line-through', marginLeft: '5px' }}>{plan.strike}</span>}
+                    {plan.strike && <span style={{
+                      fontSize: 'var(--text-size-md)',
+                      color: '#ccc',
+                      textDecoration: 'line-through',
+                      marginLeft: '6px',
+                    }}>{plan.strike}</span>}
                   </h2>
-                  <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '11px', color: 'rgba(255, 255, 255, 0.4)', marginTop: '6px' }}>
+                  <p style={{
+                    fontFamily: 'var(--font-display)',
+                    fontSize: 'var(--text-size-sm)',
+                    color: '#999',
+                    marginTop: 'var(--space-2)',
+                  }}>
                     {plan.credits}
                   </p>
                 </div>
 
                 {/* Stats row */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderTop: '1px solid rgba(255, 255, 255, 0.08)', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  padding: 'var(--space-3) 0',
+                  borderTop: '1px solid rgba(0, 0, 0, 0.06)',
+                  borderBottom: '1px solid rgba(0, 0, 0, 0.06)',
+                }}>
                   {plan.stats.map((stat, i) => (
-                    <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '33%' }}>
-                      <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '18px', fontWeight: 700, color: plan.color }}>{stat.value}</div>
-                      <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '7px', color: 'rgba(255, 255, 255, 0.4)', textTransform: 'uppercase', textAlign: 'center', marginTop: '3px' }}>{stat.type}</div>
+                    <div key={i} style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      width: '33%',
+                    }}>
+                      <div style={{
+                        fontFamily: 'var(--font-brand)',
+                        fontSize: 'var(--text-size-xl)',
+                        fontWeight: 700,
+                        color: plan.color,
+                      }}>{stat.value}</div>
+                      <div style={{
+                        fontFamily: 'var(--font-ui)',
+                        fontSize: '8px',
+                        color: '#aaa',
+                        textTransform: 'uppercase',
+                        textAlign: 'center',
+                        marginTop: '2px',
+                        letterSpacing: '0.05em',
+                      }}>{stat.type}</div>
                     </div>
                   ))}
                 </div>
 
                 {/* Tap hint */}
-                <div style={{ textAlign: 'center', fontFamily: "'Space Mono', monospace", fontSize: '9px', color: 'rgba(255,255,255,0.2)', letterSpacing: '0.1em', marginTop: '4px' }}>
+                <div style={{
+                  textAlign: 'center',
+                  fontFamily: 'var(--font-ui)',
+                  fontSize: '10px',
+                  color: '#ccc',
+                  letterSpacing: '0.1em',
+                  marginTop: 'var(--space-1)',
+                }}>
                   TAP FOR DETAILS
                 </div>
               </div>
@@ -222,7 +302,7 @@ export function PricingCards() {
               justifyContent: 'center',
               backdropFilter: 'blur(16px)',
               WebkitBackdropFilter: 'blur(16px)',
-              background: 'rgba(0, 0, 0, 0.7)',
+              background: 'rgba(0, 0, 0, 0.4)',
               cursor: 'default',
             }}
           >
@@ -235,11 +315,12 @@ export function PricingCards() {
               style={{
                 position: 'relative',
                 width: 'min(90vw, 480px)',
-                background: '#0A0A0A',
-                border: `1px solid ${selectedPlan.color}33`,
+                background: '#fff',
+                border: `1.5px solid ${selectedPlan.color}33`,
                 borderRadius: '20px',
-                padding: '40px 32px',
-                color: '#fff',
+                padding: 'var(--space-10) var(--space-8)',
+                color: '#1a1a1a',
+                boxShadow: '0 24px 64px rgba(0,0,0,0.15)',
               }}
             >
               {/* X close button */}
@@ -247,14 +328,14 @@ export function PricingCards() {
                 onClick={() => setSelectedPlan(null)}
                 style={{
                   position: 'absolute',
-                  top: '16px',
-                  right: '16px',
+                  top: 'var(--space-4)',
+                  right: 'var(--space-4)',
                   width: '36px',
                   height: '36px',
                   borderRadius: '50%',
-                  border: '1px solid rgba(255,255,255,0.1)',
-                  background: 'rgba(255,255,255,0.05)',
-                  color: '#fff',
+                  border: '1px solid rgba(0,0,0,0.08)',
+                  background: 'rgba(0,0,0,0.02)',
+                  color: '#888',
                   fontSize: '18px',
                   cursor: 'pointer',
                   display: 'flex',
@@ -263,59 +344,101 @@ export function PricingCards() {
                   transition: 'background 0.2s',
                   fontFamily: 'sans-serif',
                 }}
-                onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.12)'}
-                onMouseOut={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
+                onMouseOver={(e) => e.currentTarget.style.background = 'rgba(0,0,0,0.06)'}
+                onMouseOut={(e) => e.currentTarget.style.background = 'rgba(0,0,0,0.02)'}
               >
                 ✕
               </button>
 
               {/* Plan header */}
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', marginBottom: '8px' }}>
-                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '11px', textTransform: 'uppercase', color: selectedPlan.color, letterSpacing: '0.15em', fontWeight: 700 }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--space-3)', marginBottom: 'var(--space-2)' }}>
+                <span style={{
+                  fontFamily: 'var(--font-ui)',
+                  fontSize: 'var(--text-size-xs)',
+                  textTransform: 'uppercase',
+                  color: selectedPlan.color,
+                  letterSpacing: '0.15em',
+                  fontWeight: 700,
+                }}>
                   {selectedPlan.name}
                 </span>
                 {selectedPlan.badge && (
-                  <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '8px', color: selectedPlan.color, border: `1px solid ${selectedPlan.color}`, padding: '2px 6px', letterSpacing: '0.1em' }}>
+                  <span style={{
+                    fontFamily: 'var(--font-ui)',
+                    fontSize: '9px',
+                    color: selectedPlan.color,
+                    background: selectedPlan.colorLight,
+                    padding: '2px 8px',
+                    borderRadius: '4px',
+                    letterSpacing: '0.08em',
+                    fontWeight: 700,
+                  }}>
                     {selectedPlan.badge}
                   </span>
                 )}
               </div>
 
               {/* Price */}
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '6px' }}>
-                <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '48px', fontWeight: 700, color: selectedPlan.id === 'core' ? '#22C55E' : '#fff' }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--space-2)', marginBottom: 'var(--space-2)' }}>
+                <span style={{
+                  fontFamily: 'var(--font-brand)',
+                  fontSize: 'var(--text-size-5xl)',
+                  fontWeight: 700,
+                  color: selectedPlan.id === 'core' ? '#22C55E' : '#1a1a1a',
+                }}>
                   {selectedPlan.price}
                 </span>
                 {selectedPlan.strike && (
-                  <span style={{ fontFamily: "'Space Mono', monospace", fontSize: '20px', color: 'rgba(255,255,255,0.25)', textDecoration: 'line-through' }}>
+                  <span style={{
+                    fontFamily: 'var(--font-brand)',
+                    fontSize: 'var(--text-size-xl)',
+                    color: '#ccc',
+                    textDecoration: 'line-through',
+                  }}>
                     {selectedPlan.strike}
                   </span>
                 )}
               </div>
-              <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '13px', color: 'rgba(255,255,255,0.4)', marginBottom: '28px' }}>
+              <p style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: 'var(--text-size-sm)',
+                color: '#999',
+                marginBottom: 'var(--space-8)',
+              }}>
                 {selectedPlan.credits}
               </p>
 
               {/* Divider */}
-              <div style={{ width: '40px', height: '3px', background: selectedPlan.color, marginBottom: '24px' }}></div>
+              <div style={{ width: '40px', height: '3px', background: selectedPlan.color, marginBottom: 'var(--space-6)', borderRadius: '2px' }} />
 
               {/* Title */}
-              <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '22px', fontWeight: 800, marginBottom: '20px', letterSpacing: '-0.02em' }}>
+              <div style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: 'var(--text-size-2xl)',
+                fontWeight: 700,
+                marginBottom: 'var(--space-5)',
+                letterSpacing: '-0.02em',
+              }}>
                 {selectedPlan.detailTitle}
               </div>
 
               {/* Bullet points */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '28px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', marginBottom: 'var(--space-8)' }}>
                 {selectedPlan.detailPoints.map((point, i) => (
                   <motion.div
                     key={i}
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.15 + i * 0.08, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                    style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}
+                    style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'flex-start' }}
                   >
-                    <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: selectedPlan.color, flexShrink: 0, marginTop: '7px' }}></div>
-                    <p style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '14px', color: 'rgba(255,255,255,0.65)', lineHeight: 1.6 }}>
+                    <div style={{ width: '6px', height: '6px', borderRadius: '50%', background: selectedPlan.color, flexShrink: 0, marginTop: '7px' }} />
+                    <p style={{
+                      fontFamily: 'var(--font-display)',
+                      fontSize: 'var(--text-size-md)',
+                      color: '#555',
+                      lineHeight: 1.6,
+                    }}>
                       {point}
                     </p>
                   </motion.div>
@@ -323,11 +446,30 @@ export function PricingCards() {
               </div>
 
               {/* Stats row */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '16px 0', borderTop: '1px solid rgba(255,255,255,0.08)', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+              <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                padding: 'var(--space-4) 0',
+                borderTop: '1px solid rgba(0,0,0,0.06)',
+                borderBottom: '1px solid rgba(0,0,0,0.06)',
+              }}>
                 {selectedPlan.stats.map((stat, i) => (
                   <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '33%' }}>
-                    <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '24px', fontWeight: 700, color: selectedPlan.color }}>{stat.value}</div>
-                    <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '9px', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', textAlign: 'center', marginTop: '4px', letterSpacing: '0.05em' }}>{stat.type}</div>
+                    <div style={{
+                      fontFamily: 'var(--font-brand)',
+                      fontSize: 'var(--text-size-2xl)',
+                      fontWeight: 700,
+                      color: selectedPlan.color,
+                    }}>{stat.value}</div>
+                    <div style={{
+                      fontFamily: 'var(--font-ui)',
+                      fontSize: '10px',
+                      color: '#aaa',
+                      textTransform: 'uppercase',
+                      textAlign: 'center',
+                      marginTop: 'var(--space-1)',
+                      letterSpacing: '0.05em',
+                    }}>{stat.type}</div>
                   </div>
                 ))}
               </div>

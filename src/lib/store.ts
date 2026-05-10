@@ -5,7 +5,7 @@ import type { Note, AgentMessage, ChatMessage, BillingStatus, PipelineStep, AppS
 const SETTINGS_KEY = "retenir_settings";
 
 const DEFAULT_SETTINGS: AppSettings = {
-  theme: "obsidian",
+  theme: "light",
   editorFontSize: 15,
   noteFormat: "cornell",
   autoSave: true,

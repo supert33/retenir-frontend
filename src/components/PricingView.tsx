@@ -117,30 +117,27 @@ export default function PricingView() {
   return (
     <div className="h-full flex flex-col" style={{ background: "var(--bg-primary)" }}>
       {/* Header */}
-      <div
-        className="flex items-center justify-between px-6 h-11 border-b flex-shrink-0"
-        style={{ borderColor: "var(--border)" }}
-      >
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between px-6 h-12 flex-shrink-0" style={{ borderBottom: "1px solid var(--border)" }}>
+        <div className="flex items-center gap-2">
           {!sidebarOpen && (
-            <button onClick={toggleSidebar} className="p-1 rounded" style={{ color: "var(--text-muted)" }}>
-              <PanelLeft size={16} strokeWidth={1.5} />
+            <button onClick={toggleSidebar} className="p-1.5 rounded-md hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] transition-colors">
+              <PanelLeft size={16} strokeWidth={2} />
             </button>
           )}
-          <CreditCard size={16} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
-          <span className="text-xs font-semibold tracking-wide uppercase" style={{ color: "var(--text-muted)" }}>
+          <CreditCard size={16} strokeWidth={2} className="text-[var(--accent)]" />
+          <span className="text-[14px] font-bold tracking-tight text-[var(--text-primary)]">
             Plans & Credits
           </span>
         </div>
         {!agentPanelOpen && (
-          <button onClick={toggleAgentPanel} className="p-1 rounded" style={{ color: "var(--text-muted)" }}>
-            <PanelRight size={16} strokeWidth={1.5} />
+          <button onClick={toggleAgentPanel} className="p-1.5 rounded-md hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] transition-colors">
+            <PanelRight size={16} strokeWidth={2} />
           </button>
         )}
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="w-full max-w-screen-2xl mx-auto px-8 md:px-12 py-10">
+        <div className="w-full max-w-[1128px] mx-auto px-8 md:px-12 py-10">
           {loading ? (
             <div className="flex items-center justify-center py-20">
               <Loader2 size={20} className="animate-spin" style={{ color: "var(--accent)" }} />
@@ -150,7 +147,7 @@ export default function PricingView() {
               {/* Coming Soon Banner */}
               {comingSoon && (
                 <div
-                  className="mb-6 px-4 py-3 text-[12px] flex items-center justify-between"
+                  className="mb-6 px-4 py-3 text-base flex items-center justify-between"
                   style={{ background: "var(--accent-subtle)", border: "1px solid var(--accent)", borderRadius: "var(--radius)", color: "var(--accent)" }}
                 >
                   <span>⚡ Subscriptions &amp; top-ups are <strong>coming soon</strong>. Payment is not available yet.</span>
@@ -159,17 +156,17 @@ export default function PricingView() {
               )}
 
               {/* Header */}
-              <div className="text-center mb-10">
-                <h2 className="text-xl font-semibold mb-1" style={{ color: "var(--text-primary)", letterSpacing: "-0.01em" }}>
-                  Choose Your Plan
-                </h2>
-                <p className="text-[13px]" style={{ color: "var(--text-secondary)" }}>
-                  Unlock the full power of AI-assisted studying
-                </p>
-                <p className="text-[11px] mt-1" style={{ color: "var(--warning)" }}>
-                  Subscriptions coming soon — payments are not active yet.
-                </p>
-              </div>
+      <div className="text-center mb-12">
+        <h2 className="text-3xl font-bold tracking-tight text-[var(--text-primary)] mb-3">
+          Choose Your Plan
+        </h2>
+        <p className="text-[15px] text-[var(--text-secondary)]">
+          Unlock the full power of AI-assisted studying
+        </p>
+        <p className="text-[13px] font-medium mt-3 text-[var(--warning)]">
+          Subscriptions coming soon — payments are not active yet.
+        </p>
+      </div>
 
               {/* Plan Cards */}
               <div className="grid grid-cols-2 gap-3 mb-10">
@@ -182,43 +179,39 @@ export default function PricingView() {
                   return (
                     <div
                       key={plan.id}
-                      className="relative p-5 border flex flex-col"
+                      className="relative p-8 surface-elevated rounded-2xl flex flex-col group transition-all"
                       style={{
-                        background: "var(--bg-secondary)",
                         borderColor: isRec ? "var(--accent)" : "var(--border)",
-                        borderRadius: "var(--radius)",
+                        boxShadow: isRec ? "0 0 0 1px var(--accent), var(--shadow-sm)" : "var(--shadow-sm)",
                       }}
                     >
                       {isRec && (
-                        <span
-                          className="absolute -top-2.5 left-4 px-2 py-0.5 text-[9px] font-bold tracking-widest uppercase"
-                          style={{ background: "var(--accent)", color: "white", borderRadius: "var(--radius)" }}
-                        >
+                        <span className="absolute -top-3.5 left-6 px-3 py-1 text-[11px] font-bold uppercase tracking-widest bg-[var(--accent)] text-white rounded-full">
                           Best Value
                         </span>
                       )}
 
-                      <div className="flex items-center gap-2 mb-3">
-                        <Icon size={14} strokeWidth={1.5} style={{ color }} />
-                        <span className="font-semibold text-[13px]" style={{ color: "var(--text-primary)" }}>
+                      <div className="flex items-center gap-2 mb-4 mt-2">
+                        <Icon size={20} strokeWidth={2} style={{ color }} />
+                        <span className="font-bold text-2xl tracking-tight text-[var(--text-primary)]">
                           {plan.name}
                         </span>
                       </div>
 
-                      <div className="text-2xl font-bold mb-0.5" style={{ color: "var(--text-primary)" }}>
+                      <div className="text-4xl font-bold mb-2 tracking-tight text-[var(--text-primary)]">
                         {plan.price_monthly === 0 ? (
                           "Free"
                         ) : (
                           <>
                             ${plan.price_monthly}
-                            <span className="text-[11px] font-normal ml-1" style={{ color: "var(--text-muted)" }}>
+                            <span className="text-[16px] font-medium ml-1 text-[var(--text-muted)]">
                               /mo
                             </span>
                           </>
                         )}
                       </div>
 
-                      <p className="text-[11px] mb-4" style={{ color: "var(--text-muted)" }}>
+                      <p className="text-[14px] mb-6 text-[var(--text-muted)]">
                         {plan.credits_monthly == null
                           ? "Unlimited credits"
                           : `${plan.credits_monthly} credits/month`}
@@ -227,14 +220,13 @@ export default function PricingView() {
                         )}
                       </p>
 
-                      <ul className="flex-1 space-y-1.5 mb-4">
+                      <ul className="flex-1 space-y-3 mb-8">
                         {plan.features.map((f: string, i: number) => (
                           <li
                             key={i}
-                            className="flex items-start gap-2 text-[11px]"
-                            style={{ color: "var(--text-secondary)" }}
+                            className="flex items-start gap-3 text-[14px] font-medium text-[var(--text-secondary)]"
                           >
-                            <Check size={11} className="mt-0.5 flex-shrink-0" strokeWidth={2} style={{ color: "var(--accent)" }} />
+                            <Check size={16} className="mt-0.5 flex-shrink-0 text-[var(--accent)]" strokeWidth={2.5} />
                             {f}
                           </li>
                         ))}
@@ -243,23 +235,16 @@ export default function PricingView() {
                       <button
                         onClick={() => !isCurrent && handleSubscribe(plan.id)}
                         disabled={isCurrent || subscribing === plan.id}
-                        className="w-full py-2 text-[12px] font-semibold transition-colors"
-                        style={{
-                          background: isCurrent ? "var(--bg-tertiary)" : isRec ? "var(--accent)" : "var(--bg-elevated)",
-                          color: isCurrent ? "var(--text-muted)" : isRec ? "white" : "var(--text-primary)",
-                          cursor: isCurrent ? "default" : "pointer",
-                          opacity: subscribing === plan.id ? 0.6 : 1,
-                          borderRadius: "var(--radius)",
-                        }}
+                        className={`w-full py-3 text-[14px] ${isCurrent ? 'btn-ghost' : isRec ? 'btn-primary' : 'btn-secondary'}`}
                       >
                         {subscribing === plan.id
-                          ? "..."
+                          ? "Processing..."
                           : isCurrent
                           ? "Current Plan"
                           : isRec
-                          ? "Upgrade"
+                          ? "Upgrade Now"
                           : plan.price_monthly > 0
-                          ? "Select"
+                          ? "Select Plan"
                           : "Downgrade"}
                       </button>
                     </div>
@@ -268,7 +253,7 @@ export default function PricingView() {
               </div>
 
               {savingsMsg && (
-                <p className="text-center text-[11px] mb-8" style={{ color: "var(--text-muted)" }}>
+                <p className="text-center text-base mb-8" style={{ color: "var(--text-muted)" }}>
                   {savingsMsg}
                 </p>
               )}
@@ -276,42 +261,34 @@ export default function PricingView() {
               {/* Top-Up Packs */}
               <div className="mb-4">
                 <h3
-                  className="text-[11px] font-semibold uppercase tracking-widest mb-1"
+                  className="text-base font-semibold uppercase tracking-widest mb-1"
                   style={{ color: "var(--text-muted)" }}
                 >
                   Credit Top-Ups
                 </h3>
-                <p className="text-[11px] mb-4" style={{ color: "var(--text-muted)" }}>
+                <p className="text-base mb-4" style={{ color: "var(--text-muted)" }}>
                   Instant credits. Cost more per credit than subscribing.
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-3 mb-6">
+              <div className="grid grid-cols-3 gap-4 mb-8">
                 {topups.map((pack) => (
                   <button
                     key={pack.index}
                     onClick={() => handleTopup(pack.index)}
                     disabled={purchasing === pack.index}
-                    className="p-4 border text-center transition-colors"
+                    className="surface-card p-6 text-center hover:border-[var(--border-accent)] transition-all flex flex-col items-center justify-center"
                     style={{
-                      background: "var(--bg-secondary)",
-                      borderColor: "var(--border)",
-                      borderRadius: "var(--radius)",
                       opacity: purchasing === pack.index ? 0.6 : 1,
                     }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = "var(--border-accent)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = "var(--border)";
-                    }}
                   >
-                    <p className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>{pack.credits}</p>
-                    <p className="text-[10px] mt-0.5" style={{ color: "var(--text-muted)" }}>
+                    <p className="text-3xl font-bold tracking-tight text-[var(--text-primary)]">{pack.credits}</p>
+                    <p className="text-[12px] font-bold uppercase tracking-widest mt-1 text-[var(--text-muted)]">
                       {pack.label || "credits"}
                     </p>
-                    <p className="text-[15px] font-semibold mt-2" style={{ color: "var(--text-primary)" }}>${pack.price}</p>
-                    <p className="text-[10px] mt-0.5" style={{ color: "var(--text-muted)" }}>
+                    <div className="w-12 h-px bg-[var(--border)] my-4" />
+                    <p className="text-xl font-bold text-[var(--text-primary)]">${pack.price}</p>
+                    <p className="text-[11px] font-medium mt-1 text-[var(--text-muted)]">
                       {pack.per_credit}/credit
                     </p>
                   </button>
@@ -320,7 +297,7 @@ export default function PricingView() {
 
               {topups.length > 0 && topups[0].warning && (
                 <div
-                  className="px-3 py-2.5 text-[11px] mb-6"
+                  className="px-4 py-3 text-base mb-6 leading-relaxed"
                   style={{
                     background: "var(--warning-subtle)",
                     borderLeft: "2px solid var(--warning)",
@@ -333,7 +310,7 @@ export default function PricingView() {
               )}
 
               {/* Current Balance */}
-              <div className="text-center text-[11px]" style={{ color: "var(--text-muted)" }}>
+              <div className="text-center text-base" style={{ color: "var(--text-muted)" }}>
                 Current balance:{" "}
                 {billing?.is_unlimited ? "Unlimited" : `${billing?.credits_remaining ?? 0} credits`} ·{" "}
                 {billing?.tier_name || "Free"} plan
@@ -344,7 +321,7 @@ export default function PricingView() {
                 <div className="text-center mt-4">
                   <button
                     onClick={handleManageSubscription}
-                    className="text-[12px] underline"
+                    className="text-base underline"
                     style={{ color: "var(--text-secondary)" }}
                   >
                     Manage subscription

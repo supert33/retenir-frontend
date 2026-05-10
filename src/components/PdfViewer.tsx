@@ -24,7 +24,7 @@ export default function PdfViewer({ documentId }: { documentId: string }) {
         <div className="px-3 py-2 border-b flex items-center gap-2" style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border)' }}>
           <FileText size={14} className="text-red-500" />
           <span className="text-xs font-semibold flex-1 truncate" style={{ color: 'var(--text-primary)' }}>{document.filename}</span>
-          <span className="text-[10px] uppercase font-bold tracking-wider" style={{ color: 'var(--text-muted)' }}>PDF Document</span>
+          <span className="text-micro font-display font-bold uppercase font-bold tracking-wider" style={{ color: 'var(--text-muted)' }}>PDF Document</span>
         </div>
       ) : null}
       <div className="relative" style={{ height: '600px', background: 'var(--bg-tertiary)' }}>

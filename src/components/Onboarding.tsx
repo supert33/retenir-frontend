@@ -114,7 +114,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
             <h2 className="text-[22px] font-semibold mb-1" style={{ color: "var(--text-primary)", letterSpacing: "-0.02em" }}>
               Hey {displayName}, what do you study?
             </h2>
-            <p className="text-[13px] mb-8" style={{ color: "var(--text-secondary)" }}>
+            <p className="text-base mb-8" style={{ color: "var(--text-secondary)" }}>
               Pick your subjects so we can tailor your experience.
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -132,7 +132,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                     }}
                   >
                     <Icon size={16} strokeWidth={1.5} style={{ color: sel ? "var(--accent)" : "var(--text-muted)" }} />
-                    <span className="text-[13px] font-medium">{label}</span>
+                    <span className="text-base font-medium">{label}</span>
                     {sel && <Check size={14} strokeWidth={2} className="ml-auto" style={{ color: "var(--accent)" }} />}
                   </button>
                 );
@@ -151,10 +151,10 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                 {tosAccepted && <Check size={14} strokeWidth={3} style={{ color: "var(--bg-primary)" }} />}
               </button>
               <div className="flex-1">
-                <p className="text-[13px] font-medium" style={{ color: "var(--text-primary)" }}>
+                <p className="text-base font-medium" style={{ color: "var(--text-primary)" }}>
                   I agree to the <a href="/terms" target="_blank" className="underline hover:opacity-80" style={{ color: "var(--accent)" }}>Terms of Service</a> & Privacy Policy
                 </p>
-                <p className="text-[11px] mt-1" style={{ color: "var(--text-muted)" }}>
+                <p className="text-base mt-1" style={{ color: "var(--text-muted)" }}>
                   You must agree to these terms to use Retenir.
                 </p>
               </div>
@@ -168,7 +168,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
             <h2 className="text-[22px] font-semibold mb-1" style={{ color: "var(--text-primary)", letterSpacing: "-0.02em" }}>
               How do you learn best?
             </h2>
-            <p className="text-[13px] mb-8" style={{ color: "var(--text-secondary)" }}>
+            <p className="text-base mb-8" style={{ color: "var(--text-secondary)" }}>
               We&apos;ll prioritize features that match your style.
             </p>
             <div className="space-y-2">
@@ -189,8 +189,8 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                       {sel && <div className="w-2 h-2 rounded-full" style={{ background: "var(--accent)" }} />}
                     </div>
                     <div>
-                      <p className="text-[13px] font-medium" style={{ color: "var(--text-primary)" }}>{label}</p>
-                      <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>{desc}</p>
+                      <p className="text-base font-medium" style={{ color: "var(--text-primary)" }}>{label}</p>
+                      <p className="text-base" style={{ color: "var(--text-muted)" }}>{desc}</p>
                     </div>
                   </button>
                 );
@@ -205,7 +205,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
             <h2 className="text-[22px] font-semibold mb-1" style={{ color: "var(--text-primary)", letterSpacing: "-0.02em" }}>
               Start with something concrete
             </h2>
-            <p className="text-[13px] mb-8" style={{ color: "var(--text-secondary)" }}>
+            <p className="text-base mb-8" style={{ color: "var(--text-secondary)" }}>
               Pick the first workspace Retenir should open for you. We&apos;ll save it as your default starting point.
             </p>
             <div className="space-y-2">
@@ -227,14 +227,14 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <p className="text-[13px] font-medium" style={{ color: "var(--text-primary)" }}>{label}</p>
+                      <p className="text-base font-medium" style={{ color: "var(--text-primary)" }}>{label}</p>
                       {recommended && (
-                        <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em]" style={{ background: "var(--accent-subtle)", color: "var(--accent)" }}>
+                        <span className="rounded-full px-2 py-0.5 text-micro font-display font-bold font-semibold uppercase tracking-[0.08em]" style={{ background: "var(--accent-subtle)", color: "var(--accent)" }}>
                           Recommended
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>{desc}</p>
+                    <p className="text-base" style={{ color: "var(--text-muted)" }}>{desc}</p>
                   </div>
                   {selected && <Check size={16} strokeWidth={2} style={{ color: "var(--accent)" }} />}
                 </button>
@@ -242,7 +242,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
             </div>
 
             <div className="mt-6 rounded-xl p-4" style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)" }}>
-              <p className="text-[11px] uppercase tracking-[0.12em] mb-2" style={{ color: "var(--text-muted)" }}>
+              <p className="text-base uppercase tracking-[0.12em] mb-2" style={{ color: "var(--text-muted)" }}>
                 What unlocks after onboarding
               </p>
               <div className="grid gap-2 sm:grid-cols-2">
@@ -254,8 +254,8 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
                   >
                     <Icon size={16} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
                     <div>
-                      <p className="text-[12px] font-medium" style={{ color: "var(--text-primary)" }}>{label}</p>
-                      <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>{desc}</p>
+                      <p className="text-base font-medium" style={{ color: "var(--text-primary)" }}>{label}</p>
+                      <p className="text-base" style={{ color: "var(--text-muted)" }}>{desc}</p>
                     </div>
                   </div>
                 ))}
@@ -269,7 +269,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
           {step > 0 ? (
             <button
               onClick={() => setStep(step - 1)}
-              className="flex items-center gap-1 text-[13px] font-medium"
+              className="flex items-center gap-1 text-base font-medium"
               style={{ color: "var(--text-secondary)" }}
             >
               <ArrowLeft size={14} strokeWidth={1.5} /> Back
@@ -279,7 +279,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
           <button
             onClick={() => step < 2 ? setStep(step + 1) : handleComplete()}
             disabled={!canNext}
-            className="flex items-center gap-1.5 px-5 py-2.5 text-[13px] font-medium rounded-lg transition-colors disabled:opacity-40"
+            className="flex items-center gap-1.5 px-5 py-2.5 text-base font-medium rounded-lg transition-colors disabled:opacity-40"
             style={{ background: "var(--accent)", color: "#fff" }}
           >
             {step < 2 ? (

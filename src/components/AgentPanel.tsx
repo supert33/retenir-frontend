@@ -16,6 +16,26 @@ import {
   History, ChevronLeft, Play, Target, Database, BarChart2,
   Zap, RefreshCw, ChevronDown, ChevronRight, Layers, Timer, Brain,
 } from "lucide-react";
+import ReactMarkdown from 'react-markdown';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import 'katex/dist/katex.min.css';
+import mermaid from 'mermaid';
+
+mermaid.initialize({ startOnLoad: false, theme: 'dark' });
+
+const MermaidChart = ({ chart }: { chart: string }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (ref.current) {
+      mermaid.render(`mermaid-${Math.random().toString(36).substring(7)}`, chart)
+        .then(({ svg }) => {
+          if (ref.current) ref.current.innerHTML = svg;
+        }).catch(e => console.error(e));
+    }
+  }, [chart]);
+  return <div ref={ref} className="my-4 overflow-x-auto flex justify-center" />;
+};
 
 // ─── Pipeline step icons ─────────────────────────────────────────────────────
 const PIPELINE_ICONS: Record<string, typeof FileText> = {
@@ -343,7 +363,7 @@ export default function AgentPanel() {
   const ModeIcon = currentMode.icon;
 
   return (
-    <div className="h-full flex flex-col relative p-4" style={{ background: "var(--bg-secondary)", borderLeft: "1px solid var(--border)" }}>
+    <div className="h-full flex flex-col relative" style={{ background: "var(--bg-secondary)", borderLeft: "1px solid var(--border)" }}>
 
       {/* ── Header ─────────────────────────────────────── */}
       <div className="flex items-center justify-between px-3 h-12 flex-shrink-0" style={{ borderBottom: "1px solid var(--border)" }}>
@@ -353,11 +373,10 @@ export default function AgentPanel() {
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className="px-2.5 py-1 rounded text-[12px] font-medium transition-colors"
+              className="px-3 py-2 rounded-md text-[13px] font-bold tracking-tight transition-colors"
               style={{
                 background: activeTab === tab ? "var(--accent-subtle)" : "transparent",
                 color: activeTab === tab ? "var(--accent)" : "var(--text-muted)",
-                borderBottom: activeTab === tab ? "2px solid var(--accent)" : "2px solid transparent",
               }}
             >
               {tab === "chat" ? "Chat" : "Tasks"}
@@ -376,25 +395,25 @@ export default function AgentPanel() {
         <div className="flex items-center gap-1">
           {activeTab === "chat" && (
             <button onClick={handleShowHistory} title="Chat history"
-              className="p-1 rounded hover:bg-[var(--bg-tertiary)]" style={{ color: "var(--text-muted)" }}>
-              <History size={15} strokeWidth={1.5} />
+              className="p-1.5 rounded-md hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] transition-colors">
+              <History size={16} strokeWidth={2} />
             </button>
           )}
           {activeTab === "tasks" && (agentRun.phase === "idle" || agentRun.phase === "done" || agentRun.phase === "error") && (
             <button onClick={handleShowAgentHistory} title="Task history"
-              className="p-1 rounded hover:bg-[var(--bg-tertiary)]" style={{ color: "var(--text-muted)" }}>
-              <History size={15} strokeWidth={1.5} />
+              className="p-1.5 rounded-md hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] transition-colors">
+              <History size={16} strokeWidth={2} />
             </button>
           )}
           {activeTab === "tasks" && (
             <button onClick={handleShowMemory} title="Agent memory"
-              className="p-1 rounded hover:bg-[var(--bg-tertiary)]" style={{ color: "var(--text-muted)" }}>
-              <Brain size={15} strokeWidth={1.5} />
+              className="p-1.5 rounded-md hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] transition-colors">
+              <Brain size={16} strokeWidth={2} />
             </button>
           )}
-          <button onClick={toggleAgentPanel} className="p-1 rounded hover:bg-[var(--bg-tertiary)]"
-            style={{ color: "var(--text-muted)" }}>
-            <PanelRightClose size={16} strokeWidth={1.5} />
+          <button onClick={toggleAgentPanel} title="Close Agent Panel" 
+            className="p-1.5 rounded-md hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] transition-colors">
+            <PanelRightClose size={16} strokeWidth={2} />
           </button>
         </div>
       </div>
@@ -407,25 +426,25 @@ export default function AgentPanel() {
               style={{ color: "var(--text-muted)" }}>
               <ChevronLeft size={16} strokeWidth={1.5} />
             </button>
-            <span className="text-[13px] font-semibold" style={{ color: "var(--text-primary)" }}>Recent chats</span>
+            <span className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>Recent chats</span>
           </div>
-          <div className="flex-1 overflow-y-auto px-3 py-2 space-y-1">
+          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2">
             {historyLoading && <div className="flex justify-center py-8"><Loader2 size={18} className="animate-spin" style={{ color: "var(--text-muted)" }} /></div>}
-            {!historyLoading && chatHistory.length === 0 && <p className="text-center py-8 text-[12px]" style={{ color: "var(--text-muted)" }}>No saved chats yet</p>}
+            {!historyLoading && chatHistory.length === 0 && <p className="text-center py-8 text-base" style={{ color: "var(--text-muted)" }}>No saved chats yet</p>}
             {!historyLoading && chatHistory.map((session) => (
               <button key={session.id} onClick={() => handleRestoreSession(session)}
-                className="w-full text-left px-3 py-2.5 rounded group"
+                className="w-full text-left px-4 py-4 rounded group"
                 style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)" }}
                 onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--border-accent)"; }}
                 onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--border)"; }}>
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-[12px] font-medium leading-snug flex-1" style={{ color: "var(--text-primary)" }}>{session.title || "Untitled chat"}</span>
+                  <span className="text-base font-medium leading-snug flex-1" style={{ color: "var(--text-primary)" }}>{session.title || "Untitled chat"}</span>
                   <button onClick={(e) => void handleDeleteSession(e, session.id)}
                     className="opacity-0 group-hover:opacity-100 p-0.5 rounded flex-shrink-0" style={{ color: "var(--text-muted)" }}>
                     <X size={11} strokeWidth={1.5} />
                   </button>
                 </div>
-                <p className="text-[10px] mt-0.5" style={{ color: "var(--text-muted)" }}>
+                <p className="text-micro font-display font-bold mt-0.5" style={{ color: "var(--text-muted)" }}>
                   {session.messages.length} messages · {new Date(session.updated_at).toLocaleDateString()}
                 </p>
               </button>
@@ -443,18 +462,18 @@ export default function AgentPanel() {
               <ChevronLeft size={16} strokeWidth={1.5} />
             </button>
             <Brain size={14} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
-            <span className="text-[13px] font-semibold" style={{ color: "var(--text-primary)" }}>Agent memory</span>
-            <span className="text-[10px] ml-auto" style={{ color: "var(--text-muted)" }}>
+            <span className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>Agent memory</span>
+            <span className="text-micro font-display font-bold ml-auto" style={{ color: "var(--text-muted)" }}>
               What the agent remembers about you
             </span>
           </div>
-          <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2">
+          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2">
             {memoryLoading && <div className="flex justify-center py-8"><Loader2 size={18} className="animate-spin" style={{ color: "var(--text-muted)" }} /></div>}
             {!memoryLoading && agentMemories.length === 0 && (
               <div className="py-8 text-center space-y-2">
                 <Brain size={24} className="mx-auto" style={{ color: "var(--text-muted)" }} />
-                <p className="text-[12px]" style={{ color: "var(--text-muted)" }}>No memories yet</p>
-                <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+                <p className="text-base" style={{ color: "var(--text-muted)" }}>No memories yet</p>
+                <p className="text-base" style={{ color: "var(--text-muted)" }}>
                   Run agent tasks — it will remember weak topics, exams, and preferences automatically.
                 </p>
               </div>
@@ -468,20 +487,20 @@ export default function AgentPanel() {
               };
               const color = typeColors[m.memory_type] || "var(--text-secondary)";
               return (
-                <div key={m.id} className="px-3 py-2.5 rounded" style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)" }}>
+                <div key={m.id} className="px-4 py-4 rounded" style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)" }}>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded"
+                    <span className="text-micro font-display font-bold font-semibold uppercase tracking-wider px-2 py-1 rounded"
                       style={{ background: "var(--bg-hover)", color }}>
                       {m.memory_type.replace("_", " ")}
                     </span>
                     {m.subject && (
-                      <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>{m.subject}</span>
+                      <span className="text-micro font-display font-bold" style={{ color: "var(--text-muted)" }}>{m.subject}</span>
                     )}
-                    <span className="text-[10px] ml-auto" style={{ color: "var(--text-muted)" }}>
+                    <span className="text-micro font-display font-bold ml-auto" style={{ color: "var(--text-muted)" }}>
                       {new Date(m.created_at).toLocaleDateString()}
                     </span>
                   </div>
-                  <p className="text-[12px] leading-snug" style={{ color: "var(--text-primary)" }}>{m.content}</p>
+                  <p className="text-base leading-snug" style={{ color: "var(--text-primary)" }}>{m.content}</p>
                 </div>
               );
             })}
@@ -497,26 +516,26 @@ export default function AgentPanel() {
               style={{ color: "var(--text-muted)" }}>
               <ChevronLeft size={16} strokeWidth={1.5} />
             </button>
-            <span className="text-[13px] font-semibold" style={{ color: "var(--text-primary)" }}>Past tasks</span>
+            <span className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>Past tasks</span>
           </div>
-          <div className="flex-1 overflow-y-auto px-3 py-2 space-y-1">
+          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2">
             {agentHistoryLoading && <div className="flex justify-center py-8"><Loader2 size={18} className="animate-spin" style={{ color: "var(--text-muted)" }} /></div>}
-            {!agentHistoryLoading && agentHistory.length === 0 && <p className="text-center py-8 text-[12px]" style={{ color: "var(--text-muted)" }}>No completed tasks yet</p>}
+            {!agentHistoryLoading && agentHistory.length === 0 && <p className="text-center py-8 text-base" style={{ color: "var(--text-muted)" }}>No completed tasks yet</p>}
             {!agentHistoryLoading && agentHistory.map((t) => (
-              <div key={t.id} className="px-3 py-2.5 rounded" style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)" }}>
+              <div key={t.id} className="px-4 py-4 rounded" style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)" }}>
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-[12px] font-medium leading-snug flex-1" style={{ color: "var(--text-primary)" }}>{t.goal}</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded flex-shrink-0" style={{
+                  <span className="text-base font-medium leading-snug flex-1" style={{ color: "var(--text-primary)" }}>{t.goal}</span>
+                  <span className="text-micro font-display font-bold px-2 py-1 rounded flex-shrink-0" style={{
                     background: t.status === "completed" ? "var(--success-subtle)" : t.status === "failed" ? "var(--error-subtle)" : "var(--bg-hover)",
                     color: t.status === "completed" ? "var(--success)" : t.status === "failed" ? "var(--error)" : "var(--text-muted)",
                   }}>{t.status}</span>
                 </div>
                 <div className="flex items-center justify-between mt-1.5">
-                  <p className="text-[10px]" style={{ color: "var(--text-muted)" }}>
+                  <p className="text-micro font-display font-bold" style={{ color: "var(--text-muted)" }}>
                     {(t.plan ?? []).length} steps · {new Date(t.created_at).toLocaleDateString()}
                   </p>
                   <button onClick={() => void handleRerunAgent(t.id)}
-                    className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded"
+                    className="flex items-center gap-1 text-micro font-display font-bold px-2 py-0.5 rounded"
                     style={{ background: "var(--accent-subtle)", color: "var(--accent)" }}>
                     <RefreshCw size={9} strokeWidth={1.5} /> Rerun
                   </button>
@@ -527,23 +546,23 @@ export default function AgentPanel() {
         </div>
       )}
       {pipelineSteps.length > 0 && (
-        <div className="px-3 py-3 space-y-1" style={{ borderBottom: "1px solid var(--border)" }}>
-          <p className="text-[11px] font-semibold uppercase tracking-wider mb-2" style={{ color: "var(--text-muted)" }}>Pipeline</p>
+        <div className="px-4 py-4 space-y-2" style={{ borderBottom: "1px solid var(--border)" }}>
+          <p className="text-base font-semibold uppercase tracking-wider mb-2" style={{ color: "var(--text-muted)" }}>Pipeline</p>
           {pipelineSteps.map((step, i) => {
             const StepIcon = PIPELINE_ICONS[step.icon] || PIPELINE_ICONS.default;
             return (
-              <div key={step.id} className="flex items-center gap-2.5 px-2.5 py-2 rounded"
+              <div key={step.id} className="flex items-center gap-3 px-3 py-2 rounded"
                 style={{ background: step.status === "running" ? "var(--accent-subtle)" : "var(--bg-tertiary)", animationDelay: `${i * 80}ms` }}>
                 {step.status === "done" ? <Check size={14} strokeWidth={2} style={{ color: "var(--success)" }} />
                   : step.status === "running" ? <Loader2 size={14} strokeWidth={1.5} className="animate-spin" style={{ color: "var(--accent)" }} />
                   : step.status === "error" ? <AlertCircle size={14} strokeWidth={1.5} style={{ color: "var(--error)" }} />
                   : <StepIcon size={14} strokeWidth={1.5} style={{ color: "var(--text-muted)" }} />}
-                <span className="text-[12px] flex-1" style={{
+                <span className="text-base flex-1" style={{
                   color: step.status === "done" ? "var(--text-secondary)" : step.status === "running" ? "var(--accent)" : step.status === "error" ? "var(--error)" : "var(--text-muted)",
                 }}>{step.label}</span>
                 {step.status === "running" && <div className="w-12 h-1 rounded-full overflow-hidden shimmer" />}
                 {step.status === "error" && (
-                  <button onClick={handleRetryPipeline} className="flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded"
+                  <button onClick={handleRetryPipeline} className="flex items-center gap-1 text-micro font-display font-bold px-2 py-1 rounded"
                     style={{ background: "var(--error-subtle)", color: "var(--error)" }} title="Retry">
                     <RotateCcw size={10} strokeWidth={1.5} /> Retry
                   </button>
@@ -556,9 +575,9 @@ export default function AgentPanel() {
 
       {/* ── Agent Status Messages (always visible) ──────── */}
       {agentMessages.length > 0 && (
-        <div className="px-3 py-2 space-y-1" style={{ borderBottom: "1px solid var(--border)" }}>
+        <div className="px-4 py-4 space-y-2" style={{ borderBottom: "1px solid var(--border)" }}>
           {agentMessages.slice(0, 4).map((msg) => (
-            <div key={msg.id} className="flex items-start gap-2 px-2.5 py-1.5 rounded text-[12px]"
+            <div key={msg.id} className="flex items-start gap-2 px-3 py-2 rounded text-base"
               style={{
                 background: msg.type === "success" ? "var(--success-subtle)" : msg.type === "warning" ? "var(--warning-subtle)" : msg.type === "error" ? "var(--error-subtle)" : "var(--bg-tertiary)",
               }}>
@@ -567,7 +586,7 @@ export default function AgentPanel() {
               {(msg.type === "info" || msg.type === "progress") && <Info size={12} className="mt-0.5 flex-shrink-0" style={{ color: "var(--secondary)" }} />}
               <span className="flex-1" style={{ color: "var(--text-secondary)" }}>{msg.text}</span>
               {msg.action && (
-                <button onClick={msg.action.onClick} className="flex-shrink-0 text-[10px] font-medium px-2 py-0.5 rounded ml-1"
+                <button onClick={msg.action.onClick} className="flex-shrink-0 text-micro font-display font-bold font-medium px-2 py-0.5 rounded ml-1"
                   style={{ background: "var(--accent-subtle)", color: "var(--accent)" }}>{msg.action.label}</button>
               )}
               {msg.dismissable !== false && (
@@ -582,18 +601,18 @@ export default function AgentPanel() {
 
       {/* ── Pipeline Outputs (always visible) ───────────── */}
       {pipelineOutputs.length > 0 && (
-        <div className="px-3 py-3 space-y-2" style={{ borderBottom: "1px solid var(--border)" }}>
-          <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Outputs</p>
+        <div className="px-4 py-4 space-y-2" style={{ borderBottom: "1px solid var(--border)" }}>
+          <p className="text-base font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Outputs</p>
           {pipelineOutputs.slice(0, 4).map((card) => (
             <button key={card.id}
               onClick={() => { if (card.targetId && card.targetView === "editor") setActiveNoteId(card.targetId); if (card.targetView) setActiveView(card.targetView); }}
-              className="w-full text-left px-3 py-2.5 rounded transition-colors"
+              className="w-full text-left px-4 py-4 rounded transition-colors"
               style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)" }}>
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[12px] font-medium" style={{ color: "var(--text-primary)" }}>{card.title}</span>
-                <span className="text-[10px] uppercase tracking-[0.08em]" style={{ color: "var(--accent)" }}>{card.kind}</span>
+                <span className="text-base font-medium" style={{ color: "var(--text-primary)" }}>{card.title}</span>
+                <span className="text-micro font-display font-bold uppercase tracking-[0.08em]" style={{ color: "var(--accent)" }}>{card.kind}</span>
               </div>
-              <p className="text-[11px] mt-1" style={{ color: "var(--text-secondary)" }}>{card.description}</p>
+              <p className="text-base mt-1" style={{ color: "var(--text-secondary)" }}>{card.description}</p>
             </button>
           ))}
         </div>
@@ -604,45 +623,43 @@ export default function AgentPanel() {
       ══════════════════════════════════════════════════ */}
       {activeTab === "chat" && (
         <>
-          <div className="flex-1 overflow-y-auto px-3 py-3 space-y-3">
-            <div className="px-3 py-3 rounded" style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)" }}>
-              <div className="flex items-center justify-between gap-3 mb-2">
+          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
+            <div className="surface-card p-4">
+              <div className="flex items-center justify-between gap-3 mb-3">
                 <div>
-                  <p className="text-[12px] font-semibold" style={{ color: "var(--text-primary)" }}>So-What Drill</p>
-                  <p className="text-[10px]" style={{ color: "var(--text-muted)" }}>Push a concept through up to 5 layers of implication.</p>
+                  <p className="text-[13px] font-bold tracking-tight text-[var(--text-primary)]">So-What Drill</p>
+                  <p className="text-[11px] text-[var(--text-muted)]">Push a concept through up to 5 layers of implication.</p>
                 </div>
                 {soWhatChain.length > 0 && (
-                  <button onClick={() => { setSoWhatChain([]); setSoWhatConcept(""); }} className="text-[10px] px-2 py-1 rounded"
-                    style={{ background: "var(--bg-elevated)", color: "var(--text-muted)", border: "1px solid var(--border)" }}>
+                  <button onClick={() => { setSoWhatChain([]); setSoWhatConcept(""); }} 
+                    className="btn-ghost py-1 px-2 text-[11px]">
                     Reset
                   </button>
                 )}
               </div>
-              <div className="flex gap-2 mb-2">
+              <div className="flex flex-col gap-2 mb-3">
                 <input
                   type="text"
                   value={soWhatConcept}
                   onChange={(e) => setSoWhatConcept(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && void handleRunSoWhat()}
                   placeholder="Enter a concept to unpack..."
-                  className="flex-1 px-3 py-2 rounded text-[12px] outline-none"
-                  style={{ background: "var(--bg-elevated)", border: "1px solid var(--border)", color: "var(--text-primary)" }}
+                  className="w-full focus-ring text-[13px]"
                 />
                 <button
                   onClick={() => void handleRunSoWhat()}
                   disabled={!soWhatConcept.trim() || soWhatLoading || soWhatChain.length >= 5}
-                  className="px-3 py-2 rounded text-[12px]"
-                  style={{ background: "var(--accent)", color: "white", opacity: !soWhatConcept.trim() || soWhatLoading || soWhatChain.length >= 5 ? 0.5 : 1 }}
+                  className="btn-primary w-full text-[13px]"
                 >
-                  {soWhatLoading ? "Thinking..." : soWhatChain.length === 0 ? "Start" : "Deeper"}
+                  {soWhatLoading ? "Thinking..." : soWhatChain.length === 0 ? "Start" : "Go Deeper"}
                 </button>
               </div>
               {soWhatChain.length > 0 && (
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   {soWhatChain.map((item, index) => (
-                    <div key={`${index}-${item}`} className="px-2.5 py-2 rounded text-[11px]"
-                      style={{ background: "var(--bg-elevated)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}>
-                      <span style={{ color: "var(--accent)", fontWeight: 600 }}>Level {index + 1}</span> {item}
+                    <div key={`${index}-${item}`} className="p-3 rounded-lg text-[13px] surface-card"
+                      style={{ background: "var(--bg-elevated)", color: "var(--text-secondary)" }}>
+                      <span className="text-[var(--accent)] font-bold mr-1">Level {index + 1}</span> {item}
                     </div>
                   ))}
                 </div>
@@ -650,51 +667,64 @@ export default function AgentPanel() {
             </div>
             {chatMessages.length === 0 && pipelineSteps.length === 0 && agentMessages.length === 0 && (
               <div className="text-center py-12">
-                <div className="w-10 h-10 rounded-full mx-auto mb-3 flex items-center justify-center" style={{ background: "var(--bg-tertiary)" }}>
-                  <Bot size={18} strokeWidth={1.5} style={{ color: "var(--text-muted)" }} />
+                <div className="w-10 h-10 rounded-full mx-auto mb-3 flex items-center justify-center bg-[var(--bg-tertiary)]">
+                  <Bot size={18} strokeWidth={1.5} className="text-[var(--text-muted)]" />
                 </div>
-                <p className="text-[13px] font-medium mb-1" style={{ color: "var(--text-secondary)" }}>Ready</p>
-                <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+                <p className="text-[14px] font-bold text-[var(--text-secondary)] mb-1">Ready</p>
+                <p className="text-[13px] text-[var(--text-muted)]">
                   Ask anything about your notes.<br />Grounded in your vault via RAG.
                 </p>
-                <p className="text-[10px] mt-2" style={{ color: "var(--text-muted)" }}>
+                <p className="text-[11px] font-medium tracking-wide mt-3 text-[var(--text-muted)]">
                   Switch to <strong>Tasks</strong> tab for multi-step agent workflows.
                 </p>
               </div>
             )}
             {chatMessages.map((msg) => (
-              <div key={msg.id} className={`flex gap-2 ${msg.role === "user" ? "justify-end" : ""}`}>
+              <div key={msg.id} className={`flex gap-3 ${msg.role === "user" ? "justify-end" : ""}`}>
                 {msg.role === "assistant" && (
-                  <div className="w-5 h-5 rounded flex items-center justify-center flex-shrink-0 mt-0.5" style={{ background: "var(--accent-subtle)" }}>
-                    <Bot size={12} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
+                  <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--border-accent)]">
+                    <Bot size={13} strokeWidth={1.5} />
                   </div>
                 )}
-                <div className="max-w-[85%] px-3 py-2 rounded text-[13px]"
-                  style={{ background: msg.role === "user" ? "var(--accent)" : "var(--bg-tertiary)", color: msg.role === "user" ? "white" : "var(--text-primary)", borderRadius: "var(--radius)" }}>
-                  <p className="whitespace-pre-wrap">{msg.content}</p>
+                <div className={`max-w-[85%] px-4 py-3 rounded-2xl text-[13px] leading-relaxed prose prose-sm dark:prose-invert ${msg.role === "user" ? "bg-[var(--accent)] text-white shadow-md rounded-br-sm" : "surface-card rounded-bl-sm"}`}
+                  style={{ overflowWrap: "break-word" }}>
+                  <ReactMarkdown
+                    remarkPlugins={[remarkMath]}
+                    rehypePlugins={[rehypeKatex]}
+                    components={{
+                      code({ node, inline, className, children, ...props }: any) {
+                        const match = /language-(\w+)/.exec(className || '');
+                        if (!inline && match && match[1] === 'mermaid') {
+                          return <MermaidChart chart={String(children).replace(/\n$/, '')} />;
+                        }
+                        return <code className={className} {...props}>{children}</code>;
+                      }
+                    }}
+                  >
+                    {msg.content}
+                  </ReactMarkdown>
                   {msg.sources && msg.sources.length > 0 && (
-                    <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 4 }}>
+                    <div className="mt-2 flex flex-wrap gap-1.5 pt-2 border-t border-[var(--border)]">
                       {msg.sources.map((src: any, i: number) => (
-                        <span key={i} style={{ fontSize: 11, padding: "2px 7px", borderRadius: 10, background: "var(--bg-hover)", color: "var(--text-muted)", border: "1px solid var(--border)", cursor: "default" }} title={src.excerpt || ""}>
+                        <span key={i} className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[var(--bg-hover)] text-[var(--text-muted)] border border-[var(--border)] cursor-default" title={src.excerpt || ""}>
                           📄 {src.note_title || "Note"}
                         </span>
                       ))}
                     </div>
                   )}
                 </div>
-                {msg.role === "user" && (
-                  <div className="w-5 h-5 rounded flex items-center justify-center flex-shrink-0 mt-0.5" style={{ background: "var(--bg-elevated)" }}>
-                    <User size={12} strokeWidth={1.5} style={{ color: "var(--text-secondary)" }} />
-                  </div>
-                )}
               </div>
             ))}
             {loading && (
-              <div className="flex gap-2">
-                <div className="w-5 h-5 rounded flex items-center justify-center flex-shrink-0" style={{ background: "var(--accent-subtle)" }}>
-                  <Loader2 size={12} className="animate-spin" style={{ color: "var(--accent)" }} />
+              <div className="flex gap-3">
+                <div className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--border-accent)]">
+                  <Loader2 size={13} className="animate-spin" />
                 </div>
-                <div className="px-3 py-2 rounded text-[12px]" style={{ background: "var(--bg-tertiary)", color: "var(--text-muted)", borderRadius: "var(--radius)" }}>Thinking...</div>
+                <div className="px-4 py-3 rounded-2xl surface-card text-[13px] text-[var(--text-muted)] rounded-bl-sm flex items-center gap-2">
+                  <span className="w-1 h-1 rounded-full bg-[var(--text-muted)] animate-bounce" style={{ animationDelay: '0ms' }} />
+                  <span className="w-1 h-1 rounded-full bg-[var(--text-muted)] animate-bounce" style={{ animationDelay: '150ms' }} />
+                  <span className="w-1 h-1 rounded-full bg-[var(--text-muted)] animate-bounce" style={{ animationDelay: '300ms' }} />
+                </div>
               </div>
             )}
             <div ref={chatEndRef} />
@@ -703,7 +733,7 @@ export default function AgentPanel() {
           <div className="px-3 pb-3 pt-2 flex-shrink-0" style={{ borderTop: "1px solid var(--border)" }}>
             <div ref={modeMenuRef} className="relative mb-2">
               <button onClick={() => setShowModeMenu((v) => !v)}
-                className="flex items-center gap-1.5 text-[11px] px-2 py-1 rounded transition-colors"
+                className="flex items-center gap-2 text-base px-3 py-1.5 rounded transition-colors premium-hover"
                 style={{ background: "var(--bg-tertiary)", color: "var(--text-secondary)", border: "1px solid var(--border)" }}>
                 <ModeIcon size={11} strokeWidth={1.5} />
                 {currentMode.label}
@@ -722,8 +752,8 @@ export default function AgentPanel() {
                         onMouseLeave={(e) => { if (chatMode !== mode.id) e.currentTarget.style.background = "transparent"; }}>
                         <Icon size={13} strokeWidth={1.5} className="mt-0.5 flex-shrink-0" style={{ color: chatMode === mode.id ? "var(--accent)" : "var(--text-muted)" }} />
                         <div>
-                          <p className="text-[12px] font-medium" style={{ color: "var(--text-primary)" }}>{mode.label}</p>
-                          <p className="text-[10px]" style={{ color: "var(--text-muted)" }}>{mode.description}</p>
+                          <p className="text-base font-medium" style={{ color: "var(--text-primary)" }}>{mode.label}</p>
+                          <p className="text-micro font-display font-bold" style={{ color: "var(--text-muted)" }}>{mode.description}</p>
                         </div>
                       </button>
                     );
@@ -732,7 +762,7 @@ export default function AgentPanel() {
               )}
             </div>
             {chatMessages.length > 0 && (
-              <button onClick={() => void handleClearChat()} className="flex items-center gap-1 text-[11px] mb-2 px-2 py-0.5 rounded hover:bg-[var(--bg-tertiary)]" style={{ color: "var(--text-muted)" }}>
+              <button onClick={() => void handleClearChat()} title="Clear Chat History" className="flex items-center gap-1 text-base mb-2 px-2 py-0.5 rounded hover:bg-[var(--bg-tertiary)]" style={{ color: "var(--text-muted)" }}>
                 <Trash2 size={10} /> Clear
               </button>
             )}
@@ -740,12 +770,12 @@ export default function AgentPanel() {
               <input type="text" value={input} onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && void handleSend()}
                 placeholder={chatMode === "teach-back" ? "Explain a concept..." : chatMode === "socratic" ? "What would you like to understand?" : "Ask about your notes..."}
-                className="flex-1 px-3 py-2 rounded text-[13px] outline-none transition-colors"
-                style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-primary)", borderRadius: "var(--radius)" }} />
-              <button onClick={() => void handleSend()} disabled={loading}
-                className="px-3 py-2 rounded"
-                style={{ background: "var(--accent)", color: "white", borderRadius: "var(--radius)", opacity: loading ? 0.5 : 1 }}>
-                <Send size={14} strokeWidth={1.5} />
+                className="focus-ring flex-1 text-[13px]"
+              />
+              <button onClick={() => void handleSend()} disabled={loading} title="Send Message"
+                className="btn-primary"
+                style={{ opacity: loading ? 0.5 : 1 }}>
+                <Send size={16} strokeWidth={2} />
               </button>
             </div>
           </div>
@@ -757,7 +787,7 @@ export default function AgentPanel() {
       ══════════════════════════════════════════════════ */}
       {activeTab === "tasks" && (
         <>
-          <div className="flex-1 overflow-y-auto px-3 py-3">
+          <div className="flex-1 overflow-y-auto px-4 py-4">
 
             {/* ── Idle: empty state ─── */}
             {agentRun.phase === "idle" && (
@@ -766,8 +796,8 @@ export default function AgentPanel() {
                   <div className="w-10 h-10 rounded-full mx-auto mb-3 flex items-center justify-center" style={{ background: "var(--accent-subtle)" }}>
                     <Sparkles size={18} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
                   </div>
-                  <p className="text-[13px] font-semibold mb-1" style={{ color: "var(--text-primary)" }}>Retenis for studying</p>
-                  <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+                  <p className="text-base font-semibold mb-1" style={{ color: "var(--text-primary)" }}>Retenis for studying</p>
+                  <p className="text-base" style={{ color: "var(--text-muted)" }}>
                     Describe a study goal. The agent plans and<br />executes across all your tools automatically.
                   </p>
                 </div>
@@ -776,7 +806,7 @@ export default function AgentPanel() {
                   <p className="micro-label mb-3">Examples</p>
                   {EXAMPLE_TASKS.map((t) => (
                     <button key={t} onClick={() => setTaskInput(t)}
-                      className="selectable-option text-[12px]"
+                      className="selectable-option text-base"
                     >
                       &quot;{t}&quot;
                     </button>
@@ -789,10 +819,10 @@ export default function AgentPanel() {
             {agentRun.phase === "error" && (
               <div className="py-6 text-center space-y-3">
                 <AlertCircle size={28} className="mx-auto" style={{ color: "var(--error)" }} />
-                <p className="text-[13px] font-medium" style={{ color: "var(--error)" }}>Agent failed</p>
-                <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>{agentRun.errorMsg}</p>
+                <p className="text-base font-medium" style={{ color: "var(--error)" }}>Agent failed</p>
+                <p className="text-base" style={{ color: "var(--text-muted)" }}>{agentRun.errorMsg}</p>
                 <button onClick={() => setAgentRun(IDLE_AGENT)}
-                  className="flex items-center gap-1.5 mx-auto text-[11px] px-3 py-1.5 rounded"
+                  className="flex items-center gap-2 mx-auto text-base px-3 py-1.5 rounded"
                   style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}>
                   <RefreshCw size={11} strokeWidth={1.5} /> Try again
                 </button>
@@ -803,7 +833,7 @@ export default function AgentPanel() {
             {agentRun.phase === "running" && agentRun.plan.length === 0 && (
               <div className="py-8 flex flex-col items-center gap-3">
                 <Loader2 size={22} className="animate-spin" style={{ color: "var(--accent)" }} />
-                <p className="text-[12px]" style={{ color: "var(--text-muted)" }}>Planning…</p>
+                <p className="text-base" style={{ color: "var(--text-muted)" }}>Planning…</p>
               </div>
             )}
 
@@ -811,8 +841,8 @@ export default function AgentPanel() {
             {agentRun.phase === "preview" && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Proposed plan</p>
-                  <span className="flex items-center gap-1 text-[10px]" style={{ color: "var(--text-muted)" }}>
+                  <p className="text-base font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>Proposed plan</p>
+                  <span className="flex items-center gap-1 text-micro font-display font-bold" style={{ color: "var(--text-muted)" }}>
                     <Timer size={10} strokeWidth={1.5} />
                     ~{agentRun.estimatedSeconds}s · {agentRun.plan.length} tools
                   </span>
@@ -824,8 +854,8 @@ export default function AgentPanel() {
                       <span className="w-4 h-4 rounded-full flex-shrink-0 flex items-center justify-center text-[9px] font-bold mt-0.5"
                         style={{ background: "var(--bg-hover)", color: "var(--text-muted)" }}>{step.step}</span>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[12px] font-medium" style={{ color: "var(--text-primary)" }}>{TOOL_LABELS[step.tool] || step.tool}</p>
-                        {step.reason && <p className="text-[10px] mt-0.5" style={{ color: "var(--text-muted)" }}>{step.reason}</p>}
+                        <p className="text-base font-medium" style={{ color: "var(--text-primary)" }}>{TOOL_LABELS[step.tool] || step.tool}</p>
+                        {step.reason && <p className="text-micro font-display font-bold mt-0.5" style={{ color: "var(--text-muted)" }}>{step.reason}</p>}
                       </div>
                       <button onClick={() => handleRemoveStep(step.step)}
                         className="opacity-0 group-hover:opacity-100 p-0.5 rounded flex-shrink-0 mt-0.5 transition-opacity"
@@ -839,12 +869,12 @@ export default function AgentPanel() {
                   <button
                     onClick={() => void handleExecuteTask()}
                     disabled={agentRun.plan.length === 0}
-                    className="flex-1 flex items-center justify-center gap-2 py-2 rounded text-[13px] font-medium"
+                    className="flex-1 flex items-center justify-center gap-2 py-2 rounded text-base font-medium"
                     style={{ background: agentRun.plan.length > 0 ? "var(--accent)" : "var(--bg-tertiary)", color: agentRun.plan.length > 0 ? "white" : "var(--text-muted)", borderRadius: "var(--radius)" }}>
                     <Play size={13} strokeWidth={2} /> Run Plan
                   </button>
                   <button onClick={() => setAgentRun(IDLE_AGENT)}
-                    className="px-3 py-2 rounded text-[12px]"
+                    className="px-3 py-2 rounded text-base"
                     style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}>
                     Reset
                   </button>
@@ -857,12 +887,12 @@ export default function AgentPanel() {
               <div className="space-y-2">
                 {/* Plan header */}
                 <div className="flex items-center justify-between mb-1">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
+                  <p className="text-base font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
                     {agentRun.phase === "running" ? "Running plan…" : "Completed"}
                   </p>
                   <div className="flex items-center gap-2">
                     {agentRun.phase === "done" && agentRun.elapsedSeconds > 0 && (
-                      <span className="flex items-center gap-1 text-[10px]" style={{ color: "var(--text-muted)" }}>
+                      <span className="flex items-center gap-1 text-micro font-display font-bold" style={{ color: "var(--text-muted)" }}>
                         <Timer size={10} strokeWidth={1.5} />{agentRun.elapsedSeconds.toFixed(1)}s
                       </span>
                     )}
@@ -888,11 +918,11 @@ export default function AgentPanel() {
                           {status === "done" ? <Check size={9} strokeWidth={3} /> : status === "running" ? <Loader2 size={9} className="animate-spin" /> : status === "error" ? <X size={9} /> : step.step}
                         </span>
                         <ToolIcon size={12} strokeWidth={1.5} style={{ color: status === "running" ? "var(--accent)" : status === "done" ? "var(--text-secondary)" : "var(--text-muted)" }} />
-                        <span className="flex-1 text-[12px] text-left" style={{ color: status === "running" ? "var(--accent)" : status === "done" ? "var(--text-primary)" : status === "error" ? "var(--error)" : "var(--text-muted)" }}>
+                        <span className="flex-1 text-base text-left" style={{ color: status === "running" ? "var(--accent)" : status === "done" ? "var(--text-primary)" : status === "error" ? "var(--error)" : "var(--text-muted)" }}>
                           {TOOL_LABELS[step.tool] || step.tool}
                         </span>
                         {isParallel && (
-                          <span className="flex items-center gap-0.5 text-[9px] px-1.5 py-0.5 rounded flex-shrink-0"
+                          <span className="flex items-center gap-0.5 text-[9px] px-2 py-1 rounded flex-shrink-0"
                             style={{ background: "var(--bg-hover)", color: "var(--text-muted)" }}>
                             <Layers size={9} strokeWidth={1.5} /> parallel
                           </span>
@@ -903,7 +933,7 @@ export default function AgentPanel() {
                       </button>
                       {/* Step reason */}
                       {step.reason && (
-                        <p className="px-3 pb-1.5 text-[10px]" style={{ color: "var(--text-muted)" }}>{step.reason}</p>
+                        <p className="px-3 pb-1.5 text-micro font-display font-bold" style={{ color: "var(--text-muted)" }}>{step.reason}</p>
                       )}
                       {/* Expanded result */}
                       {isExpanded && result && (
@@ -919,12 +949,12 @@ export default function AgentPanel() {
                 {agentRun.phase === "done" && (
                   <div className="space-y-2 pt-1">
                     {agentRun.summary && (
-                      <div className="px-3 py-2.5 rounded text-[12px]" style={{ background: "var(--bg-secondary)", border: "1px solid var(--border-accent)", color: "var(--text-secondary)" }}>
+                      <div className="px-3 py-2.5 rounded text-base" style={{ background: "var(--bg-secondary)", border: "1px solid var(--border-accent)", color: "var(--text-secondary)" }}>
                         {agentRun.summary}
                       </div>
                     )}
                     {agentRun.reflection && (
-                      <div className="px-3 py-2.5 rounded text-[11px] flex items-start gap-2"
+                      <div className="px-3 py-2.5 rounded text-base flex items-start gap-2"
                         style={{ background: "var(--accent-subtle)", border: "1px solid var(--accent)" }}>
                         <Sparkles size={12} strokeWidth={1.5} className="flex-shrink-0 mt-0.5" style={{ color: "var(--accent)" }} />
                         <span style={{ color: "var(--text-primary)" }}>{agentRun.reflection}</span>
@@ -932,7 +962,7 @@ export default function AgentPanel() {
                     )}
                     <ArtifactCards artifacts={agentRun.artifacts} setActiveView={setActiveView} />
                     <button onClick={() => { setAgentRun(IDLE_AGENT); setTaskInput(""); }}
-                      className="flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded mt-1"
+                      className="flex items-center gap-2 text-base px-3 py-1.5 rounded mt-1"
                       style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}>
                       <RefreshCw size={11} strokeWidth={1.5} /> New task
                     </button>
@@ -952,15 +982,14 @@ export default function AgentPanel() {
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void handlePlanTask(); } }}
                 placeholder="Describe what you want to study… (Enter to plan)"
                 rows={2}
-                className="w-full px-3 py-2 rounded text-[13px] outline-none resize-none transition-colors mb-2"
-                style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-primary)", borderRadius: "var(--radius)" }}
+                className="focus-ring w-full resize-none text-[13px] mb-2"
               />
               <button
                 onClick={() => void handlePlanTask()}
                 disabled={!taskInput.trim()}
-                className="w-full flex items-center justify-center gap-2 py-2 rounded text-[13px] font-medium transition-all"
-                style={{ background: taskInput.trim() ? "var(--accent)" : "var(--bg-tertiary)", color: taskInput.trim() ? "white" : "var(--text-muted)", borderRadius: "var(--radius)", opacity: !taskInput.trim() ? 0.5 : 1 }}>
-                <Sparkles size={13} strokeWidth={2} /> Plan
+                className="btn-primary w-full"
+                style={{ opacity: !taskInput.trim() ? 0.5 : 1 }}>
+                <Sparkles size={16} strokeWidth={2} /> Plan
               </button>
             </div>
           )}
@@ -976,28 +1005,28 @@ function StepResultView({ tool, result }: { tool: string; result: Record<string,
     const titles = result.titles as string[] ?? [];
     return (
       <div className="space-y-0.5">
-        {titles.length === 0 ? <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>No notes found</p>
-          : titles.map((t, i) => <p key={i} className="text-[11px]" style={{ color: "var(--text-secondary)" }}>📄 {t}</p>)}
+        {titles.length === 0 ? <p className="text-base" style={{ color: "var(--text-muted)" }}>No notes found</p>
+          : titles.map((t, i) => <p key={i} className="text-base" style={{ color: "var(--text-secondary)" }}>📄 {t}</p>)}
       </div>
     );
   }
   if (tool === "rag_search") {
-    return <p className="text-[11px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>{String(result.answer || "").slice(0, 300)}</p>;
+    return <p className="text-base leading-relaxed" style={{ color: "var(--text-secondary)" }}>{String(result.answer || "").slice(0, 300)}</p>;
   }
   if (tool === "summarize_note") {
-    return <p className="text-[11px] leading-relaxed whitespace-pre-wrap" style={{ color: "var(--text-secondary)" }}>{String(result.summary || "").slice(0, 300)}</p>;
+    return <p className="text-base leading-relaxed whitespace-pre-wrap" style={{ color: "var(--text-secondary)" }}>{String(result.summary || "").slice(0, 300)}</p>;
   }
   if (tool === "generate_quiz") {
-    return <p className="text-[11px]" style={{ color: "var(--text-secondary)" }}>Quiz created: {String(result.count || 0)} questions</p>;
+    return <p className="text-base" style={{ color: "var(--text-secondary)" }}>Quiz created: {String(result.count || 0)} questions</p>;
   }
   if (tool === "generate_study_plan") {
-    return <p className="text-[11px]" style={{ color: "var(--text-secondary)" }}>{String(result.days || 0)}-day plan for {String(result.subject || "")}</p>;
+    return <p className="text-base" style={{ color: "var(--text-secondary)" }}>{String(result.days || 0)}-day plan for {String(result.subject || "")}</p>;
   }
   if (tool === "run_premortem") {
     const failures = result.failures as Array<{ gap: string }> ?? [];
     return (
       <div className="space-y-0.5">
-        {failures.slice(0, 3).map((f, i) => <p key={i} className="text-[11px]" style={{ color: "var(--text-secondary)" }}>⚠ {f.gap}</p>)}
+        {failures.slice(0, 3).map((f, i) => <p key={i} className="text-base" style={{ color: "var(--text-secondary)" }}>⚠ {f.gap}</p>)}
       </div>
     );
   }
@@ -1005,18 +1034,18 @@ function StepResultView({ tool, result }: { tool: string; result: Record<string,
     const chain = result.chain as string[] ?? [];
     return (
       <div className="space-y-0.5">
-        {chain.map((c, i) => <p key={i} className="text-[11px]" style={{ color: "var(--text-secondary)" }}>→ {c}</p>)}
+        {chain.map((c, i) => <p key={i} className="text-base" style={{ color: "var(--text-secondary)" }}>→ {c}</p>)}
       </div>
     );
   }
   if (tool === "find_weak_topics") {
     const topics = result.weak_topics as string[] ?? [];
-    return <p className="text-[11px]" style={{ color: "var(--text-secondary)" }}>{topics.length > 0 ? topics.join(", ") : "No weak topics found"}</p>;
+    return <p className="text-base" style={{ color: "var(--text-secondary)" }}>{topics.length > 0 ? topics.join(", ") : "No weak topics found"}</p>;
   }
   if (tool === "schedule_review") {
-    return <p className="text-[11px]" style={{ color: "var(--text-secondary)" }}>Scheduled for {String(result.scheduled_for || "upcoming")} ✓</p>;
+    return <p className="text-base" style={{ color: "var(--text-secondary)" }}>Scheduled for {String(result.scheduled_for || "upcoming")} ✓</p>;
   }
-  return <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>{JSON.stringify(result).slice(0, 120)}</p>;
+  return <p className="text-base" style={{ color: "var(--text-muted)" }}>{JSON.stringify(result).slice(0, 120)}</p>;
 }
 
 type AppView = "quiz" | "editor" | "planner" | "lecture" | "dashboard" | "graph" | "pricing" | "settings" | "essay";
@@ -1038,9 +1067,9 @@ function ArtifactCards({
         style={{ background: "var(--accent-subtle)", border: "1px solid var(--accent)" }}>
         <div className="flex items-center gap-2">
           <HelpCircle size={13} style={{ color: "var(--accent)" }} />
-          <span className="text-[12px] font-semibold" style={{ color: "var(--accent)" }}>Quiz ready</span>
+          <span className="text-base font-semibold" style={{ color: "var(--accent)" }}>Quiz ready</span>
         </div>
-        <p className="text-[11px] mt-0.5" style={{ color: "var(--text-secondary)" }}>{artifacts.quiz.title} · {artifacts.quiz.count} questions</p>
+        <p className="text-base mt-0.5" style={{ color: "var(--text-secondary)" }}>{artifacts.quiz.title} · {artifacts.quiz.count} questions</p>
       </button>
     );
   }
@@ -1055,9 +1084,9 @@ function ArtifactCards({
         onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--border)"; }}>
         <div className="flex items-center gap-2">
           <BarChart2 size={13} style={{ color: "var(--text-secondary)" }} />
-          <span className="text-[12px] font-semibold" style={{ color: "var(--text-primary)" }}>Study plan created</span>
+          <span className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>Study plan created</span>
         </div>
-        <p className="text-[11px] mt-0.5" style={{ color: "var(--text-secondary)" }}>
+        <p className="text-base mt-0.5" style={{ color: "var(--text-secondary)" }}>
           {artifacts.study_plan.plan?.length ?? 0} days · {artifacts.study_plan.subject} · View in Planner →
         </p>
       </button>
@@ -1070,9 +1099,9 @@ function ArtifactCards({
         style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)" }}>
         <div className="flex items-center gap-2">
           <Clock size={13} style={{ color: "var(--text-secondary)" }} />
-          <span className="text-[12px] font-semibold" style={{ color: "var(--text-primary)" }}>Review scheduled</span>
+          <span className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>Review scheduled</span>
         </div>
-        <p className="text-[11px] mt-0.5" style={{ color: "var(--text-muted)" }}>
+        <p className="text-base mt-0.5" style={{ color: "var(--text-muted)" }}>
           Spaced repetition session added to your planner
         </p>
       </div>
@@ -1085,9 +1114,9 @@ function ArtifactCards({
         style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)" }}>
         <div className="flex items-center gap-2 mb-1">
           <BookOpen size={13} style={{ color: "var(--text-secondary)" }} />
-          <span className="text-[12px] font-semibold" style={{ color: "var(--text-primary)" }}>Summary — {artifacts.summary.title}</span>
+          <span className="text-base font-semibold" style={{ color: "var(--text-primary)" }}>Summary — {artifacts.summary.title}</span>
         </div>
-        <p className="text-[11px] leading-relaxed whitespace-pre-wrap" style={{ color: "var(--text-secondary)" }}>
+        <p className="text-base leading-relaxed whitespace-pre-wrap" style={{ color: "var(--text-secondary)" }}>
           {artifacts.summary.summary?.slice(0, 300)}
         </p>
       </div>
@@ -1100,10 +1129,10 @@ function ArtifactCards({
         style={{ background: "var(--error-subtle)", border: "1px solid var(--error)" }}>
         <div className="flex items-center gap-2">
           <AlertCircle size={13} style={{ color: "var(--error)" }} />
-          <span className="text-[12px] font-semibold" style={{ color: "var(--error)" }}>Top failure modes</span>
+          <span className="text-base font-semibold" style={{ color: "var(--error)" }}>Top failure modes</span>
         </div>
         {(artifacts.premortem.failures || []).map((f: any, i: number) => (
-          <p key={i} className="text-[11px]" style={{ color: "var(--text-secondary)" }}>⚠ {f.gap || f.fix}</p>
+          <p key={i} className="text-base" style={{ color: "var(--text-secondary)" }}>⚠ {f.gap || f.fix}</p>
         ))}
       </div>
     );
@@ -1113,7 +1142,7 @@ function ArtifactCards({
     cards.push(
       <div key="answer" className="px-3 py-2.5 rounded"
         style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)" }}>
-        <p className="text-[12px] leading-relaxed" style={{ color: "var(--text-primary)" }}>
+        <p className="text-base leading-relaxed" style={{ color: "var(--text-primary)" }}>
           {artifacts.answer.answer?.slice(0, 400)}
         </p>
         {artifacts.answer.sources && (artifacts.answer.sources as any[]).length > 0 && (

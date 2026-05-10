@@ -58,8 +58,8 @@ function HomeInner() {
     ? "Checkout cancelled."
     : null;
 
-  const [sidebarWidth, setSidebarWidth] = useState(260);
-  const [agentWidth, setAgentWidth] = useState(300);
+  const [sidebarWidth, setSidebarWidth] = useState(340);
+  const [agentWidth, setAgentWidth] = useState(384);
 
   // Responsive sidebar collapse on smaller screens
   useEffect(() => {
@@ -236,7 +236,7 @@ function HomeInner() {
             exit={{ width: 0, opacity: 0 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
             className="flex-shrink-0 relative overflow-hidden flex"
-            style={{ maxWidth: "300px" }}
+            style={{ maxWidth: "500px" }}
           >
             <div className="flex-1 w-full relative min-w-0" style={{ width: sidebarWidth }}>
               <Sidebar />
@@ -266,8 +266,8 @@ function HomeInner() {
         )}
       </AnimatePresence>
 
-      <main className="flex-1 flex flex-col overflow-y-auto min-w-0 relative p-8">
-        <div className="w-full max-w-screen-2xl mx-auto flex-1 flex flex-col">
+      <main className="flex-1 flex flex-col overflow-y-auto min-w-0 relative">
+        <div className="w-full mx-auto flex-1 flex flex-col">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeView}

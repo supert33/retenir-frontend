@@ -319,17 +319,15 @@ export default function LectureCapture() {
         </div>
         <div className="flex items-center gap-2">
           {/* Mode toggle */}
-          <div
-            className="flex overflow-hidden border"
-            style={{ borderColor: "var(--border)", borderRadius: "var(--radius)" }}
-          >
+          <div className="flex bg-[var(--bg-tertiary)] p-0.5 rounded-lg border border-[var(--border)]">
             <button
               onClick={() => setMode("raw")}
               disabled={isRecording}
-              className="px-3 py-1 text-[11px] font-medium transition-colors"
+              className="px-4 py-1 text-[13px] font-semibold rounded-md transition-all"
               style={{
-                background: mode === "raw" ? "var(--accent)" : "transparent",
-                color: mode === "raw" ? "white" : "var(--text-secondary)",
+                background: mode === "raw" ? "var(--bg-primary)" : "transparent",
+                color: mode === "raw" ? "var(--text-primary)" : "var(--text-secondary)",
+                boxShadow: mode === "raw" ? "var(--shadow-sm)" : "none",
                 opacity: isRecording ? 0.5 : 1,
                 cursor: isRecording ? "not-allowed" : "pointer",
               }}
@@ -339,10 +337,11 @@ export default function LectureCapture() {
             <button
               onClick={() => setMode("smart")}
               disabled={isRecording}
-              className="px-3 py-1 text-[11px] font-medium transition-colors"
+              className="px-4 py-1 text-[13px] font-semibold rounded-md transition-all"
               style={{
-                background: mode === "smart" ? "var(--accent)" : "transparent",
-                color: mode === "smart" ? "white" : "var(--text-secondary)",
+                background: mode === "smart" ? "var(--bg-primary)" : "transparent",
+                color: mode === "smart" ? "var(--text-primary)" : "var(--text-secondary)",
+                boxShadow: mode === "smart" ? "var(--shadow-sm)" : "none",
                 opacity: isRecording ? 0.5 : 1,
                 cursor: isRecording ? "not-allowed" : "pointer",
               }}
@@ -366,13 +365,13 @@ export default function LectureCapture() {
         >
           <div className="flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: "var(--error)" }} />
-            <span className="text-[10px] font-bold tracking-widest" style={{ color: "var(--error)" }}>
+            <span className="text-micro font-display font-bold font-bold tracking-widest" style={{ color: "var(--error)" }}>
               REC
             </span>
           </div>
           <div className="flex items-center gap-1.5">
             <Clock size={11} strokeWidth={1.5} style={{ color: "var(--text-muted)" }} />
-            <span className="text-[11px] font-mono" style={{ color: "var(--text-secondary)" }}>
+            <span className="text-base font-mono" style={{ color: "var(--text-secondary)" }}>
               {formatDuration(duration)}
             </span>
           </div>
@@ -401,7 +400,7 @@ export default function LectureCapture() {
           style={{ borderColor: "var(--border)", background: "var(--accent-subtle)" }}
         >
           <Loader2 size={12} strokeWidth={1.5} className="animate-spin" style={{ color: "var(--accent)" }} />
-          <span className="text-[11px] font-medium" style={{ color: "var(--accent)" }}>
+          <span className="text-base font-medium" style={{ color: "var(--accent)" }}>
             Saving note · billing · generating quiz…
           </span>
         </div>
@@ -414,26 +413,24 @@ export default function LectureCapture() {
           className="flex-1 flex flex-col border-r overflow-hidden"
           style={{ borderColor: "var(--border)" }}
         >
-          <div className="px-4 py-1.5 border-b" style={{ borderColor: "var(--border)" }}>
-            <span
-              className="text-[10px] font-semibold uppercase tracking-widest"
-              style={{ color: "var(--text-muted)" }}
-            >
+          <div className="px-6 py-3 border-b flex items-center justify-between bg-[var(--bg-secondary)]" style={{ borderColor: "var(--border)" }}>
+            <span className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-muted)" }}>
               Transcript
             </span>
           </div>
-          <div className="flex-1 overflow-y-auto px-6 py-4">
+          <div className="flex-1 overflow-y-auto px-6 py-6">
             {transcript ? (
               <p
-                className="text-[13px] leading-relaxed"
+                className="text-sm leading-relaxed"
                 style={{ color: "var(--text-secondary)", fontFamily: "var(--font-mono)" }}
               >
                 {transcript}
               </p>
             ) : (
-              <p className="text-[13px]" style={{ color: "var(--text-muted)" }}>
-                {isRecording ? "Listening..." : "Click record to start capturing"}
-              </p>
+              <div className="h-full flex flex-col items-center justify-center text-center text-[var(--text-muted)] opacity-50">
+                <Mic size={32} className="mb-4" strokeWidth={1} />
+                <p className="text-[13px]">{isRecording ? "Listening..." : "Click record to start capturing"}</p>
+              </div>
             )}
           </div>
         </div>
@@ -441,90 +438,61 @@ export default function LectureCapture() {
         {/* Right: Structured Notes (smart mode) */}
         {mode === "smart" && (
           <div className="flex-1 flex flex-col overflow-hidden">
-            <div className="px-4 py-1.5 border-b" style={{ borderColor: "var(--border)" }}>
-              <span
-                className="text-[10px] font-semibold uppercase tracking-widest"
-                style={{ color: "var(--text-muted)" }}
-              >
+            <div className="px-6 py-3 border-b flex items-center justify-between bg-[var(--bg-secondary)]" style={{ borderColor: "var(--border)" }}>
+              <span className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-muted)" }}>
                 Structured Notes
               </span>
             </div>
-            <div className="flex-1 overflow-y-auto px-6 py-4">
+            <div className="flex-1 overflow-y-auto px-6 py-6">
               {structuredNotes ? (
-                <div
-                  className="text-[13px] leading-relaxed whitespace-pre-wrap note-content"
-                  style={{ color: "var(--text-primary)" }}
-                >
+                <div className="text-[14px] leading-relaxed whitespace-pre-wrap note-content" style={{ color: "var(--text-primary)" }}>
                   {structuredNotes}
                 </div>
               ) : (
-                <p className="text-[13px]" style={{ color: "var(--text-muted)" }}>
-                  {isRecording
-                    ? "AI is processing your lecture..."
-                    : "Structured notes will appear here during recording"}
-                </p>
+                <div className="h-full flex flex-col items-center justify-center text-center text-[var(--text-muted)] opacity-50">
+                  <FileText size={32} className="mb-4" strokeWidth={1} />
+                  <p className="text-[13px]">{isRecording ? "AI is processing your lecture..." : "Structured notes will appear here during recording"}</p>
+                </div>
               )}
             </div>
           </div>
         )}
       </div>
 
-      {/* Bottom Controls */}
       <div
-        className="flex items-center justify-center gap-3 px-6 py-4 border-t flex-shrink-0"
-        style={{ borderColor: "var(--border)" }}
+        className="flex items-center justify-center gap-4 px-6 py-4 border-t flex-shrink-0"
+        style={{ borderColor: "var(--border)", background: "var(--bg-secondary)" }}
       >
         {!isRecording ? (
-          <button
-            onClick={startRecording}
-            className="flex items-center gap-2 px-5 py-2.5 text-[13px] font-semibold transition-colors"
-            style={{
-              background: "var(--error)",
-              color: "white",
-              borderRadius: "var(--radius)",
-            }}
-          >
-            <Mic size={16} strokeWidth={1.5} />
+          <button onClick={startRecording} className="btn-primary" style={{ background: "var(--error)" }}>
+            <Mic size={16} strokeWidth={2} />
             Start Recording
           </button>
         ) : (
           <>
-            <button
-              onClick={stopRecording}
-              className="flex items-center gap-2 px-5 py-2.5 text-[13px] font-semibold border transition-colors"
-              style={{
-                background: "var(--bg-elevated)",
-                color: "var(--text-primary)",
-                borderColor: "var(--border)",
-                borderRadius: "var(--radius)",
-              }}
-            >
-              <Square size={16} strokeWidth={1.5} />
+            <button onClick={stopRecording} className="btn-secondary">
+              <Square size={16} strokeWidth={2} />
               Stop Recording
             </button>
             <button
               onClick={markImportant}
               disabled={!isRecording}
-              style={{ background: 'var(--warning-subtle, #FEF3C7)', border: '1px solid var(--warning, #F59E0B)',
-                       color: 'var(--warning, #F59E0B)', borderRadius: 'var(--radius, 6px)', padding: '6px 12px',
-                       fontSize: 12, fontWeight: 600, cursor: isRecording ? 'pointer' : 'not-allowed',
-                       opacity: isRecording ? 1 : 0.5 }}>
+              className="btn-secondary"
+              style={{
+                background: "var(--warning-subtle)",
+                borderColor: "var(--warning)",
+                color: "var(--warning)",
+                opacity: isRecording ? 1 : 0.5,
+              }}
+            >
               ★ Mark Important
             </button>
           </>
         )}
 
         {(transcript || structuredNotes) && !isRecording && (
-          <button
-            onClick={saveAsNote}
-            className="flex items-center gap-2 px-4 py-2.5 text-[13px] font-medium transition-colors"
-            style={{
-              background: "var(--accent)",
-              color: "white",
-              borderRadius: "var(--radius)",
-            }}
-          >
-            <FileText size={14} strokeWidth={1.5} />
+          <button onClick={saveAsNote} className="btn-primary">
+            <FileText size={16} strokeWidth={2} />
             Save as Note
           </button>
         )}

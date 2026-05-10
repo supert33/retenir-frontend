@@ -286,25 +286,25 @@ Respond ONLY with valid JSON:
   return (
     <div className="h-full flex flex-col" style={{ background: "var(--bg-primary)" }}>
       {/* Header */}
-      <div className="flex items-center justify-between px-4 h-12 flex-shrink-0" style={{ borderBottom: "1px solid var(--border)" }}>
+      <div className="flex items-center justify-between px-6 h-12 flex-shrink-0" style={{ borderBottom: "1px solid var(--border)" }}>
         <div className="flex items-center gap-2">
           {!sidebarOpen && (
-            <button onClick={toggleSidebar} className="p-1 rounded hover:bg-[var(--bg-tertiary)]" style={{ color: "var(--text-muted)" }}>
-              <PanelLeft size={16} strokeWidth={1.5} />
+            <button onClick={toggleSidebar} className="p-1.5 rounded-md hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] transition-colors">
+              <PanelLeft size={16} strokeWidth={2} />
             </button>
           )}
-          <PenLine size={16} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
-          <span className="text-[13px] font-semibold">Writing Tools</span>
+          <PenLine size={16} strokeWidth={2} className="text-[var(--accent)]" />
+          <span className="text-[14px] font-bold tracking-tight text-[var(--text-primary)]">Writing Tools</span>
         </div>
         {!agentPanelOpen && (
-          <button onClick={toggleAgentPanel} className="p-1 rounded hover:bg-[var(--bg-tertiary)]" style={{ color: "var(--text-muted)" }}>
-            <PanelRight size={16} strokeWidth={1.5} />
+          <button onClick={toggleAgentPanel} className="p-1.5 rounded-md hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] transition-colors">
+            <PanelRight size={16} strokeWidth={2} />
           </button>
         )}
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b flex-shrink-0" style={{ borderColor: "var(--border)", background: "var(--bg-secondary)" }}>
+      <div className="flex px-4 border-b flex-shrink-0 gap-2" style={{ borderColor: "var(--border)", background: "var(--bg-secondary)" }}>
         {(
           [
             { id: "scaffold" as Tab, icon: FileText, label: "Scaffold Builder" },
@@ -315,52 +315,51 @@ Respond ONLY with valid JSON:
           <button
             key={id}
             onClick={() => setActiveTab(id)}
-            className="flex items-center gap-1.5 px-4 py-2.5 text-[12px] font-medium transition-colors"
+            className="flex items-center gap-2 px-3 py-2.5 text-[13px] font-bold tracking-tight transition-colors"
             style={{
               color: activeTab === id ? "var(--accent)" : "var(--text-muted)",
               borderBottom: activeTab === id ? "2px solid var(--accent)" : "2px solid transparent",
               marginBottom: -1,
             }}
           >
-            <Icon size={13} strokeWidth={1.5} />
+            <Icon size={14} strokeWidth={2} />
             {label}
           </button>
         ))}
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="w-full max-w-screen-xl mx-auto px-6 md:px-12 py-8 flex flex-col min-h-full">
+        <div className="w-full max-w-[1128px] mx-auto px-6 md:px-12 py-8 flex flex-col min-h-full">
 
           {/* ── SCAFFOLD BUILDER ── */}
           {activeTab === "scaffold" && (
             <div className="space-y-5">
               <div>
-                <h2 className="text-[15px] font-semibold mb-1" style={{ color: "var(--text-primary)" }}>Essay Scaffold Builder</h2>
-                <p className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
+                <h2 className="text-lg font-semibold mb-1" style={{ color: "var(--text-primary)" }}>Essay Scaffold Builder</h2>
+                <p className="text-base" style={{ color: "var(--text-secondary)" }}>
                   Enter your thesis and target length. The AI generates a full structural outline you can write into.
                 </p>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: "var(--text-muted)" }}>Thesis Statement</label>
+                <label className="micro-label">Thesis Statement</label>
                 <textarea
                   value={thesis}
                   onChange={(e) => setThesis(e.target.value)}
                   placeholder="Social media has fundamentally changed how teenagers form their identity..."
-                  className="w-full px-3 py-2.5 text-[13px] outline-none resize-none"
-                  style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)", color: "var(--text-primary)", borderRadius: "var(--radius)", minHeight: 72 }}
+                  className="w-full focus-ring resize-none mt-2 text-[13px]"
+                  style={{ minHeight: 72 }}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="micro-label">Essay Type</label>
-                  <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-3 mt-2">
                     <select
                       value={essayType}
                       onChange={(e) => setEssayType(e.target.value as EssayType)}
-                      className="w-full px-4 py-3 rounded-lg border outline-none transition-colors focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent"
-                      style={{ background: "var(--bg-tertiary)", borderColor: "var(--border)", color: "var(--text-primary)" }}
+                      className="w-full focus-ring text-[13px] h-10"
                     >
                       {ESSAY_TYPES.map((type) => (
                         <option key={type.id} value={type.id}>{type.label}</option>
@@ -371,7 +370,7 @@ Respond ONLY with valid JSON:
 
                 <div>
                   <label className="micro-label">Target Word Count</label>
-                  <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-3 mt-2">
                     <select
                       value={isCustomWordCount ? "custom" : wordCount}
                       onChange={(e) => {
@@ -382,8 +381,7 @@ Respond ONLY with valid JSON:
                           setWordCount(parseInt(e.target.value));
                         }
                       }}
-                      className="w-full px-4 py-3 rounded-lg border outline-none transition-colors focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent"
-                      style={{ background: "var(--bg-tertiary)", borderColor: "var(--border)", color: "var(--text-primary)" }}
+                      className="w-full focus-ring text-[13px] h-10"
                     >
                       {[500, 750, 1000, 1500, 2000, 3000].map((wc) => (
                         <option key={wc} value={wc}>{wc.toLocaleString()} words</option>
@@ -407,54 +405,53 @@ Respond ONLY with valid JSON:
                             e.preventDefault();
                           }
                         }}
-                        className="w-full px-4 py-3 rounded-lg border outline-none transition-colors focus:ring-2 focus:ring-[var(--accent)] focus:border-transparent"
-                        style={{ background: "var(--bg-tertiary)", borderColor: "var(--border)", color: "var(--text-primary)" }}
+                        className="w-full focus-ring text-[13px] h-10"
                       />
                     )}
                   </div>
                 </div>
               </div>
 
-              <div style={{ marginTop: "32px", marginBottom: "16px" }}>
+              <div className="pt-2 pb-4">
                 <button
                   onClick={handleGenerateScaffold}
                   disabled={!thesis.trim() || loadingScaffold}
-                  className="primary-btn w-full text-[14px]"
+                  className="btn-primary w-full text-[14px] py-3"
                 >
-                  {loadingScaffold ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} strokeWidth={1.5} />}
+                  {loadingScaffold ? <Loader2 size={18} className="animate-spin" /> : <Sparkles size={18} strokeWidth={2} />}
                   {loadingScaffold ? "Generating..." : "Generate Scaffold"}
                 </button>
               </div>
 
               {sections.length > 0 && (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-[13px] font-semibold" style={{ color: "var(--text-primary)" }}>Your Essay Structure</h3>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+                    <h3 className="text-[14px] font-bold tracking-tight text-[var(--text-primary)]">Your Essay Structure</h3>
                     <div className="flex items-center gap-2">
-                      <button onClick={copyScaffold} className="flex items-center gap-1 text-[11px] px-2 py-1 rounded" style={{ background: "var(--bg-tertiary)", color: "var(--text-secondary)", border: "1px solid var(--border)" }}>
-                        {copied ? <Check size={11} strokeWidth={2} /> : <Copy size={11} strokeWidth={1.5} />}
+                      <button onClick={copyScaffold} className="btn-ghost py-1 px-2 text-[12px]">
+                        {copied ? <Check size={14} strokeWidth={2} /> : <Copy size={14} strokeWidth={2} />}
                         {copied ? "Copied" : "Copy"}
                       </button>
-                      <button onClick={handleSaveScaffoldAsNote} className="flex items-center gap-1 text-[11px] px-2 py-1 rounded" style={{ background: "var(--accent-subtle)", color: "var(--accent)", border: "1px solid var(--border)" }}>
-                        <Download size={11} strokeWidth={1.5} />Save as Note
+                      <button onClick={handleSaveScaffoldAsNote} className="btn-secondary py-1 px-2 text-[12px]">
+                        <Download size={14} strokeWidth={2} />Save as Note
                       </button>
                     </div>
                   </div>
                   {sections.map((section, i) => (
-                    <div key={i} className="p-4 rounded-lg" style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)" }}>
-                      <div className="flex items-start justify-between">
+                    <div key={i} className="surface-card p-5">
+                      <div className="flex items-start justify-between mb-3">
                         <div>
-                          <p className="text-[13px] font-semibold" style={{ color: "var(--text-primary)" }}>{section.title}</p>
-                          <p className="text-[11px] mt-0.5" style={{ color: "var(--text-muted)" }}>{section.purpose}</p>
+                          <p className="text-[14px] font-bold tracking-tight text-[var(--text-primary)]">{section.title}</p>
+                          <p className="text-[13px] mt-0.5 text-[var(--text-muted)]">{section.purpose}</p>
                         </div>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full flex-shrink-0" style={{ background: "var(--bg-tertiary)", color: "var(--text-muted)" }}>
+                        <span className="micro-label bg-[var(--bg-tertiary)] px-2 py-1 rounded">
                           {section.wordGuide}
                         </span>
                       </div>
-                      <ul className="mt-2 space-y-1">
+                      <ul className="mt-4 space-y-2">
                         {section.points.map((point, j) => (
-                          <li key={j} className="flex items-start gap-2 text-[12px]" style={{ color: "var(--text-secondary)" }}>
-                            <span className="flex-shrink-0 mt-1" style={{ color: "var(--accent)" }}>·</span>
+                           <li key={j} className="flex items-start gap-2 text-[13px] text-[var(--text-secondary)]">
+                            <span className="flex-shrink-0 mt-0.5 text-[var(--accent)] font-bold">·</span>
                             {point}
                           </li>
                         ))}
@@ -498,8 +495,8 @@ Respond ONLY with valid JSON:
                         Draft {diffResult.stronger_draft} is stronger
                       </div>
                       <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 6 }}>{diffResult.reason}</div>
-                      {diffResult.what_was_gained && <div style={{ fontSize: 12, color: '#10B981' }}>+ {diffResult.what_was_gained}</div>}
-                      {diffResult.what_was_lost && <div style={{ fontSize: 12, color: '#EF4444' }}>− {diffResult.what_was_lost}</div>}
+                      {diffResult.what_was_gained && <div style={{ fontSize: 12, color: 'var(--success)' }}>+ {diffResult.what_was_gained}</div>}
+                      {diffResult.what_was_lost && <div style={{ fontSize: 12, color: 'var(--error)' }}>− {diffResult.what_was_lost}</div>}
                     </div>
                   )}
                 </div>
@@ -511,48 +508,47 @@ Respond ONLY with valid JSON:
           {activeTab === "citations" && (
             <div className="space-y-5">
               <div>
-                <h2 className="text-[15px] font-semibold mb-1" style={{ color: "var(--text-primary)" }}>Citation Miner</h2>
-                <p className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
+                <h2 className="text-lg font-semibold mb-1" style={{ color: "var(--text-primary)" }}>Citation Miner</h2>
+                <p className="text-base" style={{ color: "var(--text-secondary)" }}>
                   Enter a claim or argument. The AI searches your notes for supporting evidence.
                 </p>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: "var(--text-muted)" }}>Your Claim</label>
+                <label className="micro-label mb-2">Your Claim</label>
                 <textarea
                   value={claim}
                   onChange={(e) => setClaim(e.target.value)}
                   placeholder="Spaced repetition improves long-term retention by 50% compared to massed practice..."
-                  className="w-full px-3 py-2.5 text-[13px] outline-none resize-none"
-                  style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)", color: "var(--text-primary)", borderRadius: "var(--radius)", minHeight: 72 }}
+                  className="w-full focus-ring resize-none mt-2 text-[13px]"
+                  style={{ minHeight: 72 }}
                 />
               </div>
 
               <button
                 onClick={handleFindCitations}
                 disabled={!claim.trim() || loadingCitations}
-                className="flex items-center gap-2 px-4 py-2.5 text-[13px] font-semibold rounded disabled:opacity-40"
-                style={{ background: "var(--accent)", color: "white" }}
+                className="btn-primary"
               >
-                {loadingCitations ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} strokeWidth={1.5} />}
+                {loadingCitations ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} strokeWidth={2} />}
                 {loadingCitations ? "Searching notes..." : "Find Evidence"}
               </button>
 
               {citations.length > 0 && (
-                <div className="space-y-3">
-                  <h3 className="text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
+                <div className="space-y-4">
+                  <h3 className="micro-label mb-2">
                     Evidence Found
                   </h3>
                   {citations.map((citation, i) => (
-                    <div key={i} className="p-4 rounded-lg" style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)", borderLeft: "3px solid var(--accent)" }}>
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded" style={{ background: "var(--accent-subtle)", color: "var(--accent)" }}>
+                    <div key={i} className="surface-card p-5" style={{ borderLeft: "3px solid var(--accent)" }}>
+                      <div className="flex items-center gap-2 mb-3">
+                        <span className="micro-label bg-[var(--accent-subtle)] text-[var(--accent)] px-2 py-1 rounded">
                           {citation.source}
                         </span>
                       </div>
-                      <p className="text-[13px] leading-relaxed" style={{ color: "var(--text-primary)" }}>{citation.excerpt}</p>
+                      <p className="text-[13px] leading-relaxed text-[var(--text-primary)]">{citation.excerpt}</p>
                       {citation.relevance !== citation.excerpt && (
-                        <p className="text-[11px] mt-2 italic" style={{ color: "var(--text-secondary)" }}>{citation.relevance}</p>
+                        <p className="text-[13px] mt-3 italic text-[var(--text-secondary)]">{citation.relevance}</p>
                       )}
                     </div>
                   ))}
@@ -565,58 +561,57 @@ Respond ONLY with valid JSON:
           {activeTab === "checker" && (
             <div className="space-y-5">
               <div>
-                <h2 className="text-[15px] font-semibold mb-1" style={{ color: "var(--text-primary)" }}>Argument Quality Check</h2>
-                <p className="text-[12px]" style={{ color: "var(--text-secondary)" }}>
+                <h2 className="text-lg font-semibold mb-1" style={{ color: "var(--text-primary)" }}>Argument Quality Check</h2>
+                <p className="text-base" style={{ color: "var(--text-secondary)" }}>
                   Paste an argument or essay extract. The AI identifies logical fallacies, unsupported claims, and missing counterarguments.
                 </p>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: "var(--text-muted)" }}>Your Argument</label>
+                <label className="micro-label mb-2">Your Argument</label>
                 <textarea
                   value={argumentText}
                   onChange={(e) => setArgumentText(e.target.value)}
                   placeholder="Paste your argument, essay paragraph, or claim here..."
-                  className="w-full px-3 py-2.5 text-[13px] outline-none resize-none"
-                  style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)", color: "var(--text-primary)", borderRadius: "var(--radius)", minHeight: 140, lineHeight: 1.6 }}
+                  className="w-full focus-ring resize-none mt-2 text-[13px]"
+                  style={{ minHeight: 140, lineHeight: 1.6 }}
                 />
               </div>
 
               <button
                 onClick={handleCheckArgument}
                 disabled={!argumentText.trim() || loadingChecker}
-                className="flex items-center gap-2 px-4 py-2.5 text-[13px] font-semibold rounded disabled:opacity-40"
-                style={{ background: "var(--accent)", color: "white" }}
+                className="btn-primary"
               >
-                {loadingChecker ? <Loader2 size={14} className="animate-spin" /> : <ShieldAlert size={14} strokeWidth={1.5} />}
+                {loadingChecker ? <Loader2 size={16} className="animate-spin" /> : <ShieldAlert size={16} strokeWidth={2} />}
                 {loadingChecker ? "Analyzing..." : "Check Argument"}
               </button>
 
               {strengthSummary && (
-                <div className="p-4 rounded-lg" style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)" }}>
-                  <p className="text-[11px] uppercase tracking-wider font-semibold mb-1" style={{ color: "var(--text-muted)" }}>Overall Assessment</p>
-                  <p className="text-[13px] leading-relaxed" style={{ color: "var(--text-primary)" }}>{strengthSummary}</p>
+                <div className="surface-card p-5">
+                  <p className="micro-label mb-2">Overall Assessment</p>
+                  <p className="text-[13px] leading-relaxed text-[var(--text-primary)]">{strengthSummary}</p>
                 </div>
               )}
 
               {issues.length > 0 && (
-                <div className="space-y-3">
-                  <h3 className="text-[12px] font-semibold uppercase tracking-wider" style={{ color: "var(--text-muted)" }}>
+                <div className="space-y-4">
+                  <h3 className="micro-label mb-2">
                     Issues Found ({issues.length})
                   </h3>
                   {issues.map((issue, i) => (
-                    <div key={i} className="p-4 rounded-lg" style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)", borderLeft: `3px solid ${SEVERITY_COLORS[issue.severity]}` }}>
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: SEVERITY_COLORS[issue.severity] }}>
+                    <div key={i} className="surface-card p-5" style={{ borderLeft: `3px solid ${SEVERITY_COLORS[issue.severity]}` }}>
+                      <div className="flex items-center gap-2 mb-3">
+                        <span className="micro-label" style={{ color: SEVERITY_COLORS[issue.severity] }}>
                           {issue.severity.toUpperCase()}
                         </span>
-                        <span className="text-[11px] font-medium" style={{ color: "var(--text-secondary)" }}>
+                        <span className="text-[14px] font-bold tracking-tight text-[var(--text-secondary)]">
                           {ISSUE_LABELS[issue.type] || issue.type}
                         </span>
                       </div>
-                      <p className="text-[13px] mb-2" style={{ color: "var(--text-primary)" }}>{issue.description}</p>
-                      <div className="flex items-start gap-1.5 text-[12px]" style={{ color: "var(--text-secondary)" }}>
-                        <Sparkles size={12} strokeWidth={1.5} className="mt-0.5 flex-shrink-0" style={{ color: "var(--accent)" }} />
+                      <p className="text-[13px] mb-3 text-[var(--text-primary)]">{issue.description}</p>
+                      <div className="flex items-start gap-2 text-[13px] text-[var(--text-secondary)] p-3 rounded bg-[var(--bg-tertiary)]">
+                        <Sparkles size={14} strokeWidth={2} className="mt-0.5 flex-shrink-0 text-[var(--accent)]" />
                         <span>{issue.suggestion}</span>
                       </div>
                     </div>

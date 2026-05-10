@@ -6,11 +6,11 @@ import { createClient } from "@/lib/supabase";
 import { Eye, EyeOff, ArrowLeft, Loader2 } from "lucide-react";
 
 const ACCENT = "#7C5CFC";
-const BORDER = "#242424";
-const T1 = "#FFFFFF";
-const T2 = "rgba(255,255,255,0.5)";
-const T3 = "rgba(255,255,255,0.25)";
-const INPUT_BG = "#0D0D0D";
+const BORDER = "rgba(0,0,0,0.1)";
+const T1 = "#1a1a1a";
+const T2 = "#666";
+const T3 = "#aaa";
+const INPUT_BG = "#FAFAF8";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -76,49 +76,60 @@ export default function LoginPage() {
       <div style={{ width: "100%" }}>
         <button
           onClick={() => { setForgotMode(false); setResetSent(false); setError(""); }}
-          style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", color: T3, background: "transparent", border: "none", cursor: "pointer", marginBottom: "32px", padding: 0 }}
+          style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "var(--text-size-sm)", color: T3, background: "transparent", border: "none", cursor: "pointer", marginBottom: "var(--space-8)", padding: 0, fontFamily: "var(--font-ui)" }}
         >
           <ArrowLeft size={13} strokeWidth={1.5} /> Back to sign in
         </button>
 
         {resetSent ? (
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: "36px", marginBottom: "16px" }}>📧</div>
-            <h1 style={{ fontSize: "20px", fontWeight: 700, letterSpacing: "-0.02em", color: T1, marginBottom: "10px" }}>
+            <div style={{
+              width: '56px', height: '56px', margin: '0 auto 16px',
+              border: `2px solid ${ACCENT}`, borderRadius: '12px',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: `${ACCENT}11`,
+            }}>
+              <span style={{ fontSize: '24px' }}>✉</span>
+            </div>
+            <h1 style={{ fontFamily: "var(--font-display)", fontSize: "var(--text-size-xl)", fontWeight: 700, letterSpacing: "-0.02em", color: T1, marginBottom: "10px" }}>
               Check your email
             </h1>
-            <p style={{ fontSize: "13px", color: T2, lineHeight: 1.6 }}>
+            <p style={{ fontFamily: "var(--font-display)", fontSize: "var(--text-size-md)", color: T2, lineHeight: 1.6 }}>
               We sent a password reset link to{" "}
               <strong style={{ color: T1 }}>{email}</strong>.
             </p>
           </div>
         ) : (
           <>
-            <div style={{ marginBottom: "28px" }}>
-              <span style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: ACCENT, display: "block", marginBottom: "8px" }}>
+            <div style={{ marginBottom: "var(--space-7)" }}>
+              <span style={{ fontFamily: "var(--font-brand)", fontSize: "var(--text-size-sm)", fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: ACCENT, display: "block", marginBottom: "var(--space-2)" }}>
                 Retenir
               </span>
-              <h1 style={{ fontSize: "20px", fontWeight: 700, letterSpacing: "-0.02em", color: T1, marginBottom: "6px" }}>
+              <h1 style={{ fontFamily: "var(--font-display)", fontSize: "var(--text-size-xl)", fontWeight: 700, letterSpacing: "-0.02em", color: T1, marginBottom: "var(--space-2)" }}>
                 Reset your password
               </h1>
-              <p style={{ fontSize: "13px", color: T2 }}>
+              <p style={{ fontFamily: "var(--font-display)", fontSize: "var(--text-size-md)", color: T2 }}>
                 Enter your email and we&apos;ll send a reset link.
               </p>
             </div>
 
-            <form onSubmit={handleForgotPassword} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+            <form onSubmit={handleForgotPassword} style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
               <div>
-                <label style={{ fontSize: "11px", fontWeight: 500, display: "block", marginBottom: "6px", color: T2 }}>Email</label>
+                <label style={{ fontSize: "var(--text-size-xs)", fontWeight: 600, display: "block", marginBottom: "var(--space-2)", color: T2, fontFamily: "var(--font-ui)" }}>Email</label>
                 <input
                   type="email" value={email} onChange={e => setEmail(e.target.value)} required
-                  style={{ width: "100%", padding: "10px 12px", fontSize: "13px", borderRadius: "8px", outline: "none", background: INPUT_BG, border: `1px solid ${error ? "#ef4444" : BORDER}`, color: T1, boxSizing: "border-box" }}
+                  style={{ width: "100%", padding: "10px 12px", fontSize: "var(--text-size-sm)", borderRadius: "8px", outline: "none", background: INPUT_BG, border: `1.5px solid ${error ? "#ef4444" : BORDER}`, color: T1, boxSizing: "border-box", fontFamily: "var(--font-ui)", transition: "border-color 0.15s" }}
                   placeholder="you@university.edu"
+                  onFocus={e => { if (!error) e.currentTarget.style.borderColor = ACCENT; }}
+                  onBlur={e => { if (!error) e.currentTarget.style.borderColor = BORDER; }}
                 />
               </div>
-              {error && <p style={{ fontSize: "11px", color: "#ef4444" }}>{error}</p>}
+              {error && <p style={{ fontSize: "var(--text-size-xs)", color: "#ef4444", fontFamily: "var(--font-ui)" }}>{error}</p>}
               <button
                 type="submit" disabled={resetLoading}
-                style={{ width: "100%", padding: "11px", fontSize: "13px", fontWeight: 600, borderRadius: "8px", background: ACCENT, color: "#fff", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", opacity: resetLoading ? 0.65 : 1 }}
+                style={{ width: "100%", padding: "12px", fontSize: "var(--text-size-sm)", fontWeight: 600, borderRadius: "8px", background: "#1a1a1a", color: "#fff", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", opacity: resetLoading ? 0.65 : 1, fontFamily: "var(--font-display)", transition: "background 0.15s" }}
+                onMouseEnter={e => { if (!resetLoading) e.currentTarget.style.background = "#333"; }}
+                onMouseLeave={e => { e.currentTarget.style.background = "#1a1a1a"; }}
               >
                 {resetLoading && <Loader2 size={14} strokeWidth={2} style={{ animation: "spin 0.8s linear infinite" }} />}
                 {resetLoading ? "Sending…" : "Send reset link"}
@@ -136,25 +147,27 @@ export default function LoginPage() {
     <div style={{ width: "100%" }}>
       <button
         onClick={() => router.push("/landing")}
-        style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", color: T3, background: "transparent", border: "none", cursor: "pointer", marginBottom: "32px", padding: 0 }}
+        style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "var(--text-size-sm)", color: T3, background: "transparent", border: "none", cursor: "pointer", marginBottom: "var(--space-8)", padding: 0, fontFamily: "var(--font-ui)" }}
       >
         <ArrowLeft size={13} strokeWidth={1.5} /> Back
       </button>
 
-      <div style={{ marginBottom: "28px" }}>
-        <span style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: ACCENT, display: "block", marginBottom: "8px" }}>
+      <div style={{ marginBottom: "var(--space-7)" }}>
+        <span style={{ fontFamily: "var(--font-brand)", fontSize: "var(--text-size-sm)", fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: ACCENT, display: "block", marginBottom: "var(--space-2)" }}>
           Retenir
         </span>
-        <h1 style={{ fontSize: "22px", fontWeight: 700, letterSpacing: "-0.025em", color: T1, marginBottom: "4px" }}>
+        <h1 style={{ fontFamily: "var(--font-display)", fontSize: "var(--text-size-2xl)", fontWeight: 700, letterSpacing: "-0.025em", color: T1, marginBottom: "var(--space-1)" }}>
           Welcome back
         </h1>
-        <p style={{ fontSize: "13px", color: T2 }}>Sign in to your account</p>
+        <p style={{ fontFamily: "var(--font-display)", fontSize: "var(--text-size-md)", color: T2 }}>Sign in to your account</p>
       </div>
 
       {/* Google */}
       <button
         onClick={handleGoogle}
-        style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", padding: "10px", fontSize: "13px", fontWeight: 500, borderRadius: "8px", background: INPUT_BG, border: `1px solid ${BORDER}`, color: T1, cursor: "pointer", marginBottom: "16px" }}
+        style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", padding: "12px", fontSize: "var(--text-size-sm)", fontWeight: 500, borderRadius: "8px", background: "#fff", border: `1.5px solid ${BORDER}`, color: T1, cursor: "pointer", marginBottom: "var(--space-4)", fontFamily: "var(--font-ui)", transition: "background 0.15s, border-color 0.15s" }}
+        onMouseEnter={e => { e.currentTarget.style.background = "#F5F5F3"; e.currentTarget.style.borderColor = "rgba(0,0,0,0.18)"; }}
+        onMouseLeave={e => { e.currentTarget.style.background = "#fff"; e.currentTarget.style.borderColor = BORDER; }}
       >
         <svg width="16" height="16" viewBox="0 0 24 24">
           <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
@@ -165,29 +178,31 @@ export default function LoginPage() {
         Continue with Google
       </button>
 
-      <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "16px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "var(--space-4)" }}>
         <div style={{ flex: 1, height: "1px", background: BORDER }} />
-        <span style={{ fontSize: "11px", color: T3 }}>or</span>
+        <span style={{ fontSize: "var(--text-size-xs)", color: T3, fontFamily: "var(--font-ui)" }}>or</span>
         <div style={{ flex: 1, height: "1px", background: BORDER }} />
       </div>
 
-      <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+      <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
         <div>
-          <label style={{ fontSize: "11px", fontWeight: 500, display: "block", marginBottom: "6px", color: T2 }}>Email</label>
+          <label style={{ fontSize: "var(--text-size-xs)", fontWeight: 600, display: "block", marginBottom: "var(--space-2)", color: T2, fontFamily: "var(--font-ui)" }}>Email</label>
           <input
             type="email" value={email} onChange={e => setEmail(e.target.value)} required
-            style={{ width: "100%", padding: "10px 12px", fontSize: "13px", borderRadius: "8px", outline: "none", background: INPUT_BG, border: `1px solid ${BORDER}`, color: T1, boxSizing: "border-box" }}
+            style={{ width: "100%", padding: "10px 12px", fontSize: "var(--text-size-sm)", borderRadius: "8px", outline: "none", background: INPUT_BG, border: `1.5px solid ${BORDER}`, color: T1, boxSizing: "border-box", fontFamily: "var(--font-ui)", transition: "border-color 0.15s" }}
             placeholder="you@university.edu"
+            onFocus={e => e.currentTarget.style.borderColor = ACCENT}
+            onBlur={e => e.currentTarget.style.borderColor = BORDER}
           />
         </div>
 
         <div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-            <label style={{ fontSize: "11px", fontWeight: 500, color: T2 }}>Password</label>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-2)" }}>
+            <label style={{ fontSize: "var(--text-size-xs)", fontWeight: 600, color: T2, fontFamily: "var(--font-ui)" }}>Password</label>
             <button
               type="button"
               onClick={() => { setForgotMode(true); setError(""); }}
-              style={{ fontSize: "11px", color: T3, background: "transparent", border: "none", cursor: "pointer", padding: 0 }}
+              style={{ fontSize: "var(--text-size-xs)", color: ACCENT, background: "transparent", border: "none", cursor: "pointer", padding: 0, fontFamily: "var(--font-ui)", fontWeight: 500 }}
             >
               Forgot password?
             </button>
@@ -196,8 +211,10 @@ export default function LoginPage() {
             <input
               type={showPw ? "text" : "password"}
               value={password} onChange={e => setPassword(e.target.value)} required
-              style={{ width: "100%", padding: "10px 36px 10px 12px", fontSize: "13px", borderRadius: "8px", outline: "none", background: INPUT_BG, border: `1px solid ${error ? "#ef4444" : BORDER}`, color: T1, boxSizing: "border-box" }}
+              style={{ width: "100%", padding: "10px 36px 10px 12px", fontSize: "var(--text-size-sm)", borderRadius: "8px", outline: "none", background: INPUT_BG, border: `1.5px solid ${error ? "#ef4444" : BORDER}`, color: T1, boxSizing: "border-box", fontFamily: "var(--font-ui)", transition: "border-color 0.15s" }}
               placeholder="••••••••"
+              onFocus={e => { if (!error) e.currentTarget.style.borderColor = ACCENT; }}
+              onBlur={e => { if (!error) e.currentTarget.style.borderColor = BORDER; }}
             />
             <button
               type="button" onClick={() => setShowPw(!showPw)}
@@ -209,23 +226,25 @@ export default function LoginPage() {
         </div>
 
         {error && (
-          <p style={{ fontSize: "11px", color: "#ef4444", display: "flex", alignItems: "center", gap: "6px" }}>
+          <p style={{ fontSize: "var(--text-size-xs)", color: "#ef4444", fontFamily: "var(--font-ui)", display: "flex", alignItems: "center", gap: "6px" }}>
             {error}
           </p>
         )}
 
         <button
           type="submit" disabled={loading}
-          style={{ width: "100%", padding: "11px", fontSize: "13px", fontWeight: 600, borderRadius: "8px", background: ACCENT, color: "#fff", border: "none", cursor: loading ? "not-allowed" : "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", opacity: loading ? 0.65 : 1, marginTop: "4px" }}
+          style={{ width: "100%", padding: "12px", fontSize: "var(--text-size-sm)", fontWeight: 600, borderRadius: "8px", background: "#1a1a1a", color: "#fff", border: "none", cursor: loading ? "not-allowed" : "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", opacity: loading ? 0.65 : 1, marginTop: "var(--space-1)", fontFamily: "var(--font-display)", transition: "background 0.15s" }}
+          onMouseEnter={e => { if (!loading) e.currentTarget.style.background = "#333"; }}
+          onMouseLeave={e => { e.currentTarget.style.background = "#1a1a1a"; }}
         >
           {loading && <Loader2 size={14} strokeWidth={2} style={{ animation: "spin 0.8s linear infinite" }} />}
           {loading ? "Signing in…" : "Sign in"}
         </button>
       </form>
 
-      <p style={{ fontSize: "12px", textAlign: "center", marginTop: "24px", color: T3 }}>
+      <p style={{ fontSize: "var(--text-size-sm)", textAlign: "center", marginTop: "var(--space-6)", color: T3, fontFamily: "var(--font-ui)" }}>
         Don&apos;t have an account?{" "}
-        <button onClick={() => router.push("/signup")} style={{ color: ACCENT, background: "transparent", border: "none", cursor: "pointer", fontWeight: 600, fontSize: "12px" }}>
+        <button onClick={() => router.push("/signup")} style={{ color: ACCENT, background: "transparent", border: "none", cursor: "pointer", fontWeight: 600, fontSize: "var(--text-size-sm)" }}>
           Sign up
         </button>
       </p>

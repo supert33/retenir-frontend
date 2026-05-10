@@ -58,6 +58,12 @@ export default function KnowledgeGraph() {
   const panRef = useRef({ x: 0, y: 0 });
   const dragRef = useRef({ active: false, startX: 0, startY: 0, startPanX: 0, startPanY: 0, hasMoved: false });
   const [edgeFilter, setEdgeFilter] = useState<"all" | "explicit">("all");
+  // Node drag state
+  const nodeDragRef = useRef<{ active: boolean; nodeId: string | null; offsetX: number; offsetY: number }>({ active: false, nodeId: null, offsetX: 0, offsetY: 0 });
+  // Inline editing state
+  const [editingNode, setEditingNode] = useState<GraphNode | null>(null);
+  const [editText, setEditText] = useState("");
+  const editInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     fetchGraphSnapshot()
@@ -151,6 +157,8 @@ export default function KnowledgeGraph() {
 
       // Center gravity
       for (const node of nodes) {
+        // Skip physics for dragged node
+        if (nodeDragRef.current.active && nodeDragRef.current.nodeId === node.id) continue;
         node.vx += (w / 2 - node.x) * 0.001;
         node.vy += (h / 2 - node.y) * 0.001;
         node.vx *= 0.9;
@@ -161,7 +169,7 @@ export default function KnowledgeGraph() {
 
       // Draw
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "#0A0A0A";
+      ctx.fillStyle = "#FAFAF8";
       ctx.fillRect(0, 0, w, h);
 
       const pan = panRef.current;
@@ -189,7 +197,7 @@ export default function KnowledgeGraph() {
           ? "#FF5555"
           : isHovered
           ? getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()
-          : "#2A2A2A";
+          : "#D4D4D4";
         const confidence = edge.confidence ?? 0.5;
         ctx.lineWidth = isHovered ? 1 + confidence : Math.max(0.3, 0.5 * confidence);
         if (isContradiction) ctx.setLineDash([4, 4]);
@@ -226,7 +234,7 @@ export default function KnowledgeGraph() {
           ? getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()
           : node.kind === "drawing"
           ? "#8A6BFF"
-          : "#3A3A3A";
+          : "#C4C4C4";
         ctx.fill();
 
         // Bridge node ring
@@ -240,15 +248,18 @@ export default function KnowledgeGraph() {
           ctx.setLineDash([]);
         }
 
-        // Label on hover
+        // Always-visible label below node
+        const label = node.title.length > 24 ? node.title.slice(0, 21) + "…" : node.title;
+        ctx.fillStyle = isSelected || isHover ? "#1A1A1A" : "#888888";
+        ctx.font = `${isHover || isSelected ? "600 " : ""}11px Inter, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillText(label, node.x, node.y + r + 16);
+
+        // Extra info on hover
         if (isHover) {
-          ctx.fillStyle = "#E8E8E8";
-          ctx.font = "12px Inter, sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(node.title.length > 30 ? node.title.slice(0, 27) + "…" : node.title, node.x, node.y - r - 10);
-          ctx.fillStyle = "#555";
+          ctx.fillStyle = "#888";
           ctx.font = "10px Inter, sans-serif";
-          ctx.fillText(`${node.connections} connections · ${node.kind}`, node.x, node.y - r - 24);
+          ctx.fillText(`${node.connections} connections · ${node.kind}`, node.x, node.y - r - 12);
         }
       }
 
@@ -273,50 +284,66 @@ export default function KnowledgeGraph() {
   }, []);
 
   const handleMouseDown = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
-    if (hoveredNodeRef.current) return; // don't start pan drag if hovering a node
+    const hovered = hoveredNodeRef.current;
+    if (hovered) {
+      // Start dragging a node
+      const pan = panRef.current;
+      const mx = (mouseRef.current.x - pan.x) / zoom;
+      const my = (mouseRef.current.y - pan.y) / zoom;
+      nodeDragRef.current = { active: true, nodeId: hovered.id, offsetX: mx - hovered.x, offsetY: my - hovered.y };
+      return;
+    }
+    // Start panning canvas
     dragRef.current = {
-      active: true,
-      startX: e.clientX,
-      startY: e.clientY,
-      startPanX: panRef.current.x,
-      startPanY: panRef.current.y,
-      hasMoved: false,
+      active: true, startX: e.clientX, startY: e.clientY,
+      startPanX: panRef.current.x, startPanY: panRef.current.y, hasMoved: false,
     };
-  }, []);
+  }, [zoom]);
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLCanvasElement>) => {
     const rect = canvasRef.current?.getBoundingClientRect();
-    if (rect) {
-      mouseRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    if (rect) mouseRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+
+    // Node dragging
+    if (nodeDragRef.current.active && nodeDragRef.current.nodeId) {
+      const pan = panRef.current;
+      const mx = (mouseRef.current.x - pan.x) / zoom;
+      const my = (mouseRef.current.y - pan.y) / zoom;
+      const node = nodesRef.current.find(n => n.id === nodeDragRef.current.nodeId);
+      if (node) {
+        node.x = mx - nodeDragRef.current.offsetX;
+        node.y = my - nodeDragRef.current.offsetY;
+        node.vx = 0;
+        node.vy = 0;
+      }
+      return;
     }
+
+    // Canvas panning
     const drag = dragRef.current;
     if (drag.active) {
       const dx = e.clientX - drag.startX;
       const dy = e.clientY - drag.startY;
-      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
-        drag.hasMoved = true;
-      }
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) drag.hasMoved = true;
       panRef.current = { x: drag.startPanX + dx, y: drag.startPanY + dy };
     }
-  }, []);
+  }, [zoom]);
 
   const handleMouseUp = useCallback(() => {
+    nodeDragRef.current = { active: false, nodeId: null, offsetX: 0, offsetY: 0 };
     dragRef.current.active = false;
   }, []);
 
   const handleCanvasClick = useCallback(() => {
     if (dragRef.current.hasMoved) {
       dragRef.current.hasMoved = false;
-      return; // was a drag, not a click
+      return;
     }
     const hovered = hoveredNodeRef.current;
     if (hovered) {
       if (selectedNode?.id === hovered.id) {
         const targetId = hovered.kind === "drawing" ? hovered.linkedNoteId : hovered.id;
-        if (targetId) {
-          setActiveNoteId(targetId);
-          setActiveView("editor");
-        }
+        if (targetId) { setActiveNoteId(targetId); setActiveView("editor"); }
       } else {
         setSelectedNode(hovered);
       }
@@ -324,6 +351,27 @@ export default function KnowledgeGraph() {
       setSelectedNode(null);
     }
   }, [selectedNode, setActiveNoteId, setActiveView]);
+
+  const handleDoubleClick = useCallback(() => {
+    const hovered = hoveredNodeRef.current;
+    if (hovered) {
+      setEditingNode(hovered);
+      setEditText(hovered.title);
+      setTimeout(() => editInputRef.current?.focus(), 50);
+    }
+  }, []);
+
+  const commitEdit = useCallback(() => {
+    if (editingNode && editText.trim()) {
+      const node = nodesRef.current.find(n => n.id === editingNode.id);
+      if (node) node.title = editText.trim();
+      if (selectedNode?.id === editingNode.id) {
+        setSelectedNode({ ...editingNode, title: editText.trim() });
+      }
+    }
+    setEditingNode(null);
+    setEditText("");
+  }, [editingNode, editText, selectedNode]);
 
   const resetView = useCallback(() => {
     setZoom(1);
@@ -355,8 +403,8 @@ export default function KnowledgeGraph() {
             </button>
           )}
           <CircleDot size={16} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
-          <span className="text-[13px] font-semibold">Knowledge Graph</span>
-          <span className="text-[11px] ml-2" style={{ color: "var(--text-muted)" }}>
+          <span className="text-base font-semibold">Knowledge Graph</span>
+          <span className="text-base ml-2" style={{ color: "var(--text-muted)" }}>
             {(snapshot?.nodes.length || 0)} nodes · {(snapshot?.edges.length || 0)} connections
           </span>
         </div>
@@ -364,17 +412,19 @@ export default function KnowledgeGraph() {
           <select 
             value={edgeFilter} 
             onChange={(e) => setEdgeFilter(e.target.value as "all" | "explicit")}
-            className="mr-3 px-2 py-1 rounded text-[11px] bg-[var(--bg-tertiary)] border border-[var(--border)] text-[var(--text-secondary)] outline-none cursor-pointer"
+            className="mr-3 px-2 py-1 rounded text-base bg-[var(--bg-tertiary)] border border-[var(--border)] text-[var(--text-secondary)] outline-none cursor-pointer"
           >
             <option value="all">All Links</option>
             <option value="explicit">Explicit Only</option>
           </select>
-          <span className="text-[10px] mr-1" style={{ color: "var(--text-muted)" }}>Scroll to zoom · drag to pan</span>
+          <span className="hidden lg:inline text-micro font-display font-bold mr-1 whitespace-nowrap" style={{ color: "var(--text-muted)" }}>
+            Drag nodes · scroll to zoom · pan · double-click to rename
+          </span>
           <button onClick={() => setZoom((z) => Math.max(0.2, z - 0.2))}
             className="p-1.5 rounded hover:bg-[var(--bg-tertiary)]" style={{ color: "var(--text-muted)" }}>
             <ZoomOut size={14} strokeWidth={1.5} />
           </button>
-          <span className="text-[11px] w-10 text-center" style={{ color: "var(--text-muted)" }}>
+          <span className="text-base w-10 text-center" style={{ color: "var(--text-muted)" }}>
             {Math.round(zoom * 100)}%
           </span>
           <button onClick={() => setZoom((z) => Math.min(4, z + 0.2))}
@@ -386,10 +436,8 @@ export default function KnowledgeGraph() {
             <Maximize2 size={14} strokeWidth={1.5} />
           </button>
           <button onClick={() => setShowGapPanel(s => !s)}
-            style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid var(--border)',
-                     background: showGapPanel ? 'var(--accent-subtle)' : 'var(--bg-tertiary)',
-                     color: showGapPanel ? 'var(--accent)' : 'var(--text-secondary)',
-                     fontSize: 12, cursor: 'pointer' }}>
+            className={`btn-${showGapPanel ? 'primary' : 'secondary'} py-1.5 px-3 text-xs`}
+          >
             🗺 Gap Analysis
           </button>
           {!agentPanelOpen && (
@@ -405,19 +453,50 @@ export default function KnowledgeGraph() {
         <canvas
           ref={canvasRef}
           onClick={handleCanvasClick}
+          onDoubleClick={handleDoubleClick}
           onMouseMove={handleMouseMove}
           onMouseDown={handleMouseDown}
           onMouseUp={handleMouseUp}
           onMouseLeave={handleMouseUp}
           onWheel={handleWheel}
           className="w-full h-full"
-          style={{ cursor: hoveredNodeRef.current ? "pointer" : dragRef.current.active ? "grabbing" : "grab" }}
+          style={{ cursor: nodeDragRef.current.active ? "grabbing" : hoveredNodeRef.current ? "move" : dragRef.current.active ? "grabbing" : "grab" }}
         />
 
+        {/* Inline editing overlay */}
+        {editingNode && (() => {
+          const pan = panRef.current;
+          const r = 6 + editingNode.connections * 3;
+          const screenX = editingNode.x * zoom + pan.x;
+          const screenY = (editingNode.y + r + 8) * zoom + pan.y;
+          return (
+            <input
+              ref={editInputRef}
+              value={editText}
+              onChange={(e) => setEditText(e.target.value)}
+              onBlur={commitEdit}
+              onKeyDown={(e) => { if (e.key === "Enter") commitEdit(); if (e.key === "Escape") { setEditingNode(null); setEditText(""); } }}
+              className="absolute text-base px-2 py-1 rounded outline-none"
+              style={{
+                left: screenX - 80, top: screenY, width: 160,
+                background: "var(--bg-secondary)", border: "2px solid var(--accent)",
+                color: "var(--text-primary)", textAlign: "center", zIndex: 50,
+                boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+              }}
+            />
+          );
+        })()}
+
         {snapshot && (
-          <div className="absolute top-4 left-4 px-3 py-2 rounded-lg text-[11px]" style={{ background: "rgba(20,20,20,0.92)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}>
-            <div>{snapshot.summary.orphans} orphan nodes</div>
-            <div>{snapshot.summary.contradictions} contradictions flagged</div>
+          <div className="absolute top-4 left-4 p-3 rounded-xl surface-card backdrop-blur-md bg-[var(--bg-secondary)]/80 text-[12px] font-medium text-[var(--text-secondary)] pointer-events-none">
+            <div className="flex items-center gap-2 mb-1">
+              <div className="w-1.5 h-1.5 rounded-full bg-[var(--warning)]" />
+              {snapshot.summary.orphans} orphan nodes
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-1.5 h-1.5 rounded-full bg-[var(--error)]" />
+              {snapshot.summary.contradictions} contradictions flagged
+            </div>
           </div>
         )}
 
@@ -425,10 +504,10 @@ export default function KnowledgeGraph() {
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="text-center">
               <CircleDot size={32} strokeWidth={1} style={{ color: "var(--text-muted)" }} className="mx-auto mb-3 opacity-30" />
-              <p className="text-[13px]" style={{ color: "var(--text-muted)" }}>
+              <p className="text-base" style={{ color: "var(--text-muted)" }}>
                 Create notes to see your knowledge graph
               </p>
-              <p className="text-[11px] mt-1" style={{ color: "var(--text-muted)" }}>
+              <p className="text-base mt-1" style={{ color: "var(--text-muted)" }}>
                 Scroll to zoom · drag to pan
               </p>
             </div>
@@ -437,55 +516,55 @@ export default function KnowledgeGraph() {
 
         {/* Selected node preview */}
         {selectedNode && (
-          <div className="absolute bottom-4 right-4 w-64 rounded p-4"
-            style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)" }}>
-            <p className="text-[13px] font-semibold mb-1">{selectedNode.title}</p>
-            <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-              {selectedNode.connections} connections · {selectedNode.kind}
+          <div className="absolute bottom-6 right-6 w-72 p-5 surface-elevated rounded-xl">
+            <div className="flex items-start justify-between mb-2">
+              <p className="text-[14px] font-bold tracking-tight text-[var(--text-primary)]">{selectedNode.title}</p>
+              <div className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-widest bg-[var(--bg-tertiary)] text-[var(--text-muted)]">
+                {selectedNode.kind}
+              </div>
+            </div>
+            <p className="text-[12px] text-[var(--text-secondary)] mb-3">
+              {selectedNode.connections} {selectedNode.connections === 1 ? 'connection' : 'connections'}
             </p>
             {selectedNode.tags.length > 0 && (
-              <div className="flex flex-wrap gap-1 mt-2">
+              <div className="flex flex-wrap gap-1 mb-4">
                 {selectedNode.tags.map((t) => (
-                  <span key={t} className="backlink-pill">{t}</span>
+                  <span key={t} className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-[var(--accent-subtle)] text-[var(--accent)]">#{t}</span>
                 ))}
               </div>
             )}
             <button
               onClick={() => { setActiveNoteId(selectedNode.kind === "drawing" ? selectedNode.linkedNoteId || null : selectedNode.id); setActiveView("editor"); }}
-              className="mt-3 text-[12px] font-medium"
-              style={{ color: "var(--accent)" }}
+              className="btn-primary w-full py-2 text-[12px]"
             >
-              {selectedNode.kind === "drawing" ? "Open linked note →" : "Open note →"}
+              {selectedNode.kind === "drawing" ? "Open Linked Note" : "Open Note"} →
             </button>
           </div>
         )}
 
         {/* Gap analysis panel */}
         {showGapPanel && (
-          <div style={{ position: 'absolute', right: 16, top: 60, width: 320, background: 'var(--bg-secondary)',
-            border: '1px solid var(--border)', borderRadius: 10, padding: 16, zIndex: 100, boxShadow: '0 8px 24px rgba(0,0,0,0.2)' }}>
-            <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 10, color: 'var(--text-primary)' }}>Syllabus Gap Analysis</div>
+          <div className="absolute top-16 right-6 w-80 p-5 surface-elevated rounded-xl z-10">
+            <h3 className="text-[14px] font-bold tracking-tight text-[var(--text-primary)] mb-3">Syllabus Gap Analysis</h3>
             <textarea
               value={syllabusText}
               onChange={e => setSyllabusText(e.target.value)}
               placeholder="Paste your syllabus or topic list here..."
-              style={{ width: '100%', minHeight: 80, padding: 8, borderRadius: 6, border: '1px solid var(--border)',
-                       background: 'var(--bg-tertiary)', color: 'var(--text-primary)', fontSize: 13, resize: 'vertical', marginBottom: 8, boxSizing: 'border-box' }}
+              className="w-full focus-ring min-h-[100px] mb-3 text-[13px]"
             />
             <button onClick={runGapAnalysis} disabled={gapLoading || !syllabusText}
-              style={{ width: '100%', padding: '8px 0', borderRadius: 6, background: 'var(--accent)', border: 'none',
-                       color: 'white', fontSize: 13, fontWeight: 600, cursor: 'pointer', marginBottom: 10 }}>
-              {gapLoading ? 'Analysing...' : 'Analyse'}
+              className="btn-primary w-full mb-4">
+              {gapLoading ? 'Analyzing...' : 'Run Analysis'}
             </button>
             {gapResults.length > 0 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 250, overflowY: 'auto' }}>
+              <div className="flex flex-col gap-2 max-h-[250px] overflow-y-auto pr-1">
                 {gapResults.map((r: any, i: number) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 6px',
-                    borderRadius: 4, background: 'var(--bg-tertiary)' }}>
-                    <span style={{ width: 8, height: 8, borderRadius: '50%', flexShrink: 0,
-                      background: r.status === 'strong' ? '#10B981' : r.status === 'weak' ? '#F59E0B' : '#EF4444' }} />
-                    <span style={{ fontSize: 12, color: 'var(--text-primary)', flex: 1 }}>{r.topic}</span>
-                    <span style={{ fontSize: 10, color: 'var(--text-muted)', textTransform: 'uppercase' }}>{r.status}</span>
+                  <div key={i} className="flex items-center gap-3 p-2 rounded-lg bg-[var(--bg-tertiary)] border border-[var(--border-subtle)]">
+                    <div className={`w-2 h-2 rounded-full shrink-0 ${
+                      r.status === 'strong' ? 'bg-[var(--success)]' : r.status === 'weak' ? 'bg-[var(--warning)]' : 'bg-[var(--error)]'
+                    }`} />
+                    <span className="text-[12px] font-medium text-[var(--text-primary)] flex-1 truncate">{r.topic}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] shrink-0">{r.status}</span>
                   </div>
                 ))}
               </div>

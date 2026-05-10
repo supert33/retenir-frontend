@@ -4,9 +4,14 @@ import { NextResponse, type NextRequest } from "next/server";
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    console.error("Missing Supabase environment variables");
+    return NextResponse.next({ request });
+  }
+
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     {
       cookies: {
         getAll() {
@@ -23,9 +28,13 @@ export async function middleware(request: NextRequest) {
     }
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  let user = null;
+  try {
+    const { data } = await supabase.auth.getUser();
+    user = data.user;
+  } catch (error) {
+    console.error("Auth error in middleware:", error);
+  }
 
   const { pathname } = request.nextUrl;
 
@@ -37,6 +46,8 @@ export async function middleware(request: NextRequest) {
     pathname === "/cookies" ||
     pathname === "/privacy" ||
     pathname === "/terms" ||
+    pathname === "/pricing" ||
+    pathname === "/refund" ||
     pathname.startsWith("/auth/callback") ||
     pathname === "/sitemap.xml" ||
     pathname === "/robots.txt" ||

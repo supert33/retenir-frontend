@@ -254,13 +254,13 @@ export default function Dashboard() {
   };
 
   const quickActions = [
-    { emoji: "🎤", label: "Live Lecture", desc: "Record & transcribe", color: "#3B2F6E", onClick: () => setActiveView("lecture") },
-    { emoji: "📝", label: "New Note", desc: "Blank page", color: "#1E3A2F", onClick: handleNewNote },
-    { emoji: "📂", label: "Upload File", desc: "PDF, PPTX, DOCX…", color: "#2C2318", onClick: handleUploadFile },
-    { emoji: "✏️", label: "Drawing Note", desc: "Diagram or mind map", color: "#1F2937", onClick: handleNewDrawingNote },
-    { emoji: "▶️", label: "YouTube Notes", desc: "Paste a video URL", color: "#2D1515", onClick: () => setShowYoutubeModal(true) },
-    { emoji: "🎓", label: "Quick Quiz", desc: "Test your knowledge", color: "#1E2B3A", onClick: () => setActiveView("quiz") },
-    { emoji: "📅", label: "Study Plan", desc: "AI schedule", color: "#1A2E1A", onClick: () => setActiveView("planner") },
+    { emoji: "🎤", label: "Live Lecture", desc: "Record & transcribe", color: "#EDE9FE", onClick: () => setActiveView("lecture") },
+    { emoji: "📝", label: "New Note", desc: "Blank page", color: "#E0F2FE", onClick: handleNewNote },
+    { emoji: "📂", label: "Upload File", desc: "PDF, PPTX, DOCX…", color: "#FEF3C7", onClick: handleUploadFile },
+    { emoji: "✏️", label: "Drawing Note", desc: "Diagram or mind map", color: "#F3E8FF", onClick: handleNewDrawingNote },
+    { emoji: "▶️", label: "YouTube Notes", desc: "Paste a video URL", color: "#FFE4E6", onClick: () => setShowYoutubeModal(true) },
+    { emoji: "🎓", label: "Quick Quiz", desc: "Test your knowledge", color: "#DBEAFE", onClick: () => setActiveView("quiz") },
+    { emoji: "📅", label: "Study Plan", desc: "AI schedule", color: "#D1FAE5", onClick: () => setActiveView("planner") },
   ];
 
   const displayName = user?.display_name || "Student";
@@ -280,42 +280,10 @@ export default function Dashboard() {
         onChange={handleFileSelected}
       />
 
-      {/* ── Topbar (Notion-style thin bar) ───────────────────── */}
-      <div
-        className="flex items-center justify-between px-4 h-10 flex-shrink-0 sticky top-0 z-10"
-        style={{ borderBottom: "1px solid var(--border)", background: "var(--bg-primary)" }}
-      >
-        <div className="flex items-center gap-1.5">
-          {!sidebarOpen && (
-            <button
-              onClick={toggleSidebar}
-              className="p-1 rounded"
-              style={{ color: "var(--text-muted)" }}
-              onMouseEnter={e => (e.currentTarget.style.background = "var(--bg-hover)")}
-              onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
-            >
-              <PanelLeft size={15} strokeWidth={1.5} />
-            </button>
-          )}
-          <span className="text-[13px]" style={{ color: "var(--text-secondary)" }}>Home</span>
-        </div>
-        <div className="flex items-center gap-1">
-          {!agentPanelOpen && (
-            <button
-              onClick={toggleAgentPanel}
-              className="p-1 rounded"
-              style={{ color: "var(--text-muted)" }}
-              onMouseEnter={e => (e.currentTarget.style.background = "var(--bg-hover)")}
-              onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
-            >
-              <PanelRight size={15} strokeWidth={1.5} />
-            </button>
-          )}
-        </div>
-      </div>
+      {/* Topbar removed for cleaner dashboard */}
 
       {/* ── Page body ────────────────────────────────────────── */}
-      <div className="w-full max-w-screen-2xl mx-auto" style={{ padding: "64px 8vw 120px" }}>
+      <div className="w-full mx-auto" style={{ maxWidth: "var(--max-width)", padding: "var(--space-16) 0 var(--space-24)" }}>
 
         {/* Page title */}
         <h1
@@ -331,37 +299,13 @@ export default function Dashboard() {
         >
           Good {getTimeOfDay()}, {displayName}
         </h1>
-        <p style={{ fontSize: "14px", color: "var(--text-muted)", marginBottom: "32px" }}>
+        <p style={{ fontSize: "15px", color: "var(--text-muted)", marginBottom: "40px", lineHeight: 1.5 }}>
           {serverOnline
             ? `${notes.length} note${notes.length !== 1 ? "s" : ""} in your workspace`
             : "Backend offline — start the server to use AI features"}
         </p>
 
-        {/* ── Stat row ─────────────────────────────────────── */}
-        <div style={{ display: "flex", gap: "16px", marginBottom: "48px", flexWrap: "wrap" }}>
-          {[
-            { icon: Zap, value: billing?.is_unlimited ? "∞" : (billing?.credits_remaining ?? "—"), label: "credits" },
-            { icon: FileText, value: notes.length, label: "notes" },
-            { icon: GraduationCap, value: dueCount, label: "due today" },
-          ].map(({ icon: Icon, value, label }) => (
-            <div
-              key={label}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-                padding: "4px 10px",
-                borderRadius: "4px",
-                background: "var(--bg-secondary)",
-                border: "1px solid var(--border)",
-              }}
-            >
-              <Icon size={12} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
-              <span style={{ fontSize: "12px", fontWeight: 500, color: "var(--text-primary)" }}>{value}</span>
-              <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>{label}</span>
-            </div>
-          ))}
-        </div>
+        {/* Stats row removed */}
 
         {/* ── Next review banner ───────────────────────────── */}
         {nextSession && (
@@ -372,14 +316,14 @@ export default function Dashboard() {
               justifyContent: "space-between",
               gap: "24px",
               marginBottom: "48px",
-              padding: "16px 20px",
-              borderRadius: "6px",
+              padding: "24px",
+              borderRadius: "var(--radius)",
               background: "var(--bg-secondary)",
               border: "1px solid var(--border)",
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0 }}>
-              <div style={{ padding: "8px", borderRadius: "4px", background: "var(--accent-subtle)", flexShrink: 0 }}>
+              <div style={{ padding: "8px", borderRadius: "var(--radius)", background: "var(--accent-subtle)", flexShrink: 0 }}>
                 <Calendar size={14} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
               </div>
               <div style={{ minWidth: 0 }}>
@@ -398,7 +342,7 @@ export default function Dashboard() {
                 padding: "6px 12px",
                 fontSize: "12px",
                 fontWeight: 500,
-                borderRadius: "4px",
+                borderRadius: "var(--radius)",
                 background: "var(--bg-tertiary)",
                 color: "var(--text-secondary)",
                 border: "1px solid var(--border)",
@@ -415,25 +359,15 @@ export default function Dashboard() {
 
         {/* ── Autopilot banner ──────────────────────────────── */}
         {autopilotEnabled && autopilotPlan && (
-          <div
-            style={{
-              marginBottom: "48px",
-              padding: "20px",
-              borderRadius: "8px",
-              background: "var(--bg-secondary)",
-              border: "1px solid var(--border-accent)",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <span style={{ fontSize: "16px" }}>🤖</span>
+          <div className="surface-card p-6 mb-12">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-[var(--accent-subtle)] text-[var(--accent)]">
+                  <Zap size={20} strokeWidth={1.5} />
+                </div>
                 <div>
-                  <p style={{ fontSize: "13px", fontWeight: 600, color: "var(--text-primary)", margin: 0 }}>
-                    Today&apos;s study plan
-                  </p>
-                  <p style={{ fontSize: "12px", color: "var(--text-muted)", margin: 0 }}>
-                    {autopilotPlan.greeting}
-                  </p>
+                  <h2 className="text-base font-semibold text-[var(--text-primary)]">Today's study plan</h2>
+                  <p className="text-sm text-[var(--text-muted)] mt-0.5">{autopilotPlan.greeting}</p>
                 </div>
               </div>
               <button
@@ -443,55 +377,31 @@ export default function Dashboard() {
                   try {
                     const r = await generateAutopilotPlan();
                     setAutopilotPlan(r.plan);
-                  } catch {
-                    // silent
-                  }
+                  } catch {}
                   setGeneratingPlan(false);
                 }}
-                style={{
-                  padding: "4px 10px",
-                  fontSize: "11px",
-                  fontWeight: 500,
-                  borderRadius: "4px",
-                  background: "var(--bg-tertiary)",
-                  color: "var(--text-secondary)",
-                  border: "1px solid var(--border)",
-                  cursor: generatingPlan ? "not-allowed" : "pointer",
-                  opacity: generatingPlan ? 0.6 : 1,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "4px",
-                }}
+                className="btn-secondary text-xs"
               >
-                {generatingPlan ? <Loader2 size={11} className="animate-spin" /> : null}
+                {generatingPlan ? <Loader2 size={14} className="animate-spin" /> : null}
                 {generatingPlan ? "Generating…" : "Regenerate"}
               </button>
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+            
+            <div className="flex flex-col gap-2">
               {autopilotPlan.blocks.map((block, i) => (
-                <div
-                  key={i}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "10px",
-                    padding: "6px 10px",
-                    borderRadius: "4px",
-                    background: "var(--bg-tertiary)",
-                    fontSize: "12px",
-                  }}
-                >
-                  <span style={{ color: "var(--text-muted)", fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>{block.time}</span>
-                  <span style={{ color: "var(--accent)", flexShrink: 0 }}>{block.duration_min}m</span>
-                  <span style={{ color: "var(--text-primary)", flex: 1 }}>{block.activity}</span>
-                  <span style={{ color: "var(--text-muted)", flexShrink: 0 }}>{block.topic}</span>
+                <div key={i} className="flex items-center gap-4 py-2 px-3 rounded-md bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] text-[13px]">
+                  <span className="text-[var(--text-muted)] w-12 text-right font-mono text-xs">{block.time}</span>
+                  <span className="text-[var(--accent)] font-medium w-12">{block.duration_min}m</span>
+                  <span className="text-[var(--text-primary)] flex-1 font-medium">{block.activity}</span>
+                  <span className="text-[var(--text-muted)] text-right truncate max-w-[200px]">{block.topic}</span>
                 </div>
               ))}
             </div>
             {autopilotPlan.tip && (
-              <p style={{ fontSize: "11px", color: "var(--text-muted)", marginTop: "10px", fontStyle: "italic" }}>
-                💡 {autopilotPlan.tip}
-              </p>
+              <div className="mt-4 pt-4 border-t border-[var(--border-subtle)] flex items-start gap-2">
+                <span className="text-base leading-none">💡</span>
+                <p className="text-xs text-[var(--text-secondary)] italic leading-relaxed">{autopilotPlan.tip}</p>
+              </div>
             )}
           </div>
         )}
@@ -500,8 +410,8 @@ export default function Dashboard() {
           <div
             style={{
               marginBottom: "48px",
-              padding: "16px 20px",
-              borderRadius: "6px",
+              padding: "24px",
+              borderRadius: "var(--radius)",
               background: "var(--bg-secondary)",
               border: "1px solid var(--border)",
               display: "flex",
@@ -537,7 +447,7 @@ export default function Dashboard() {
                 padding: "6px 12px",
                 fontSize: "12px",
                 fontWeight: 500,
-                borderRadius: "4px",
+                borderRadius: "var(--radius)",
                 background: "var(--accent)",
                 color: "#fff",
                 border: "none",
@@ -556,120 +466,42 @@ export default function Dashboard() {
         )}
 
         {/* ── Get started — linked page cards ─────────────── */}
-        <div style={{ marginBottom: "36px" }}>
-          <p style={{ fontSize: "11px", fontWeight: 500, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: "12px" }}>
-            Get started
-          </p>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))",
-              gap: "8px",
-            }}
-          >
-            {quickActions.map(({ emoji, label, color, onClick }) => (
+        <div className="mb-12">
+          <h2 className="section-header">Quick Actions</h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {quickActions.map(({ emoji, label, color, desc, onClick }) => (
               <button
                 key={label}
                 onClick={onClick}
-                style={{
-                  textAlign: "left",
-                  borderRadius: "4px",
-                  border: "1px solid var(--border)",
-                  overflow: "hidden",
-                  background: "var(--bg-secondary)",
-                  cursor: "pointer",
-                  transition: "border-color 100ms, box-shadow 100ms",
-                }}
-                onMouseEnter={e => {
-                  (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--border-accent)";
-                  (e.currentTarget as HTMLButtonElement).style.boxShadow = "0 1px 8px rgba(0,0,0,0.2)";
-                }}
-                onMouseLeave={e => {
-                  (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--border)";
-                  (e.currentTarget as HTMLButtonElement).style.boxShadow = "none";
-                }}
+                className="surface-card p-4 text-left premium-hover group"
               >
-                {/* Card preview strip */}
-                <div
-                  style={{
-                    height: "68px",
-                    background: color,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontSize: "28px",
-                  }}
+                <div 
+                  className="w-10 h-10 rounded-lg flex items-center justify-center text-xl mb-4"
+                  style={{ background: color }}
                 >
                   {emoji}
                 </div>
-                {/* Card title */}
-                <div style={{ padding: "8px 10px" }}>
-                  <p
-                    style={{
-                      fontSize: "12px",
-                      fontWeight: 500,
-                      color: "var(--text-primary)",
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                    }}
-                  >
-                    {label}
-                  </p>
-                </div>
+                <p className="text-[13px] font-semibold text-[var(--text-primary)] mb-1 group-hover:text-[var(--accent)] transition-colors">
+                  {label}
+                </p>
+                <p className="text-[11px] text-[var(--text-muted)] line-clamp-1">
+                  {desc}
+                </p>
               </button>
             ))}
           </div>
         </div>
 
-        <div style={{ marginBottom: "36px" }}>
-          <p style={{ fontSize: "11px", fontWeight: 500, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: "12px" }}>
-            Web clip
-          </p>
-          <div style={{ padding: "16px", borderRadius: "6px", background: "var(--bg-secondary)", border: "1px solid var(--border)" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
-              <div style={{ padding: "8px", borderRadius: "6px", background: "var(--accent-subtle)" }}>
-                <Globe size={14} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
-              </div>
-              <div>
-                <h2 style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)" }}>Clip a webpage into notes</h2>
-                <p style={{ fontSize: "11px", color: "var(--text-muted)" }}>Paste a URL and turn it into a saved note.</p>
-              </div>
-            </div>
-            <div style={{ display: "flex", gap: "8px" }}>
-              <input
-                type="url"
-                value={clipUrl}
-                onChange={(e) => setClipUrl(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && void handleWebClip()}
-                placeholder="https://example.com/article"
-                style={{ flex: 1, padding: "10px 12px", fontSize: "13px", outline: "none", background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-primary)", borderRadius: "4px" }}
-              />
-              <button
-                onClick={() => void handleWebClip()}
-                disabled={clippingWeb || !clipUrl.trim()}
-                style={{ padding: "10px 14px", fontSize: "12px", fontWeight: 600, borderRadius: "4px", background: "var(--accent)", color: "white", border: "none", opacity: clippingWeb || !clipUrl.trim() ? 0.5 : 1 }}
-              >
-                {clippingWeb ? "Clipping..." : "Clip"}
-              </button>
-            </div>
-          </div>
-        </div>
-
         {/* ── Recent pages ────────────────────────────────── */}
         {notes.length > 0 && (
-          <div>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
-              <p style={{ fontSize: "11px", fontWeight: 500, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.07em" }}>
-                Recent pages
-              </p>
+          <div className="mb-12">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="section-header !mb-0">Recent Pages</h2>
               <button
                 onClick={() => setActiveView("editor")}
-                style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "12px", color: "var(--text-muted)", background: "transparent", border: "none", cursor: "pointer" }}
-                onMouseEnter={e => (e.currentTarget.style.color = "var(--text-secondary)")}
-                onMouseLeave={e => (e.currentTarget.style.color = "var(--text-muted)")}
+                className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
               >
-                View all <ArrowRight size={11} strokeWidth={1.5} />
+                View all <ArrowRight size={14} strokeWidth={1.5} />
               </button>
             </div>
             <div>
@@ -677,18 +509,18 @@ export default function Dashboard() {
                 <button
                   key={note.id}
                   onClick={() => { setActiveNoteId(note.id); setActiveView("editor"); }}
+                  className="interactive-fade"
                   style={{
                     width: "100%",
                     display: "flex",
                     alignItems: "center",
-                    gap: "10px",
-                    padding: "6px 8px",
+                    gap: "12px",
+                    padding: "10px 12px",
                     textAlign: "left",
-                    borderRadius: "4px",
+                    borderRadius: "var(--radius)",
                     background: "transparent",
                     border: "none",
                     cursor: "pointer",
-                    transition: "background 80ms",
                   }}
                   onMouseEnter={e => (e.currentTarget.style.background = "var(--bg-hover)")}
                   onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
@@ -714,8 +546,8 @@ export default function Dashboard() {
                         gap: "4px",
                         fontSize: "11px",
                         color: "var(--text-muted)",
-                        padding: "1px 6px",
-                        borderRadius: "3px",
+                        padding: "2px 8px",
+                        borderRadius: "4px",
                         background: "var(--bg-tertiary)",
                         flexShrink: 0,
                       }}
@@ -770,7 +602,7 @@ export default function Dashboard() {
                 padding: "8px 20px",
                 fontSize: "13px",
                 fontWeight: 500,
-                borderRadius: "4px",
+                borderRadius: "var(--radius)",
                 background: "var(--accent)",
                 color: "#fff",
                 border: "none",
@@ -793,7 +625,7 @@ export default function Dashboard() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            background: "rgba(0,0,0,0.7)",
+            background: "rgba(0,0,0,0.15)",
           }}
         >
           <div
@@ -801,14 +633,14 @@ export default function Dashboard() {
               width: "100%",
               maxWidth: "440px",
               padding: "24px",
-              borderRadius: "8px",
+              borderRadius: "var(--radius)",
               background: "var(--bg-secondary)",
               border: "1px solid var(--border)",
             }}
           >
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <div style={{ padding: "8px", borderRadius: "6px", background: "rgba(255,0,0,0.12)" }}>
+                <div style={{ padding: "8px", borderRadius: "var(--radius)", background: "rgba(255,0,0,0.12)" }}>
                   <Youtube size={16} strokeWidth={1.5} style={{ color: "#FF0000" }} />
                 </div>
                 <div>
@@ -818,7 +650,7 @@ export default function Dashboard() {
               </div>
               <button
                 onClick={() => { setShowYoutubeModal(false); setYoutubeUrl(""); }}
-                style={{ padding: "4px", background: "transparent", border: "none", cursor: "pointer", color: "var(--text-muted)", borderRadius: "4px" }}
+                style={{ padding: "4px", background: "transparent", border: "none", cursor: "pointer", color: "var(--text-muted)", borderRadius: "var(--radius)" }}
                 onMouseEnter={e => (e.currentTarget.style.background = "var(--bg-hover)")}
                 onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
               >
@@ -840,7 +672,7 @@ export default function Dashboard() {
                 background: "var(--bg-tertiary)",
                 border: "1px solid var(--border)",
                 color: "var(--text-primary)",
-                borderRadius: "4px",
+                borderRadius: "var(--radius)",
                 boxSizing: "border-box",
               }}
               autoFocus
@@ -861,7 +693,7 @@ export default function Dashboard() {
                   padding: "9px",
                   fontSize: "13px",
                   fontWeight: 600,
-                  borderRadius: "4px",
+                  borderRadius: "var(--radius)",
                   background: "var(--accent)",
                   color: "white",
                   border: "none",
@@ -878,7 +710,7 @@ export default function Dashboard() {
                   padding: "9px 16px",
                   fontSize: "13px",
                   fontWeight: 500,
-                  borderRadius: "4px",
+                  borderRadius: "var(--radius)",
                   background: "var(--bg-tertiary)",
                   color: "var(--text-secondary)",
                   border: "1px solid var(--border)",

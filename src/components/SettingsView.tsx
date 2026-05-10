@@ -29,7 +29,7 @@ const THEMES: { id: Theme; name: string; accent: string; bg: string }[] = [
   { id: "midnight", name: "Midnight", accent: "#5B8DEF", bg: "#0B0D14" },
   { id: "ember", name: "Ember", accent: "#E07C3A", bg: "#110F0C" },
   { id: "nord", name: "Nord", accent: "#88C0D0", bg: "#2E3440" },
-  { id: "light", name: "Light", accent: "#6E56CF", bg: "#FFFFFF" },
+  { id: "light", name: "Light", accent: "#6E56CF", bg: "#FAFAF8" },
 ];
 
 const NOTE_FORMATS = [
@@ -159,7 +159,7 @@ export default function SettingsView() {
             </button>
           )}
           <Settings size={16} strokeWidth={1.5} style={{ color: "var(--text-muted)" }} />
-          <span className="text-[13px] font-semibold">Settings</span>
+          <span className="text-base font-semibold">Settings</span>
         </div>
         {!agentPanelOpen && (
           <button onClick={toggleAgentPanel} className="p-1 rounded hover:bg-[var(--bg-tertiary)]" style={{ color: "var(--text-muted)" }}>
@@ -174,56 +174,55 @@ export default function SettingsView() {
           <button
             key={id}
             onClick={() => setTab(id)}
-            className="flex items-center gap-1.5 px-3 py-3 text-[12px] whitespace-nowrap transition-colors"
+            className="flex items-center gap-2 px-4 py-3 text-base whitespace-nowrap transition-colors"
             style={{
               color: tab === id ? "var(--accent)" : "var(--text-muted)",
               borderBottom: tab === id ? "2px solid var(--accent)" : "2px solid transparent",
               background: "transparent",
             }}
           >
-            <Icon size={13} strokeWidth={1.5} />
+            <Icon size={14} strokeWidth={1.5} />
             {label}
           </button>
         ))}
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="w-full max-w-screen-xl mx-auto px-8 md:px-12 py-6 space-y-8">
+        <div className="w-full max-w-[1128px] mx-auto px-8 md:px-12 py-8 space-y-10">
 
           {/* ── APPEARANCE ──────────────── */}
           {tab === "appearance" && (
             <>
               <section>
-                <div className="flex items-center gap-2 mb-4">
-                  <Palette size={16} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
-                  <h2 className="text-[15px] font-semibold">Theme</h2>
+                <div className="flex items-center gap-3 mb-6">
+                  <Palette size={18} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
+                  <h2 className="text-lg font-semibold" style={{ letterSpacing: "-0.01em" }}>Theme</h2>
                 </div>
-                <div className="grid grid-cols-5 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
                   {THEMES.map((t) => (
                     <button
                       key={t.id}
                       onClick={() => setTheme(t.id)}
-                      className="relative flex flex-col items-center gap-2 p-3 rounded transition-colors"
+                      className="surface-card flex flex-col items-center gap-3 p-4 group transition-all"
                       style={{
-                        background: "var(--bg-secondary)",
-                        border: settings.theme === t.id ? `1px solid var(--accent)` : "1px solid var(--border)",
+                        borderColor: settings.theme === t.id ? "var(--accent)" : "var(--border)",
+                        boxShadow: settings.theme === t.id ? "0 0 0 1px var(--accent)" : "var(--shadow-sm)",
                       }}
                     >
                       {settings.theme === t.id && (
-                        <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full flex items-center justify-center"
-                          style={{ background: "var(--accent)" }}>
-                          <Check size={10} strokeWidth={2.5} color="white" />
+                        <div className="absolute top-2 right-2 w-4 h-4 rounded-full flex items-center justify-center bg-[var(--accent)]">
+                          <Check size={10} strokeWidth={3} color="white" />
                         </div>
                       )}
-                      <div className="w-full h-10 rounded flex items-end gap-0.5 p-1" style={{ background: t.bg }}>
-                        <div className="w-2 h-full rounded-sm" style={{ background: t.accent, opacity: 0.8 }} />
-                        <div className="flex-1 space-y-0.5">
+                      <div className="w-full h-12 rounded flex items-end gap-1 p-1.5" style={{ background: t.bg }}>
+                        <div className="w-2.5 h-full rounded-[2px]" style={{ background: t.accent, opacity: 0.8 }} />
+                        <div className="flex-1 space-y-1">
                           <div className="h-1.5 rounded-full" style={{ background: t.id === "light" ? "#ccc" : "#444", width: "80%" }} />
-                          <div className="h-1 rounded-full" style={{ background: t.id === "light" ? "#ddd" : "#333", width: "60%" }} />
-                          <div className="h-1 rounded-full" style={{ background: t.id === "light" ? "#ddd" : "#333", width: "40%" }} />
+                          <div className="h-1.5 rounded-full" style={{ background: t.id === "light" ? "#ddd" : "#333", width: "60%" }} />
+                          <div className="h-1.5 rounded-full" style={{ background: t.id === "light" ? "#ddd" : "#333", width: "40%" }} />
                         </div>
                       </div>
-                      <span className="text-[11px]" style={{ color: settings.theme === t.id ? "var(--accent)" : "var(--text-secondary)" }}>
+                      <span className="text-[13px] font-semibold" style={{ color: settings.theme === t.id ? "var(--accent)" : "var(--text-secondary)" }}>
                         {t.name}
                       </span>
                     </button>
@@ -232,11 +231,11 @@ export default function SettingsView() {
               </section>
 
               <section>
-                <div className="flex items-center gap-2 mb-4">
-                  <Monitor size={16} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
-                  <h2 className="text-[15px] font-semibold">Behaviour</h2>
+                <div className="flex items-center gap-3 mb-6">
+                  <Monitor size={18} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
+                  <h2 className="text-lg font-semibold" style={{ letterSpacing: "-0.01em" }}>Behaviour</h2>
                 </div>
-                <div className="space-y-3">
+                <div className="space-y-4">
                   <ToggleRow label="Compact sidebar" desc="Reduce spacing in the left sidebar"
                     checked={settings.compactSidebar} onChange={(v) => updateSettings({ compactSidebar: v })} />
                   <ToggleRow label="Auto-save" desc="Save notes automatically as you type"
@@ -249,24 +248,24 @@ export default function SettingsView() {
           {/* ── EDITOR ───────────────────── */}
           {tab === "editor" && (
             <section>
-              <div className="flex items-center gap-2 mb-4">
-                <Type size={16} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
-                <h2 className="text-[15px] font-semibold">Editor</h2>
+              <div className="flex items-center gap-3 mb-6">
+                <Type size={18} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
+                <h2 className="text-lg font-semibold" style={{ letterSpacing: "-0.01em" }}>Editor</h2>
               </div>
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <p className="text-[13px]" style={{ color: "var(--text-primary)" }}>Font Size</p>
-                    <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>Note content font size</p>
+                    <p className="text-[14px] font-semibold text-[var(--text-primary)]">Font Size</p>
+                    <p className="text-[12px] text-[var(--text-muted)]">Note content font size</p>
                   </div>
-                  <div className="flex gap-1">
+                  <div className="flex gap-1 bg-[var(--bg-tertiary)] p-0.5 rounded-lg border border-[var(--border)]">
                     {FONT_SIZES.map((s) => (
                       <button key={s} onClick={() => updateSettings({ editorFontSize: s })}
-                        className="w-8 h-8 rounded text-[12px] font-mono"
+                        className="w-8 h-8 rounded-md text-[13px] font-semibold transition-all"
                         style={{
-                          background: settings.editorFontSize === s ? "var(--accent)" : "var(--bg-tertiary)",
-                          color: settings.editorFontSize === s ? "white" : "var(--text-secondary)",
-                          border: "1px solid var(--border)",
+                          background: settings.editorFontSize === s ? "var(--bg-primary)" : "transparent",
+                          color: settings.editorFontSize === s ? "var(--text-primary)" : "var(--text-secondary)",
+                          boxShadow: settings.editorFontSize === s ? "var(--shadow-sm)" : "none",
                         }}>
                         {s}
                       </button>
@@ -281,8 +280,8 @@ export default function SettingsView() {
                         className={`selectable-option ${settings.noteFormat === f.id ? "active" : ""}`}
                       >
                         <div className="flex-1">
-                          <p className="font-semibold text-[13px]">{f.name}</p>
-                          <p className="text-[11px] opacity-80">{f.desc}</p>
+                          <p className="font-semibold text-base">{f.name}</p>
+                          <p className="text-base opacity-80">{f.desc}</p>
                         </div>
                         {settings.noteFormat === f.id && <Check size={16} strokeWidth={2} />}
                       </button>
@@ -302,9 +301,9 @@ export default function SettingsView() {
           {/* ── ACCOUNT ──────────────────── */}
           {tab === "account" && (
             <section className="space-y-6">
-              <div className="flex items-center gap-2 mb-2">
-                <User size={16} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
-                <h2 className="text-[15px] font-semibold">Account</h2>
+              <div className="flex items-center gap-3 mb-6">
+                <User size={18} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
+                <h2 className="text-lg font-semibold" style={{ letterSpacing: "-0.01em" }}>Account</h2>
               </div>
 
               {/* Avatar */}
@@ -328,30 +327,25 @@ export default function SettingsView() {
                   />
                 </div>
                 <div>
-                  <p className="text-[13px] font-semibold">{user?.display_name || "Student"}</p>
-                  <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+                  <p className="text-base font-semibold">{user?.display_name || "Student"}</p>
+                  <p className="text-base" style={{ color: "var(--text-muted)" }}>
                     {(user as Record<string, string> | null)?.email || ""}
                   </p>
                 </div>
               </div>
 
-              {/* Display name */}
               <div>
-                <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--text-secondary)" }}>
-                  Display Name
-                </label>
+                <label className="micro-label">Display Name</label>
                 <div className="flex gap-2">
                   <input
                     type="text"
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleSaveName()}
-                    className="flex-1 px-3 py-2 rounded text-[13px] outline-none"
-                    style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-primary)" }}
+                    className="focus-ring flex-1"
                   />
                   <button onClick={handleSaveName} disabled={savingName}
-                    className="px-4 py-2 rounded text-[12px]"
-                    style={{ background: "var(--accent)", color: "#fff", opacity: savingName ? 0.6 : 1 }}>
+                    className="btn-primary">
                     {savingName ? "Saving…" : "Save"}
                   </button>
                 </div>
@@ -359,41 +353,40 @@ export default function SettingsView() {
 
               {/* Email (read-only) */}
               <div>
-                <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--text-secondary)" }}>
+                <label className="text-base font-medium block mb-2" style={{ color: "var(--text-secondary)" }}>
                   Email
                 </label>
-                <div className="px-3 py-2 rounded text-[13px]"
+                <div className="px-3 py-2 rounded text-base"
                   style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-muted)" }}>
                   {(user as Record<string, string> | null)?.email || "Signed in via OAuth"}
                 </div>
-                <p className="text-[11px] mt-1" style={{ color: "var(--text-muted)" }}>
+                <p className="text-base mt-1" style={{ color: "var(--text-muted)" }}>
                   Change email via your provider settings
                 </p>
               </div>
 
               {/* My Subjects */}
-              <div>
-                <label className="text-[12px] font-medium flex items-center gap-1.5 mb-2" style={{ color: "var(--text-secondary)" }}>
-                  <BookOpen size={13} strokeWidth={1.5} />
+              <div className="surface-card p-5">
+                <label className="text-[14px] font-bold tracking-tight text-[var(--text-primary)] flex items-center gap-2 mb-1">
+                  <BookOpen size={16} strokeWidth={1.5} className="text-[var(--accent)]" />
                   My Subjects
-                  {savingSubjects && <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>Saving…</span>}
+                  {savingSubjects && <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] ml-2">Saving…</span>}
                 </label>
-                <p className="text-[11px] mb-2" style={{ color: "var(--text-muted)" }}>
+                <p className="text-[13px] mb-4 text-[var(--text-muted)]">
                   Used for study plans, autopilot, and agent context.
                 </p>
-                <div className="flex flex-wrap gap-1.5 mb-2">
+                <div className="flex flex-wrap gap-2 mb-4">
                   {subjects.map((sub) => (
                     <span
                       key={sub}
-                      className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[12px]"
-                      style={{ background: "var(--accent-subtle)", color: "var(--accent)", border: "1px solid var(--border-accent)" }}
+                      className="flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-semibold bg-[var(--accent-subtle)] text-[var(--accent)] border border-[var(--border-accent)]"
                     >
                       {sub}
                       <button
                         onClick={() => removeSubject(sub)}
-                        style={{ color: "var(--accent)", lineHeight: 1, display: "flex" }}
+                        className="hover:text-[var(--error)] transition-colors"
                       >
-                        <X size={11} strokeWidth={2} />
+                        <X size={12} strokeWidth={2.5} />
                       </button>
                     </span>
                   ))}
@@ -405,45 +398,38 @@ export default function SettingsView() {
                     onChange={(e) => setSubjectInput(e.target.value)}
                     onKeyDown={(e) => { if (e.key === "Enter") void addSubject(); }}
                     placeholder="e.g. Biology, Calculus…"
-                    className="flex-1 px-3 py-1.5 rounded text-[12px] outline-none"
-                    style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-primary)" }}
+                    className="focus-ring flex-1"
                   />
                   <button
                     onClick={() => void addSubject()}
                     disabled={!subjectInput.trim()}
-                    className="flex items-center gap-1 px-3 py-1.5 rounded text-[12px]"
-                    style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)", color: "var(--text-secondary)", opacity: subjectInput.trim() ? 1 : 0.5 }}
+                    className="btn-secondary"
                   >
-                    <Plus size={12} strokeWidth={1.5} />
+                    <Plus size={14} strokeWidth={2} />
                     Add
                   </button>
                 </div>
               </div>
 
               {/* Danger zone */}
-              <div className="pt-4" style={{ borderTop: "1px solid var(--border)" }}>
-                <p className="text-[12px] font-semibold mb-3" style={{ color: "#e85d5d" }}>Danger Zone</p>
+              <div className="pt-6 mt-6 border-t border-[var(--border)]">
+                <p className="text-[13px] font-bold tracking-widest uppercase mb-4 text-[var(--error)]">Danger Zone</p>
                 {!deleteConfirm ? (
                   <button onClick={() => setDeleteConfirm(true)}
-                    className="flex items-center gap-2 px-3 py-2 rounded text-[12px]"
-                    style={{ border: "1px solid #e85d5d", color: "#e85d5d" }}>
-                    <Trash2 size={13} />
-                    Delete account
+                    className="btn-ghost text-[var(--error)] hover:bg-[var(--error-subtle)] border border-[var(--error)]">
+                    <Trash2 size={14} strokeWidth={2} />
+                    Delete Account
                   </button>
                 ) : (
-                  <div className="space-y-2">
-                    <p className="text-[12px]" style={{ color: "var(--text-muted)" }}>
+                  <div className="surface-card p-4 border-[var(--error)] bg-[var(--error-subtle)]">
+                    <p className="text-[13px] font-semibold text-[var(--error)] mb-3">
                       This will permanently delete your account and all data. This cannot be undone.
                     </p>
                     <div className="flex gap-2">
-                      <button onClick={handleDeleteAccount}
-                        className="px-3 py-1.5 rounded text-[12px]"
-                        style={{ background: "#e85d5d", color: "#fff" }}>
+                      <button onClick={handleDeleteAccount} className="btn-primary bg-[var(--error)] hover:bg-[var(--error)]/90 border-transparent text-white">
                         Yes, delete everything
                       </button>
-                      <button onClick={() => setDeleteConfirm(false)}
-                        className="px-3 py-1.5 rounded text-[12px]"
-                        style={{ background: "var(--bg-tertiary)", color: "var(--text-muted)" }}>
+                      <button onClick={() => setDeleteConfirm(false)} className="btn-secondary border-[var(--error)]/20 text-[var(--error)] hover:bg-transparent">
                         Cancel
                       </button>
                     </div>
@@ -458,17 +444,17 @@ export default function SettingsView() {
             <section className="space-y-6">
               <div className="flex items-center gap-2 mb-2">
                 <CreditCard size={16} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
-                <h2 className="text-[15px] font-semibold">Billing</h2>
+                <h2 className="text-lg font-semibold">Billing</h2>
               </div>
 
               {/* Plan card */}
               <div className="p-4 rounded-lg space-y-3" style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)" }}>
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-[13px] font-semibold capitalize">
+                    <p className="text-base font-semibold capitalize">
                       {billing?.tier_name || "Free"} Plan
                     </p>
-                    <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+                    <p className="text-base" style={{ color: "var(--text-muted)" }}>
                       {billing?.is_unlimited
                         ? "Unlimited credits"
                         : billing
@@ -478,7 +464,7 @@ export default function SettingsView() {
                   </div>
                   <button
                     onClick={() => useAppStore.getState().setActiveView("pricing")}
-                    className="text-[11px] px-3 py-1.5 rounded"
+                    className="text-base px-3 py-2 rounded"
                     style={{ background: "var(--accent-subtle)", color: "var(--accent)" }}>
                     Upgrade
                   </button>
@@ -492,14 +478,14 @@ export default function SettingsView() {
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => void handleUpgrade()}
-                    className="px-3 py-1.5 rounded text-[12px] font-medium"
+                    className="px-3 py-2 rounded text-base font-medium"
                     style={{ background: "var(--accent)", color: "white" }}
                   >
                     Upgrade with Stripe
                   </button>
                   <button
                     onClick={() => void handleManageBilling()}
-                    className="px-3 py-1.5 rounded text-[12px] font-medium"
+                    className="px-3 py-2 rounded text-base font-medium"
                     style={{ background: "var(--bg-tertiary)", color: "var(--text-secondary)", border: "1px solid var(--border)" }}
                   >
                     Manage subscription
@@ -509,14 +495,14 @@ export default function SettingsView() {
 
               {/* Credit history */}
               <div>
-                <p className="text-[13px] font-semibold mb-3">Credit History</p>
+                <p className="text-base font-semibold mb-3">Credit History</p>
                 {loadingHistory ? (
-                  <p className="text-[12px]" style={{ color: "var(--text-muted)" }}>Loading…</p>
+                  <p className="text-base" style={{ color: "var(--text-muted)" }}>Loading…</p>
                 ) : creditHistory.length === 0 ? (
-                  <p className="text-[12px]" style={{ color: "var(--text-muted)" }}>No credit transactions yet</p>
+                  <p className="text-base" style={{ color: "var(--text-muted)" }}>No credit transactions yet</p>
                 ) : (
                   <div className="rounded overflow-hidden" style={{ border: "1px solid var(--border)" }}>
-                    <table className="w-full text-[12px]">
+                    <table className="w-full text-base">
                       <thead>
                         <tr style={{ background: "var(--bg-secondary)", borderBottom: "1px solid var(--border)" }}>
                           <th className="text-left px-3 py-2 font-medium" style={{ color: "var(--text-muted)" }}>Action</th>
@@ -547,7 +533,7 @@ export default function SettingsView() {
             <section className="space-y-4">
               <div className="flex items-center gap-2 mb-2">
                 <Plug size={16} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
-                <h2 className="text-[15px] font-semibold">Integrations</h2>
+                <h2 className="text-lg font-semibold">Integrations</h2>
               </div>
               {[
                 { name: "Notion", desc: "Sync notes to Notion pages" },
@@ -557,10 +543,10 @@ export default function SettingsView() {
                 <div key={item.name} className="flex items-center justify-between px-4 py-3 rounded"
                   style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)" }}>
                   <div>
-                    <p className="text-[13px] font-medium" style={{ color: "var(--text-primary)" }}>{item.name}</p>
-                    <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>{item.desc}</p>
+                    <p className="text-base font-medium" style={{ color: "var(--text-primary)" }}>{item.name}</p>
+                    <p className="text-base" style={{ color: "var(--text-muted)" }}>{item.desc}</p>
                   </div>
-                  <span className="text-[10px] px-2 py-0.5 rounded"
+                  <span className="text-micro font-display font-bold px-2 py-0.5 rounded"
                     style={{ background: "var(--bg-tertiary)", color: "var(--text-muted)" }}>
                     Coming soon
                   </span>
@@ -574,15 +560,15 @@ export default function SettingsView() {
             <section className="space-y-4">
               <div className="flex items-center gap-2 mb-2">
                 <Shield size={16} strokeWidth={1.5} style={{ color: "var(--accent)" }} />
-                <h2 className="text-[15px] font-semibold">Privacy & Data</h2>
+                <h2 className="text-lg font-semibold">Privacy & Data</h2>
               </div>
-              <div className="p-4 rounded-lg text-[13px] space-y-2"
+              <div className="p-4 rounded-lg text-base space-y-2"
                 style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)", color: "var(--text-secondary)" }}>
                 <p>Your notes and data are stored in Supabase and are private to your account.</p>
                 <p>Audio recordings are processed by third-party APIs (Deepgram, OpenAI Whisper) and are not stored on our servers.</p>
                 <p>AI chat messages are sent to Groq for inference and are not persisted beyond your session.</p>
               </div>
-              <button className="flex items-center gap-2 px-4 py-2 rounded text-[12px]"
+              <button className="flex items-center gap-2 px-4 py-2 rounded text-base"
                 style={{ border: "1px solid var(--border)", color: "var(--text-secondary)" }}>
                 <RefreshCw size={13} />
                 Export all my data
@@ -592,8 +578,8 @@ export default function SettingsView() {
 
           {/* About footer */}
           <div className="text-center pt-4 pb-8" style={{ borderTop: "1px solid var(--border)" }}>
-            <p className="text-[11px] font-bold tracking-[0.2em] uppercase" style={{ color: "var(--accent)" }}>Retenir</p>
-            <p className="text-[11px] mt-1" style={{ color: "var(--text-muted)" }}>The Agentic Study OS · v0.1.0</p>
+            <p className="text-base font-bold tracking-[0.2em] uppercase" style={{ color: "var(--accent)" }}>Retenir</p>
+            <p className="text-base mt-1" style={{ color: "var(--text-muted)" }}>The Agentic Study OS · v0.1.0</p>
           </div>
         </div>
       </div>
@@ -608,20 +594,19 @@ function ToggleRow({ label, desc, checked, onChange }: {
   onChange: (v: boolean) => void;
 }) {
   return (
-    <div className="flex items-center justify-between px-3 py-2.5 rounded"
-      style={{ background: "var(--bg-tertiary)", border: "1px solid var(--border)" }}>
+    <div className="flex items-center justify-between px-4 py-3 surface-card">
       <div>
-        <p className="text-[13px]" style={{ color: "var(--text-primary)" }}>{label}</p>
-        <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>{desc}</p>
+        <p className="text-[13px] font-bold text-[var(--text-primary)]">{label}</p>
+        <p className="text-[12px] text-[var(--text-muted)]">{desc}</p>
       </div>
       <button
         onClick={() => onChange(!checked)}
-        className="w-9 h-5 rounded-full relative transition-colors"
-        style={{ background: checked ? "var(--accent)" : "var(--border)" }}
+        className="w-10 h-6 rounded-full relative transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+        style={{ background: checked ? "var(--accent)" : "var(--bg-tertiary)", border: "1px solid var(--border)" }}
       >
         <div
-          className="absolute top-0.5 w-4 h-4 rounded-full transition-transform"
-          style={{ background: "white", left: checked ? "18px" : "2px" }}
+          className="absolute top-1 w-3.5 h-3.5 rounded-full bg-white transition-transform shadow-sm"
+          style={{ transform: checked ? "translateX(20px)" : "translateX(4px)" }}
         />
       </button>
     </div>
