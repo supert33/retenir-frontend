@@ -11,8 +11,8 @@ let _supabase: ReturnType<typeof createBrowserClient> | null = null;
 function getSupabaseClient() {
   if (!_supabase) {
     _supabase = createBrowserClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co",
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "placeholder",
     );
   }
   return _supabase;
